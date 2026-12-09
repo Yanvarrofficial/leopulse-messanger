@@ -970,7 +970,7 @@ function cloud(db){
       watch:(id,cb)=>db.doc('calls/'+id).onSnapshot(s=>cb(s.exists?s.data():null),()=>{}),
       incoming:cb=>db.collection('calls').where('to','==',S.me).where('state','==','ringing').onSnapshot(s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),()=>{}),
       async addCand(id,side,c){await db.collection('calls/'+id+'/'+side).doc().set(c);emitIce(id)},
-      cands:(id,side,cb)=>db.collection('calls/'+id+'/'+side).onSnapshot(s=>cb(s.docChanges().filter(x=>x.type==='added').map(x=>x.doc.data())),()=>{})},
+      cands:(id,side,cb)=>db.collection('calls/'+id+'/'+side).onSnapshot(s=>cb(typeof s.docChanges==='function'?s.docChanges().filter(x=>x.type==='added').map(x=>x.doc.data()):s.docs.map(d=>d.data())),()=>{})},
     async allChats(){if(window.LEO_SITE&&!S.isOwner&&!isAdm(S.me))return this.chatsNow();const s=await db.collection('chats').limit(500).get();return s.docs.map(d=>({...d.data(),id:d.id}))},
     async report(items){const r=db.doc('reports/'+S.me),x=await r.get(),add={};for(const it of items)add[it.id]=it;
       if(!x.exists){await r.set({items:add});return}const cur=x.data().items||{};
@@ -1111,10 +1111,15 @@ const FR=[
  ['remote',/(anydesk|teamviewer|rustdesk|эни\s?деск|энидеск|тимвьюер)/],['remote',/(скачай|скачайте|установи|установите)\s+(это\s+|наше\s+|мое\s+)?(приложение|программу|апк|apk)/],
  ['gos',/госуслуг/]];
 const FRL={secret:'отправил код или данные карты',code:'просит код из СМС',card:'спрашивает данные карты',pass:'просит пароль',bank:'представляется банком',money:'просит перевести деньги',prize:'обещает выигрыш',remote:'просит установить программу',gos:'упоминает Госуслуги',user_spam:'жалоба: спам',user_fraud:'жалоба: мошенничество',user_abuse:'жалоба: оскорбления',user_other:'жалоба: другое'};
-const normT=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[0о](?=[а-я])/g,'о').replace(/[^a-zа-я0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+const LOOK={a:'а',e:'е',o:'о',p:'р',c:'с',x:'х',y:'у',k:'к',m:'м',t:'т',h:'н',b:'в','3':'з','0':'о','6':'б'};
+const deLook=w=>/[а-я]/.test(w)&&/[a-z036]/.test(w)?w.replace(/[aeopcxykmthb036]/g,ch=>LOOK[ch]||ch):w;
+function joinSingles(x){const t=x.split(' '),o=[];let run='';for(const w of t){if(w.length===1){run+=w}else{if(run){o.push(run);run=''}o.push(w)}}if(run)o.push(run);return o.join(' ')}
+const normT=t=>joinSingles(String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g,' ').replace(/[0о](?=[а-я])/g,'о').replace(/[^a-zа-я0-9\s]/g,' ').replace(/\s+/g,' ').trim().split(' ').map(deLook).join(' '));
+const SQZ=/(дай|дайте|скажи|скажите|назови|назовите|продиктуй|продиктуйте|пришли|пришлите|скинь|скиньте|напиши|напишите|сообщи|сообщите|какой)(мне|нам|пожалуйста)?(код|пароль|пинкод|cvv|cvc|свв)|кодизсмс|кодсмс|наобороте|номеркарты|данныекарты|службабезопасности/;
 const frCache=new Map();
 function fraud(t){t=stripFmt(t,false);if(!t)return [];if(frCache.has(t))return frCache.get(t);const n=' '+normT(t)+' ';
-  let c=[...new Set(FR.filter(([,r])=>r.test(n)).map(([k])=>k))];if(c.length===1&&c[0]==='gos')c=[];
+  let c=[...new Set(FR.filter(([,r])=>r.test(n)).map(([k])=>k))];
+  if(!c.length&&/(^|[^a-zа-я])[a-zа-я]([^a-zа-я0-9]+[a-zа-я]){2,}/i.test(t.replace(/ё/gi,'е'))){const q=n.replace(/\s/g,'');const m=SQZ.exec(q);if(m)c=[/пароль|пинкод/.test(m[0])?'pass':/карт|cvv|cvc|свв|оборот/.test(m[0])?'card':/безопасност/.test(m[0])?'bank':'code']}if(c.length===1&&c[0]==='gos')c=[];
   if(frCache.size>2000)frCache.clear();frCache.set(t,c);return c}
 const reportCats=m=>{const c=fraudCats(m).filter(k=>k!=='gos');if(m&&['text','photo','video'].includes(m.kind||'text')&&secrets(m.text).length)c.push('secret');return c};
 const fraudCats=m=>m&&m.author!=='system'&&['text','photo','video','voice'].includes(m.kind||'text')?fraud(m.text):[];
@@ -1620,12 +1625,22 @@ msgsEl.addEventListener('pointerup',swEnd);msgsEl.addEventListener('pointercance
    the same code streams real audio and video. For calls between different networks add a TURN server to ICE. */
 const ICE=window.LEO_ICE||{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 const CALL={st:null};let unsubInc=null,callTick=0,ringT=0,ringCtx=null;
-async function getMedia(video){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return{err:'nodev'};return{stream:await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false})}}catch(e){return{err:(e&&e.name)||'err'}}}
-function mkPC(st,mine,theirs){const pc=new RTCPeerConnection(ICE);
+async function getMedia(video){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return{err:window.isSecureContext===false?'insecure':'nodev'};
+  try{return{stream:await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user'}:false})}}
+  catch(e){if(video){try{const s=await navigator.mediaDevices.getUserMedia({audio:true,video:false});return{stream:s,err:'novideo'}}catch(x){}}return{err:(e&&e.name)||'err'}}}
+function mediaHint(err){const inApp=/Instagram|FBAN|FBAV|Telegram|VK|Line\/|; wv\)/i.test(navigator.userAgent);
+  if(inApp)return 'Встроенный браузер приложения не даёт доступ к микрофону. Откройте сайт в Chrome или Safari.';
+  if(err==='NotAllowedError'||err==='SecurityError')return 'Доступ к микрофону/камере запрещён. Нажмите на значок слева от адреса сайта → Разрешения → включите Микрофон и Камеру и позвоните снова.';
+  if(err==='NotFoundError'||err==='OverconstrainedError')return 'Не найден микрофон или камера на этом устройстве.';
+  if(err==='NotReadableError'||err==='AbortError')return 'Микрофон или камера заняты другим приложением. Закройте его и позвоните снова.';
+  if(err==='insecure')return 'Звонки работают только на сайте с https.';
+  if(window.top!==window&&!window.LEO_SITE)return 'Камера и микрофон недоступны в этом окне. На вашем сайте звонок заработает полностью.';
+  return 'Не удалось включить микрофон. Проверьте разрешения браузера и позвоните снова.'}
+function mkPC(st,mine,theirs){const pc=new RTCPeerConnection(ICE);st.pendC=[];st.flushC=()=>{const p=st.pendC.splice(0);p.forEach(c=>pc.addIceCandidate(c).catch(()=>{}))};
   pc.onicecandidate=e=>{if(e.candidate)api.calls.addCand(st.id,mine,e.candidate.toJSON()).catch(()=>{})};
-  pc.ontrack=e=>{const v=$('#rv');if(v.srcObject!==e.streams[0])v.srcObject=e.streams[0];st.remote=true;showCall()};
+  pc.ontrack=e=>{const v=$('#rv');const ms=e.streams&&e.streams[0]||new MediaStream([e.track]);if(v.srcObject!==ms)v.srcObject=ms;v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{st.needTap=true;showCall()});st.remote=true;showCall()};
   pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)&&CALL.st===st&&st.phase==='live')endCall('ended')};
-  st.theirs=theirs;st.seenC=new Set();st.addC=c=>{const k=JSON.stringify(c);if(st.seenC.has(k))return;st.seenC.add(k);pc.addIceCandidate(c).catch(()=>{})};
+  st.theirs=theirs;st.seenC=new Set();st.addC=c=>{const k=JSON.stringify(c);if(st.seenC.has(k))return;st.seenC.add(k);if(!pc.remoteDescription){st.pendC.push(c);return}pc.addIceCandidate(c).catch(()=>{})};
   st.unsub.push(api.calls.cands(st.id,theirs,list=>list.forEach(st.addC)));return pc}
 async function startCall(video){
   const c=S.chats.find(x=>x.id===S.cur);if(!c||!isDM(c)){toast('Звонить можно в личном чате');return}
@@ -1636,13 +1651,13 @@ async function startCall(video){
   const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const st=CALL.st={id,peer:peerOf(c),chat:c.id,video:!!video,out:true,phase:'calling',t0:0,mic:true,cam:!!video,spk:false,unsub:[]};showCall();
   const m=await getMedia(video);if(CALL.st!==st){if(m.stream)m.stream.getTracks().forEach(t=>t.stop());return}
-  st.stream=m.stream||null;st.noMedia=!m.stream;let offer=null;
-  if(st.stream&&window.RTCPeerConnection){try{st.pc=mkPC(st,'a','b');st.stream.getTracks().forEach(t=>st.pc.addTrack(t,st.stream));const o=await st.pc.createOffer();await st.pc.setLocalDescription(o);offer={type:o.type,sdp:o.sdp}}catch(e){st.pc=null}}
+  st.stream=m.stream||null;st.noMedia=!m.stream;st.mErr=m.err||'';if(m.err==='novideo'){st.cam=false;toast('Камера недоступна — звоним только голосом')}let offer=null;
+  if(window.RTCPeerConnection){try{st.pc=mkPC(st,'a','b');if(st.stream)st.stream.getTracks().forEach(t=>st.pc.addTrack(t,st.stream));else{st.pc.addTransceiver('audio',{direction:'recvonly'});if(video)st.pc.addTransceiver('video',{direction:'recvonly'})}const o=await st.pc.createOffer();await st.pc.setLocalDescription(o);offer={type:o.type,sdp:o.sdp}}catch(e){st.pc=null}}
   if(await w(api.calls.create(id,{from:S.me,to:st.peer,chat:c.id,video:!!video,state:'ringing',offer,at:Date.now()}))===null){closeCall();return}
   st.unsub.push(api.calls.watch(id,d=>onCallDoc(st,d)));
   st.timeout=setTimeout(()=>{if(CALL.st===st&&st.phase==='calling')endCall('missed')},45000);showCall()}
 async function onCallDoc(st,d){if(CALL.st!==st||!d)return;
-  if(st.out&&d.answer&&st.pc&&!st.pc.currentRemoteDescription){try{await st.pc.setRemoteDescription(d.answer)}catch(e){}}
+  if(st.out&&d.answer&&st.pc&&!st.pc.currentRemoteDescription){try{await st.pc.setRemoteDescription(d.answer);st.flushC()}catch(e){}}
   if(st.out&&d.state==='accepted'&&st.phase==='calling'){st.phase='live';st.t0=Date.now();clearTimeout(st.timeout);showCall()}
   if(d.state==='declined'&&st.phase!=='ended')endCall('declined',true);
   if((d.state==='ended'||d.state==='missed')&&st.phase!=='ended')endCall(d.state==='missed'?'missed':'ended',true)}
@@ -1653,8 +1668,8 @@ function onIncoming(list){if(CALL.st||banned(S.me)||S.mode!=='cloud')return;cons
     st.unsub.push(api.calls.watch(x.id,d=>onCallDoc(st,d)));resolve([st.peer]);ring(true);showCall()}
 async function acceptCall(){const st=CALL.st;if(!st||st.out||st.phase!=='incoming')return;ring(false);st.phase='connecting';showCall();
   const m=await getMedia(st.video);if(CALL.st!==st){if(m.stream)m.stream.getTracks().forEach(t=>t.stop());return}
-  st.stream=m.stream||null;st.noMedia=!m.stream;let answer=null;
-  if(st.stream&&st.offer&&window.RTCPeerConnection){try{st.pc=mkPC(st,'b','a');st.stream.getTracks().forEach(t=>st.pc.addTrack(t,st.stream));await st.pc.setRemoteDescription(st.offer);const a=await st.pc.createAnswer();await st.pc.setLocalDescription(a);answer={type:a.type,sdp:a.sdp}}catch(e){st.pc=null}}
+  st.stream=m.stream||null;st.noMedia=!m.stream;st.mErr=m.err||'';if(m.err==='novideo')st.cam=false;let answer=null;
+  if(st.offer&&window.RTCPeerConnection){try{st.pc=mkPC(st,'b','a');await st.pc.setRemoteDescription(st.offer);if(st.stream)st.stream.getTracks().forEach(t=>st.pc.addTrack(t,st.stream));st.flushC();const a=await st.pc.createAnswer();await st.pc.setLocalDescription(a);answer={type:a.type,sdp:a.sdp}}catch(e){st.pc=null}}
   if(await w(api.calls.upd(st.id,answer?{state:'accepted',answer}:{state:'accepted'}),true)===null){toast('Звонок уже завершён');closeCall();return}
   st.phase='live';st.t0=Date.now();showCall()}
 async function declineCall(){const st=CALL.st;if(!st)return;ring(false);st.phase='ended';st.reason='declined';showCall();await w(api.calls.upd(st.id,{state:'declined'}),true);setTimeout(()=>{if(CALL.st===st)closeCall()},700)}
@@ -1673,7 +1688,7 @@ function showCall(){const st=CALL.st,el=$('#call');if(!st){el.hidden=true;return
   $('#cstat').textContent={calling:st.video?'Видеозвонок…':'Звоним…',incoming:st.video?'Входящий видеозвонок':'Входящий звонок',connecting:'Соединяем…',live:mmss((Date.now()-st.t0)/1000),ended:R[st.reason]||'Звонок завершён'}[st.phase]||'';
   el.dataset.phase=st.phase;
   const lv=$('#lv'),showL=!!(st.stream&&st.video&&st.cam);if(showL&&lv.srcObject!==st.stream)lv.srcObject=st.stream;el.classList.toggle('lvon',showL);el.classList.toggle('rvon',!!st.remote&&st.video);
-  const nt=$('#cnote');nt.hidden=!(st.noMedia&&st.phase!=='incoming');nt.textContent='Камера и микрофон недоступны в этом окне — браузер не даёт к ним доступ. Звонок соединяется, но без звука и видео. На вашем собственном сайте этот же звонок заработает полностью.';
+  const nt=$('#cnote');const showN=(st.noMedia||st.needTap)&&st.phase!=='incoming'&&st.phase!=='ended';nt.hidden=!showN;nt.textContent=st.needTap?'Нажмите сюда, чтобы включить звук собеседника.':st.noMedia?mediaHint(st.mErr)+' Собеседника вы слышите, а он вас — нет.':'';
   $('#cin').hidden=st.phase!=='incoming';$('#cbtns').hidden=st.phase==='incoming';
   for(const b of $('#cbtns').querySelectorAll('[data-c]')){const k=b.dataset.c;if(k==='mic')b.setAttribute('aria-pressed',String(!st.mic));if(k==='cam')b.setAttribute('aria-pressed',String(!!st.cam));if(k==='spk')b.setAttribute('aria-pressed',String(!!st.spk))}
   clearInterval(callTick);if(st.phase==='live')callTick=setInterval(()=>{if(CALL.st===st&&st.phase==='live')$('#cstat').textContent=mmss((Date.now()-st.t0)/1000)},1000)}
@@ -1681,10 +1696,10 @@ function ring(on){clearInterval(ringT);ringT=0;try{if(navigator.vibrate)navigato
   const beep=()=>{try{if(navigator.vibrate)navigator.vibrate([400,200,400])}catch(e){}
     try{ringCtx=ringCtx||new (window.AudioContext||window.webkitAudioContext)();const t=ringCtx.currentTime;for(const [f,d] of [[880,0],[660,.25]]){const o=ringCtx.createOscillator(),g=ringCtx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.15,t+d+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d+.22);o.connect(g).connect(ringCtx.destination);o.start(t+d);o.stop(t+d+.25)}}catch(e){}};
   beep();ringT=setInterval(beep,2200)}
-$('#call').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const st=CALL.st;if(!st)return;const k=b.dataset.c;
+$('#call').addEventListener('click',e=>{if(CALL.st&&CALL.st.needTap){const v=$('#rv');v.play().then(()=>{CALL.st.needTap=false;showCall()}).catch(()=>{})}const b=e.target.closest('[data-c]');if(!b)return;const st=CALL.st;if(!st)return;const k=b.dataset.c;
   if(k==='accept')acceptCall();if(k==='decline')declineCall();if(k==='end')endCall('hangup');
   if(k==='mic'){st.mic=!st.mic;if(st.stream)st.stream.getAudioTracks().forEach(t=>t.enabled=st.mic);showCall()}
-  if(k==='cam'){if(!st.video||!st.stream){toast(st.noMedia?'Камера недоступна в этом окне — заработает на вашем сайте':'Это голосовой звонок');return}st.cam=!st.cam;st.stream.getVideoTracks().forEach(t=>t.enabled=st.cam);showCall()}
+  if(k==='cam'){if(!st.video||!st.stream){toast(st.noMedia?mediaHint(st.mErr):!st.video?'Это голосовой звонок':'Камера недоступна');return}st.cam=!st.cam;st.stream.getVideoTracks().forEach(t=>t.enabled=st.cam);showCall()}
   if(k==='spk'){st.spk=!st.spk;const v=$('#rv');try{if(v.setSinkId)v.setSinkId(st.spk?'default':'').catch(()=>{})}catch(x){}v.volume=st.spk?1:.6;showCall()}});
 $('#acBtn').onclick=()=>startCall(false);$('#vcBtn').onclick=()=>startCall(true);
 
