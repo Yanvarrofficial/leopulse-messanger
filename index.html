@@ -946,15 +946,15 @@ function cloud(db){
   return{
     chats:(cb,err)=>{if(!window.LEO_SITE)return db.collection('chats').orderBy('lastAt','desc').limit(200).onSnapshot(s=>cb(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata.fromCache),err);
       let a=null,b=null;const out=c=>{if(!a||!b)return;const m=new Map();[...a,...b].forEach(x=>m.set(x.id,x));cb([...m.values()].sort((x,y)=>(Number(y.lastAt)||0)-(Number(x.lastAt)||0)),c)};
-      const u1=db.collection('chats').where('vis','==','all').orderBy('lastAt','desc').limit(200).onSnapshot(s=>{a=s.docs.map(d=>({...d.data(),id:d.id}));out(s.metadata.fromCache)},err);
-      const u2=db.collection('chats').where('members','array-contains',S.me).orderBy('lastAt','desc').limit(200).onSnapshot(s=>{b=s.docs.map(d=>({...d.data(),id:d.id}));out(s.metadata.fromCache)},err);
+      const u1=db.collection('chats').where('vis','==','all').limit(300).onSnapshot(s=>{a=s.docs.map(d=>({...d.data(),id:d.id}));out(s.metadata.fromCache)},err);
+      const u2=db.collection('chats').where('members','array-contains',S.me).limit(300).onSnapshot(s=>{b=s.docs.map(d=>({...d.data(),id:d.id}));out(s.metadata.fromCache)},err);
       return()=>{u1();u2()}},
     msgs:(cid,lim,cb,err)=>db.collection(M(cid)).orderBy('at','desc').limit(lim).onSnapshot(s=>cb(s.docs.map(d=>({...d.data(),id:d.id,_p:d.metadata.hasPendingWrites})).reverse(),s.metadata.fromCache),err),
     async recent(cid,n){const s=await db.collection(M(cid)).orderBy('at','desc').limit(n).get();return s.docs.map(d=>({...d.data(),id:d.id}))},
     async countSince(cid,ts){const s=await db.collection(M(cid)).where('at','>',ts).limit(99).get();return s.docs.filter(d=>{const a=d.data().author;return a!==S.me&&a!=='system'}).length},
     async addChat(d){const r=db.collection('chats').doc();await r.set({vis:'all',...d});emitMod({k:'chats'});return r.id},
     async updChat(id,d){await db.doc('chats/'+id).update(d);emitMod({k:'chats'})},
-    async chatsNow(){if(window.LEO_SITE){const [x,y]=await Promise.all([db.collection('chats').where('vis','==','all').orderBy('lastAt','desc').limit(200).get(),db.collection('chats').where('members','array-contains',S.me).orderBy('lastAt','desc').limit(200).get()]);
+    async chatsNow(){if(window.LEO_SITE){const [x,y]=await Promise.all([db.collection('chats').where('vis','==','all').limit(300).get(),db.collection('chats').where('members','array-contains',S.me).limit(300).get()]);
       const m=new Map();[...x.docs,...y.docs].forEach(d=>m.set(d.id,{...d.data(),id:d.id}));return [...m.values()].sort((p,q)=>(Number(q.lastAt)||0)-(Number(p.lastAt)||0))}
       const s=await db.collection('chats').orderBy('lastAt','desc').limit(200).get();return s.docs.map(d=>({...d.data(),id:d.id}))},
     async delChat(id){const s=await db.collection(M(id)).limit(1000).get();const ds=s.docs;
