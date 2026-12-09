@@ -7,6 +7,7 @@
   const C = window.LEO_CONFIG || {};
   window.LEO_SITE = true;
   if (C.iceServers) window.LEO_ICE = { iceServers: C.iceServers };
+  if (!C.aiUrl) C.aiUrl = 'https://leo-ai.bogdik990.workers.dev';
 
   if (!window.firebase || !C.firebase || !C.firebase.apiKey || /ВСТАВЬТЕ/.test(C.firebase.apiKey)) {
     document.addEventListener('DOMContentLoaded', () => {

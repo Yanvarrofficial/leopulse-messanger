@@ -207,7 +207,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         <button class="tg" id="sEnter" role="switch"><span>Отправка по Enter<small>Если выключить — Enter переносит строку, отправка по Ctrl+Enter</small></span><i></i></button>
       </div>
       <div class="sec" id="sAcc" hidden><h3>Аккаунт</h3><p class="mute sm" id="sAccE"></p><button class="tg" id="sOut"><span style="color:var(--red)">Выйти из аккаунта<small>На этом устройстве</small></span></button></div>
-      <div class="sec"><h3>О мессенджере</h3><button class="tg" id="sTour"><span>Как пользоваться Leopulse<small>Показать знакомство с мессенджером ещё раз</small></span></button><p class="about" id="sAbout"></p></div>
+      <div class="sec"><h3>О мессенджере</h3><button class="tg" id="sTour"><span>Как пользоваться Leopulse<small>Показать знакомство с мессенджером ещё раз</small></span></button><p class="about" id="sAbout"></p><p class="mute sm" id="sVer" style="margin-top:8px"></p></div>
     </div>
   </section>
 
@@ -2331,6 +2331,7 @@ function renderSet(){
   $('#sFs').value=SET.fs;if(!document.documentElement.style.getPropertyValue('--fs')&&SET.fs===16){}$('#sFsO').textContent=SET.fs+' пт';
   {const my=S.prof[S.me]||{};$('#sStE').textContent=my.st||'';$('#sStV').textContent=my.st?'Показывается рядом с именем':'Не выбран';$('#sDnd').setAttribute('aria-checked',String(!!my.dnd));$('#sPin').setAttribute('aria-checked',String(!!LS.get('pin','')))}
   if(window.leoAuth)$('#sAccE').textContent=window.leoAuth.label()||'';
+  {const v=$('#sVer');if(v)v.textContent='Версия 10.12 · ИИ: '+(aiOn()?'подключён':window.LEO_CONFIG&&window.LEO_CONFIG.aiUrl?'есть адрес, ждём входа':'нет адреса в firebase-config.js')}
   $('#sAnim').setAttribute('aria-checked',SET.anim);$('#sEnter').setAttribute('aria-checked',SET.enter);
   const n=S.mode==='cloud'?nm(S.me):'Вы';
   const my=S.prof[S.me]||{};$('#pNameV').textContent=n;$('#pSubV').textContent=[my.uname?'@'+my.uname:'',my.pron,my.bio].filter(Boolean).join(' · ')||'Редактировать профиль: имя, @ник, о себе, местоимения…';$('#pDel').hidden=!my.photo;

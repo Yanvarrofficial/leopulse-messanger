@@ -20,6 +20,8 @@ window.LEO_CONFIG = {
 
   // Для звонков между разными сетями (мобильный интернет ↔ Wi-Fi) может понадобиться TURN-сервер.
   // Пример: [{urls:"stun:stun.l.google.com:19302"},{urls:"turn:ВАШ_TURN:3478",username:"user",credential:"pass"}]
-  iceServers: null
-  aiUrl: "https://leo-ai.bogdik990.workers.Dev"
+  iceServers: null,
+
+  // Лео ИИ: адрес вашего Cloudflare Worker (см. leo-ai-worker.js). Пусто — ИИ выключен.
+  aiUrl: "https://leo-ai.bogdik990.workers.dev"
 };
