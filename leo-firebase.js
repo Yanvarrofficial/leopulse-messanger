@@ -1,0 +1,283 @@
+/* Leopulse ⇄ Firebase adapter.
+   Gives the messenger the same small API it had on claude.ai (window.claude.use: db, user, assets, room),
+   but backed by Firebase: Authentication (Google + login/password), Firestore (data, presence, files) and,
+   optionally, Cloud Storage for files. Also draws the sign-in screen. */
+(function () {
+  'use strict';
+  const C = window.LEO_CONFIG || {};
+  window.LEO_SITE = true;
+  if (C.iceServers) window.LEO_ICE = { iceServers: C.iceServers };
+
+  if (!window.firebase || !C.firebase || !C.firebase.apiKey || /ВСТАВЬТЕ/.test(C.firebase.apiKey)) {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#111;color:#fff;font:16px system-ui;padding:24px;text-align:center"><div><h2>Leopulse не настроен</h2><p>Откройте файл <b>firebase-config.js</b> и вставьте настройки своего проекта Firebase.</p></div></div>');
+    });
+    return;
+  }
+
+  firebase.initializeApp(C.firebase);
+  const auth = firebase.auth();
+  const fs = firebase.firestore();
+  try { fs.settings({ ignoreUndefinedProperties: true, merge: true }); } catch (e) {}
+  const FP = firebase.firestore.FieldPath;
+  const USE_STORAGE = !!C.useStorage && !!firebase.storage;
+  const LOGIN_DOMAIN = 'users.leopulse.app';
+
+  /* ---------- Firestore wrapper: update() merges nested objects like the claude.ai store did ---------- */
+  const plain = v => v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
+  function flat(obj, prefix, out) {
+    for (const k of Object.keys(obj)) {
+      const v = obj[k], path = prefix.concat(k);
+      if (plain(v) && Object.keys(v).length) flat(v, path, out);
+      else out.push(new FP(...path), v);
+    }
+    return out;
+  }
+  function wrapDoc(ref) {
+    return {
+      id: ref.id, path: ref.path, _ref: ref,
+      get: (...a) => ref.get(...a),
+      set: (d, o) => ref.set(d, o),
+      delete: () => ref.delete(),
+      update: d => { const a = flat(d || {}, [], []); return a.length ? ref.update(...a) : Promise.resolve(); },
+      onSnapshot: (...a) => ref.onSnapshot(...a),
+      collection: p => wrapQ(ref.collection(p)),
+    };
+  }
+  function wrapQ(q) {
+    return {
+      _q: q,
+      doc: (...a) => wrapDoc(q.doc(...a)),
+      where: (...a) => wrapQ(q.where(...a)),
+      orderBy: (...a) => wrapQ(q.orderBy(...a)),
+      limit: (...a) => wrapQ(q.limit(...a)),
+      get: (...a) => q.get(...a),
+      onSnapshot: (...a) => q.onSnapshot(...a),
+    };
+  }
+  const db = { collection: p => wrapQ(fs.collection(p)), doc: p => wrapDoc(fs.doc(p)) };
+
+  /* ---------- helpers ---------- */
+  const rid = (n = 20) => { const a = crypto.getRandomValues(new Uint8Array(n)), c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; return Array.from(a, x => c[x % c.length]).join(''); };
+  const uid = () => auth.currentUser && auth.currentUser.uid;
+  const isOwner = () => { const e = (auth.currentUser && auth.currentUser.email || '').toLowerCase(); return !!e && e === String(C.ownerEmail || '').toLowerCase(); };
+
+  /* ---------- user ---------- */
+  const nameCache = {};
+  const user = {
+    id: async () => uid(),
+    isOwner: async () => isOwner(),
+    canEdit: async () => true,
+    can: async () => true,
+    async profiles(ids) {
+      const out = {};
+      await Promise.all([...new Set(ids)].filter(Boolean).map(async id => {
+        if (!(id in nameCache)) { try { const x = await fs.doc('people/' + id).get(); nameCache[id] = x.exists ? String(x.data().name || '') : ''; } catch (e) { nameCache[id] = ''; } }
+        out[id] = { name: nameCache[id] };
+      }));
+      return out;
+    },
+    async search(q) {
+      q = String(q || '').trim().toLowerCase(); if (!q) return [];
+      const s = await fs.collection('people').limit(500).get();
+      return s.docs.filter(d => { const x = d.data(); return String(x.name || '').toLowerCase().includes(q) || String(x.uname || '').toLowerCase().includes(q); })
+        .slice(0, 20).map(d => ({ id: d.id, name: d.data().name || '' }));
+    },
+  };
+
+  /* ---------- files: Cloud Storage (if enabled) or chunks inside Firestore (works on the free plan) ---------- */
+  const CHUNK = 700000; // base64 characters per document (< 1 MiB Firestore limit)
+  const blobUrls = new Map(), loading = new Map();
+  const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
+  async function loadBlob(id) {
+    if (blobUrls.has(id)) return blobUrls.get(id);
+    if (loading.has(id)) return loading.get(id);
+    const p = (async () => {
+      let url = '';
+      if (USE_STORAGE) { url = await firebase.storage().ref('media/' + id).getDownloadURL(); }
+      else {
+        const meta = await fs.doc('media/' + id).get(); if (!meta.exists) throw new Error('missing');
+        const m = meta.data(), parts = [];
+        const cs = await fs.collection('media/' + id + '/c').get();
+        cs.docs.sort((a, b) => Number(a.id) - Number(b.id)).forEach(d => parts.push(d.data().d || ''));
+        const bin = atob(parts.join('')), u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        url = URL.createObjectURL(new Blob([u8], { type: m.type || 'application/octet-stream' }));
+      }
+      blobUrls.set(id, url); return url;
+    })();
+    loading.set(id, p);
+    p.catch(() => loading.delete(id));
+    return p;
+  }
+  window.LEO_LOAD_MEDIA = id => { blobUrls.delete(id); loading.delete(id); return loadBlob(id); };
+  const assets = {
+    async upload(blob, o) {
+      const type = (o && o.type) || blob.type || 'application/octet-stream';
+      if (blob.size > (USE_STORAGE ? 32 : 15) * 1024 * 1024) throw { code: 'too_large' };
+      if (!/^(image|video|audio)\//.test(type)) throw { code: 'unsupported_type' };
+      const id = rid();
+      if (USE_STORAGE) {
+        await firebase.storage().ref('media/' + id).put(blob, { contentType: type, customMetadata: { by: uid() } });
+      } else {
+        const data = await b64(blob), n = Math.ceil(data.length / CHUNK) || 1;
+        await fs.doc('media/' + id).set({ type, n, size: blob.size, by: uid(), at: Date.now() });
+        for (let i = 0; i < n; i++) await fs.doc('media/' + id + '/c/' + i).set({ d: data.slice(i * CHUNK, (i + 1) * CHUNK) });
+      }
+      blobUrls.set(id, URL.createObjectURL(blob));
+      return { id };
+    },
+    async delete(id) {
+      if (USE_STORAGE) { await firebase.storage().ref('media/' + id).delete(); return; }
+      const cs = await fs.collection('media/' + id + '/c').get();
+      await Promise.all(cs.docs.map(d => d.ref.delete())); await fs.doc('media/' + id).delete();
+    },
+  };
+  // The app points media at /_blob/<id> (claude.ai address). Swap those for real file URLs as they appear.
+  const BLOB = /^\/_blob\/([A-Za-z0-9_-]{8,64})$/;
+  function fixEl(el) {
+    for (const attr of ['src', 'data-src']) {
+      const v = el.getAttribute && el.getAttribute(attr); if (!v) continue;
+      const m = BLOB.exec(v.split('#')[0]); if (!m) continue;
+      el.setAttribute(attr, ''); if (attr === 'src') el.classList.add('leo-loading');
+      loadBlob(m[1]).then(u => { el.setAttribute(attr, u + (attr === 'src' && el.tagName === 'VIDEO' ? '#t=0.1' : '')); el.classList.remove('leo-loading'); })
+        .catch(() => { el.classList.remove('leo-loading'); el.setAttribute('alt', 'Файл недоступен'); });
+    }
+  }
+  function scan(root) { if (root.nodeType !== 1) return; fixEl(root); root.querySelectorAll && root.querySelectorAll('[src^="/_blob/"],[data-src^="/_blob/"]').forEach(fixEl); }
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') fixEl(m.target); else m.addedNodes.forEach(scan); } })
+    .observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'data-src'] });
+
+  /* ---------- room: who is online / typing (Firestore "presence") ---------- */
+  function room() {
+    const me = uid(); let cur = { chat: null, typing: false }, peersCb = null, list = [];
+    const ref = fs.doc('presence/' + me);
+    const beat = () => ref.set({ chat: cur.chat || null, typing: !!cur.typing, updatedAt: Date.now() }).catch(() => {});
+    beat(); setInterval(() => { if (!document.hidden) beat(); }, 25000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) ref.set({ chat: null, typing: false, updatedAt: 0 }).catch(() => {}); else beat(); });
+    addEventListener('pagehide', () => { ref.set({ chat: null, typing: false, updatedAt: 0 }).catch(() => {}); });
+    const emitPeers = () => { if (!peersCb) return; const now = Date.now();
+      peersCb({ peers: list.filter(p => now - p.updatedAt < 70000) }); };
+    fs.collection('presence').onSnapshot(s => {
+      list = s.docs.map(d => { const x = d.data(); return { by: d.id, peer: d.id, kind: 'viewer', isMe: d.id === me, presence: { chat: x.chat || null, typing: !!x.typing }, updatedAt: Number(x.updatedAt) || 0 }; });
+      emitPeers();
+    }, () => {});
+    setInterval(emitPeers, 15000);
+    return {
+      presence: async o => { cur = { chat: o && o.chat || null, typing: !!(o && o.typing) }; await beat(); },
+      onPeers: (cb) => { peersCb = cb; emitPeers(); },
+      emit: async () => {}, on: () => {}, connected: () => true,
+    };
+  }
+
+  /* ---------- sign-in ---------- */
+  let ready, readyRes; ready = new Promise(r => readyRes = r);
+  let roomObj = null;
+  window.claude = {
+    use: async name => {
+      await ready;
+      if (name === 'db') return db;
+      if (name === 'user') return user;
+      if (name === 'assets') return assets;
+      if (name === 'room') return roomObj || (roomObj = room());
+      return null;
+    },
+  };
+  window.leoAuth = {
+    label: () => { const u = auth.currentUser; if (!u) return ''; const e = u.email || ''; return e.endsWith('@' + LOGIN_DOMAIN) ? 'Логин: ' + e.split('@')[0] : e; },
+    signOut: async () => { try { await fs.doc('presence/' + uid()).set({ chat: null, typing: false, updatedAt: 0 }); } catch (e) {} await auth.signOut(); },
+  };
+
+  const ERR = {
+    'auth/invalid-credential': 'Неверный логин или пароль', 'auth/wrong-password': 'Неверный логин или пароль', 'auth/user-not-found': 'Такого логина нет — зарегистрируйтесь',
+    'auth/invalid-login-credentials': 'Неверный логин или пароль', 'auth/email-already-in-use': 'Этот логин уже занят', 'auth/weak-password': 'Пароль слишком простой — минимум 6 символов',
+    'auth/too-many-requests': 'Слишком много попыток. Подождите немного', 'auth/popup-closed-by-user': 'Окно входа закрыто', 'auth/network-request-failed': 'Нет связи с сервером',
+    'auth/operation-not-allowed': 'Этот способ входа не включён в настройках Firebase', 'auth/unauthorized-domain': 'Этот адрес сайта не добавлен в Firebase → Authentication → Settings → Authorized domains',
+  };
+  const CSS = `.leo-auth{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 10%,#ffffff,#d9dde3 60%,#9aa1ab);color:#16181c;font-family:Inter,system-ui,sans-serif}
+  @media (prefers-color-scheme:dark){.leo-auth{background:radial-gradient(circle at 20% 10%,#3a3f47,#16181c 70%);color:#f2f3f5}.leo-card{background:rgb(24 27 31/.86)!important}.leo-auth input{background:#22262c!important;color:#f2f3f5!important}.leo-tabs{background:#22262c!important}.leo-tabs button.on{background:#3a3f47!important;color:#fff!important}.leo-g{background:#22262c!important;color:#f2f3f5!important}}
+  .leo-card{width:min(380px,100%);background:rgb(255 255 255/.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:28px;padding:28px 22px 22px;box-shadow:0 24px 70px rgb(0 0 0/.25);text-align:center}
+  .leo-logo{width:96px;height:96px;margin:0 auto 6px}.leo-card h1{font-size:26px;margin:0}.leo-card>p{margin:4px 0 18px;opacity:.7;font-size:14.5px}
+  .leo-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:50px;border-radius:25px;border:0;background:#fff;color:#16181c;font-weight:600;font-size:16px;font-family:inherit;box-shadow:0 2px 10px rgb(0 0 0/.12);cursor:pointer}
+  .leo-or{display:flex;align-items:center;gap:10px;margin:16px 0;opacity:.55;font-size:13px}.leo-or:before,.leo-or:after{content:"";flex:1;height:1px;background:currentColor;opacity:.4}
+  .leo-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eef0f2;padding:4px;border-radius:14px;margin-bottom:12px}.leo-tabs button{height:38px;border:0;border-radius:10px;background:none;font-weight:500;font-size:14.5px;font-family:inherit;color:inherit;cursor:pointer}.leo-tabs button.on{background:#fff;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0/.1)}
+  .leo-auth input{width:100%;height:48px;border:0;border-radius:14px;background:#eef0f2;color:#16181c;font-size:16px;font-family:inherit;padding:0 14px;margin:0 0 10px;box-sizing:border-box}
+  .leo-go{width:100%;height:50px;border:0;border-radius:25px;background:linear-gradient(140deg,#4b525c,#2b2f36);color:#fff;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;margin-top:4px}.leo-go[disabled],.leo-g[disabled]{opacity:.6}
+  .leo-err{min-height:20px;color:#e5383b;font-size:14px;margin:8px 0 0}.leo-hint{font-size:12.5px;opacity:.6;margin:2px 0 10px;text-align:left}
+  .leo-loading{opacity:.35}`;
+  const LOGO = `<svg class="leo-logo" viewBox="0 0 64 64"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa1ab"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="112" y2="68"><stop offset="0" stop-color="#3a3f47"/><stop offset=".55" stop-color="#7c838e"/><stop offset="1" stop-color="#c9ced6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#tg)"/><g transform="translate(3 13) scale(.49)" fill="url(#lg)"><path d="M30 37 C19 38 10 33 6 23" stroke="url(#lg)" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M38 46 L26 54 L15 54M44 49 L38 61 L28 64M82 44 L95 52 L105 51M76 46 L84 58 L94 61" stroke="url(#lg)" stroke-width="8.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="59" cy="38" rx="29" ry="13"/><circle cx="39" cy="40" r="13.5"/><circle cx="81" cy="35" r="13.5"/><path d="M85 29 C89 22 93 19 98 18 L102 31 L89 41z"/><circle cx="98" cy="26" r="11"/><ellipse cx="107" cy="30" rx="6.5" ry="5.2"/><circle cx="92.5" cy="16" r="4.6"/><circle cx="101" cy="24" r="2" fill="#fff"/><path d="M26 6 20 17h5l-3 10L33 13h-5l3-7z" fill="#fff" stroke="#3a3f47" stroke-width="1.6"/><path d="M110 8 104 19h5l-3 10L117 15h-5l3-7z" fill="#fff" stroke="#3a3f47" stroke-width="1.6"/></g></svg>`;
+  const GIC = '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+  function showAuth() {
+    if (document.getElementById('leoAuth')) return;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    const el = document.createElement('div'); el.className = 'leo-auth'; el.id = 'leoAuth';
+    el.innerHTML = `<div class="leo-card">${LOGO}<h1>Leopulse</h1><p>Быстрый мессенджер для своих</p>
+      <button type="button" class="leo-g" id="leoG">${GIC}Войти через Google</button>
+      <div class="leo-or">или по логину</div>
+      <div class="leo-tabs"><button type="button" data-t="in" class="on">Вход</button><button type="button" data-t="up">Регистрация</button></div>
+      <form id="leoF" autocomplete="on">
+        <input id="leoName" placeholder="Ваше имя" maxlength="40" autocomplete="name" hidden>
+        <input id="leoL" placeholder="Логин" maxlength="24" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+        <p class="leo-hint" id="leoLh" hidden>Латиница, цифры и _, от 3 до 24 символов. По логину вас смогут найти и упомянуть через @.</p>
+        <input id="leoP" type="password" placeholder="Пароль" autocomplete="current-password" minlength="6" required>
+        <input id="leoP2" type="password" placeholder="Повторите пароль" autocomplete="new-password" hidden>
+        <button class="leo-go" id="leoGo">Войти</button>
+      </form><p class="leo-err" id="leoE" role="alert"></p></div>`;
+    document.body.appendChild(el);
+    let mode = 'in';
+    const $ = s => el.querySelector(s), err = t => { $('#leoE').textContent = t || ''; }, busy = b => { $('#leoGo').disabled = b; $('#leoG').disabled = b; };
+    el.querySelector('.leo-tabs').addEventListener('click', e => {
+      const b = e.target.closest('[data-t]'); if (!b) return; mode = b.dataset.t;
+      el.querySelectorAll('.leo-tabs button').forEach(x => x.classList.toggle('on', x === b));
+      const up = mode === 'up'; $('#leoName').hidden = !up; $('#leoP2').hidden = !up; $('#leoLh').hidden = !up;
+      $('#leoName').required = up; $('#leoP2').required = up;
+      $('#leoP').autocomplete = up ? 'new-password' : 'current-password'; $('#leoGo').textContent = up ? 'Создать аккаунт' : 'Войти'; err('');
+    });
+    $('#leoG').onclick = async () => {
+      err(''); busy(true);
+      const pr = new firebase.auth.GoogleAuthProvider();
+      try { await auth.signInWithPopup(pr); }
+      catch (e) {
+        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) { try { await auth.signInWithRedirect(pr); return; } catch (x) { e = x; } }
+        err(ERR[e && e.code] || 'Не удалось войти: ' + (e && e.message || e)); busy(false);
+      }
+    };
+    $('#leoF').addEventListener('submit', async e => {
+      e.preventDefault(); err('');
+      const login = $('#leoL').value.trim().toLowerCase().replace(/^@/, ''), pass = $('#leoP').value;
+      if (!/^[a-z0-9_]{3,24}$/.test(login)) { err('Логин: латиница, цифры и _, от 3 до 24 символов'); return; }
+      if (pass.length < 6) { err('Пароль — минимум 6 символов'); return; }
+      const email = login + '@' + LOGIN_DOMAIN; busy(true);
+      try {
+        if (mode === 'up') {
+          const name = $('#leoName').value.trim();
+          if (!name) { err('Напишите имя'); busy(false); return; }
+          if (pass !== $('#leoP2').value) { err('Пароли не совпадают'); busy(false); return; }
+          window.__leoNew = { name: name.slice(0, 40), uname: login };
+          await auth.createUserWithEmailAndPassword(email, pass);
+        } else await auth.signInWithEmailAndPassword(email, pass);
+      } catch (x) { err(ERR[x && x.code] || 'Ошибка: ' + (x && x.message || x)); busy(false); }
+    });
+  }
+
+  async function ensureProfile(u) {
+    const ref = fs.doc('people/' + u.uid);
+    let x = null; try { x = await ref.get(); } catch (e) {}
+    const cur = x && x.exists ? x.data() : {};
+    const add = {};
+    if (window.__leoNew) { add.name = window.__leoNew.name; add.uname = window.__leoNew.uname; window.__leoNew = null; }
+    else if (!cur.name && u.displayName) add.name = String(u.displayName).slice(0, 40);
+    if (!x || !x.exists || Object.keys(add).length) await ref.set({ ...cur, ...add, seen: Date.now() });
+    if (isOwner()) { try { await fs.doc('admin/config').set({ owner: u.uid }, { merge: true }); } catch (e) {} }
+  }
+
+  let started = false;
+  auth.onAuthStateChanged(async u => {
+    if (!u) { if (started) location.reload(); else if (document.body) showAuth(); else document.addEventListener('DOMContentLoaded', showAuth); return; }
+    try { await ensureProfile(u); } catch (e) { console.warn('profile', e); }
+    const a = document.getElementById('leoAuth'); if (a) a.remove();
+    if (!started) { started = true; readyRes(); }
+  });
+  auth.getRedirectResult().catch(e => { const p = document.getElementById('leoE'); if (p) p.textContent = ERR[e && e.code] || ''; });
+})();
