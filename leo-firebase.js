@@ -185,6 +185,7 @@
   };
   window.leoAuth = {
     label: () => { const u = auth.currentUser; if (!u) return ''; const e = u.email || ''; return e.endsWith('@' + LOGIN_DOMAIN) ? 'Логин: ' + e.split('@')[0] : e; },
+    token: () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.reject(new Error('Нужно войти')),
     signOut: async () => { try { await fs.doc('presence/' + uid()).set({ chat: null, typing: false, updatedAt: 0 }); } catch (e) {} await auth.signOut(); },
   };
 

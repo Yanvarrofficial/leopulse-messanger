@@ -229,6 +229,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <button class="mi" data-act="dm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Личное сообщение</button>
     <button class="mi" data-act="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/></svg>Новая группа</button>
     <button class="mi" data-act="chan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4l12 5V5zM16 9a4 4 0 0 1 0 6M7 14l1 6h3l-1-5"/></svg>Новый канал</button>
+    <button class="mi" data-act="ai" id="cmAI" hidden><span style="width:24px;text-align:center;font-size:19px">⚡</span>Лео ИИ</button>
     <button class="mi" data-act="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Избранное</button>
   </div>
   <nav class="tabbar glass" id="tabbar" aria-label="Разделы"><span class="tind" id="tind"></span>
@@ -599,7 +600,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .mi2{display:inline-grid;vertical-align:-3px;margin-left:5px;color:var(--mute)}.mi2 svg{width:15px;height:15px}
 .chat.mut .badge{background:var(--mute)}
 .badge.at{background:var(--acc);margin-right:4px}
-.av.sv{background:linear-gradient(140deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#fff));color:#fff}.av.sv svg{width:46%;height:46%}
+.av.sv{background:linear-gradient(140deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#fff));color:#fff}.av.sv svg{width:46%;height:46%}.av.sv.ai{background:linear-gradient(140deg,#3a3f47,#9aa1ab);font-size:1.15em}
 .av .chb{position:absolute;right:-1px;bottom:-1px;width:38%;height:38%;border-radius:50%;background:var(--side);color:var(--acc);display:grid;place-items:center}.av .chb svg{width:70%;height:70%}
 .av{position:relative}
 .archrow .pv{color:var(--mute)}
@@ -912,9 +913,9 @@ function emojiOnly(t){t=String(t||'').replace(/\s/g,'');if(!t||t.length>40||!/\p
   if(!/^[\p{Extended_Pictographic}\p{Emoji_Component}‍️⃣]+$/u.test(t))return 0;const n=seg?[...seg.segment(t)].length:[...t].length;return n<=3?n:0}
 const isDM=c=>!!c&&c.type==='dm';
 const peerOf=c=>isDM(c)&&Array.isArray(c.members)?String(c.members.find(x=>x!==S.me)||''):'';
-const cname=c=>isDM(c)?nm(peerOf(c)):c.type==='saved'?'Избранное':(c.name||'Без названия');
+const cname=c=>isDM(c)?nm(peerOf(c)):c.type==='saved'?'Избранное':c.type==='ai'?'Лео ИИ':(c.name||'Без названия');
 const ckey=c=>isDM(c)?peerOf(c):c.id;
-const visible=c=>!(isDM(c)||c.type==='saved')||(Array.isArray(c.members)&&c.members.includes(S.me));
+const visible=c=>!(isDM(c)||c.type==='saved'||c.type==='ai')||(Array.isArray(c.members)&&c.members.includes(S.me));
 function h53(str){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);a=Math.imul(a^ch,2654435761);b=Math.imul(b^ch,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0')}
 const dmId=(a,b)=>'dm-'+h53([a,b].sort().join('|'));
 const online=id=>!hidSeen(id)&&others().some(p=>p.by===id);
@@ -932,7 +933,7 @@ const deny=p=>{toast('Администратор запретил вам '+UPN[p
 const limited=id=>UPERMS.some(([k])=>!uperm(id,k));
 const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 function cleanProf(d){d=d||{};const link=str(d.link,200);return{name:str(d.name,40),photo:okPhoto(d.photo),bio:str(d.bio,140),pron:str(d.pron,24),uname:/^[A-Za-z0-9_]{3,24}$/.test(d.uname||'')?d.uname:'',bday:/^(\d{4}-|--)\d{2}-\d{2}$/.test(d.bday||'')?d.bday:'',city:str(d.city,40),link:/^https:\/\/[^\s<>"']+$/.test(link)?link:'',st:typeof d.st==='string'&&STE.includes(d.st)?d.st:'',dnd:d.dnd===true,priv:{seen:d.priv&&d.priv.seen==='none'?'none':'all',photo:d.priv&&d.priv.photo==='none'?'none':'all'}}}
-function nm(id){if(id==='system')return 'Leopulse';const pf=S.prof[id];if(pf&&pf.name)return pf.name;if(id===S.me)return S.mode==='cloud'?(S.names[id]||'Вы'):'Вы';return S.names[id]||'Участник'}
+function nm(id){if(id==='system')return 'Leopulse';if(id==='leo-ai')return 'Лео ИИ';const pf=S.prof[id];if(pf&&pf.name)return pf.name;if(id===S.me)return S.mode==='cloud'?(S.names[id]||'Вы'):'Вы';return S.names[id]||'Участник'}
 const msrc=m=>{const v=String(m.media||'');if(/^[A-Za-z0-9_-]{8,64}$/.test(v))return '/_blob/'+v;if(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v))return v;return ''};
 const kindLabel=m=>({poll:'📊 '+String(m.q||'Опрос').slice(0,80),photo:'Фото',video:m.round?'Кружочек':'Видео',sticker:'Стикер',voice:'Голосовое сообщение',call:m.video?'Видеозвонок':'Звонок'})[m.kind]||'';
 const summary=m=>{if(m&&m.burn)return '🔥 Исчезающее сообщение';const k=kindLabel(m),t=stripFmt(m.text,true);return (k&&t?k+', '+t:k||t).slice(0,140)};
@@ -1060,8 +1061,8 @@ let listHTML='';
 function renderList(){
   const q=S.q.trim().toLowerCase();let h;
   if(!S.chats.length)h=!S.loaded?'<p class="empty">Загрузка чатов…</p>':'<div class="empty"><p>Чатов пока нет.</p><button class="btn" data-act="new">Создать первый чат</button></div>';
-  else{const F=S.folder,inF=c=>F==='arch'?ARCH.has(c.id):(!q&&ARCH.has(c.id))?false:F==='all'?true:F==='dm'?(isDM(c)||isSaved(c)):F==='ch'?isChan(c):isGroup(c);
-    const list=S.chats.filter(c=>inF(c)&&(!q||cname(c).toLowerCase().includes(q)||String(c.lastText||'').toLowerCase().includes(q))).sort((a,b)=>isSaved(b)-isSaved(a));let tot=0;
+  else{const F=S.folder,inF=c=>F==='arch'?ARCH.has(c.id):(!q&&ARCH.has(c.id))?false:F==='all'?true:F==='dm'?(isDM(c)||isSaved(c)||isAI(c)):F==='ch'?isChan(c):isGroup(c);
+    const list=S.chats.filter(c=>inF(c)&&(!q||cname(c).toLowerCase().includes(q)||String(c.lastText||'').toLowerCase().includes(q))).sort((a,b)=>(isSaved(b)+isAI(b))-(isSaved(a)+isAI(a)));let tot=0;
     const na=S.chats.filter(c=>ARCH.has(c.id)).length;
     const head=F==='arch'?`<button class="chat archrow" data-archback>${'<span class="av sv">'+FI.arch+'</span>'}<span class="ct"><span class="cr"><b>← Архив</b></span><span class="cr"><span class="pv">Нажмите, чтобы вернуться ко всем чатам</span></span></span></button>`:(na&&!q&&F==='all')?`<button class="chat archrow" data-archopen><span class="av sv">${FI.arch}</span><span class="ct"><span class="cr"><b>Архив</b></span><span class="cr"><span class="pv">${na} ${plural(na,['чат','чата','чатов'])}</span></span></span></button>`:'';
     h=head+(!list.length?`<p class="empty">${q?'Чаты не найдены':F==='dm'?'Личных чатов пока нет. Нажмите на карандаш, чтобы написать кому-нибудь.':F==='ch'?'Каналов пока нет. Создайте его через карандаш вверху.':F==='arch'?'Архив пуст':'Здесь пока пусто'}</p>`:list.map(c=>{const un=unreadOf(c),mu=CMUTE.has(c.id);if(!mu)tot+=un;const mt=c.id!==S.cur&&c.ment&&Number(c.ment[S.me])>readTs(c);
@@ -1080,6 +1081,7 @@ function renderHead(){
   const c=S.chats.find(x=>x.id===S.cur);if(!c)return;let sub,on=false;try{renderPin();renderTopics()}catch(x){}
   const ty=typers(c.id);
   if(isSaved(c))sub='заметки для себя';
+  else if(isAI(c))sub=S.aiBusy===c.id?DOTS+'печатает':'ИИ-помощник · DeepSeek';
   else if(isChan(c))sub=c.createdBy===S.me?'ваш канал':chatAdm(c)?'канал · вы администратор':'канал';
   else if(S.mode==='local')sub=esc('только на этом устройстве');
   else if(isDM(c)){if(ty.length){sub=DOTS+'печатает';on=true}else if(online(peerOf(c))){sub='в сети';on=true}else sub='был(а) недавно'}
@@ -1088,7 +1090,7 @@ function renderHead(){
     sub=esc((n?`${n} ${plural(n,['участник','участника','участников'])}`:'нет сообщений')+(o?`, ${o} в сети`:''))}
   const cb=!(S.mode==='cloud'&&isDM(c)&&api&&api.calls&&may('calls'));$('#acBtn').hidden=cb;$('#vcBtn').hidden=cb;
   const tt=Number(c.ttl)||0;if(tt)sub+=' · ⏱ '+ttlName(tt);
-  const h=`${chatAva(c)}<div class="t"><b>${esc(cname(c))}${isDM(c)?stOf(peerOf(c)):''}${CMUTE.has(c.id)?'<i class="mi2">'+FI.bellx+'</i>':''}${isSaved(c)?'':PULSE(pulseLvl())}</b><small${on?' class="on"':''}>${sub}</small></div>`;
+  const h=`${chatAva(c)}<div class="t"><b>${esc(cname(c))}${isDM(c)?stOf(peerOf(c)):''}${CMUTE.has(c.id)?'<i class="mi2">'+FI.bellx+'</i>':''}${isSaved(c)||isAI(c)?'':PULSE(pulseLvl())}</b><small${on?' class="on"':''}>${sub}</small></div>`;
   if(h!==headHTML){headHTML=h;$('#hi').innerHTML=h}}
 const nearBottom=()=>msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<160;
 function dims(m){let w=Math.max(1,Number(m.w)||320),h=Math.max(1,Number(m.h)||240);const k=Math.min(1,340/w,380/h);return [Math.max(150,Math.round(w*k)),`${Math.round(w)}/${Math.round(h)}`]}
@@ -1316,6 +1318,7 @@ async function post(m,cid=S.cur){
   const mid='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   const rc=reportCats(m);
   if(await w(api.addMsg(cid,m,mid))!==null||S.mode==='local'){if(rc.length)queueReport({id:mid,chat:cid,author:S.me,text:String(m.text||'').slice(0,300),cats:rc,at:m.at});if(m.sched&&m.at>Date.now()){schedPreview(cid,m,mid);return}
+    {const ac=S.chats.find(x=>x.id===cid);if(isAI(ac)&&m.author===S.me&&(m.kind||'text')==='text'&&!m.burn)setTimeout(()=>askAI(cid),50)}
     const up={lastAt:m.at,lastText:summary(m),lastBy:S.me};if(Array.isArray(m.men)&&m.men.length)up.ment=Object.fromEntries(m.men.map(u=>[u,m.at]));await w(api.updChat(cid,up),true)}}
 async function send(){
   const t=ta(),text=t.value.trim();if(!text||!S.cur||S.readOnly)return;const cid=S.cur;
@@ -1428,6 +1431,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-act="adm"]'))openAdmin();
   if(e.target.closest('[data-act="chan"]'))newChannel();
   if(e.target.closest('[data-act="saved"]'))openSaved();
+  if(e.target.closest('[data-act="ai"]'))openAI();
   if(!e.target.closest('#menu,#more,#cmenu,#compose,#ctx,#panel,#emo,#fmtB,#fmtp,#att,#attm,#ta,.bub'))closeMenus();
   if(!$('#hs').hidden&&!e.target.closest('.ch,.row'))closeSearch()});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.chat,.ib,.mi,.send,.fab,.btn,.ghost,.vp');if(!b)return;
@@ -1446,7 +1450,7 @@ function placeTrack(dx,anim){const o=tabOrder(),i=Math.max(0,o.indexOf(TAB)),n=o
 addEventListener('resize',()=>placeTrack(0,false));
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 $('#ham').onclick=()=>setTab('set');
-$('#compose').onclick=e=>{e.stopPropagation();const m=$('#cmenu');m.querySelector('[data-act="dm"]').hidden=S.mode!=='cloud';m.hidden=!m.hidden};
+$('#compose').onclick=e=>{e.stopPropagation();const m=$('#cmenu');$('#cmAI').hidden=!aiOn();m.querySelector('[data-act="dm"]').hidden=S.mode!=='cloud';m.hidden=!m.hidden};
 function renderContacts(){
   const q=$('#cq').value.trim().toLowerCase();
   if(S.mode!=='cloud'){$('#cList').innerHTML='<p class="empty">Контакты появятся, когда мессенджер подключён к общему хранилищу и в нём есть другие люди.</p>';return}
@@ -1951,7 +1955,9 @@ $('#apX').onclick=()=>$('#ap').hidden=true;$('#ap').addEventListener('click',e=>
 /* ================= Leopulse features ================= */
 const isChan=c=>!!c&&c.type==='channel';
 const isSaved=c=>!!c&&c.type==='saved';
-const isGroup=c=>!!c&&!isDM(c)&&!isChan(c)&&!isSaved(c);
+const isAI=c=>!!c&&c.type==='ai';
+const isGroup=c=>!!c&&!isDM(c)&&!isChan(c)&&!isSaved(c)&&!isAI(c);
+const aiOn=()=>!!(window.LEO_CONFIG&&window.LEO_CONFIG.aiUrl&&window.leoAuth&&S.mode==='cloud');
 const curChat=()=>S.chats.find(x=>x.id===S.cur);
 const savedId=()=>'saved-'+h53('s|'+S.me);
 function chatAdm(c,u=S.me){if(!c)return false;if(S.mode==='local')return true;if(u===S.me&&(S.isOwner||isAdm(S.me)))return true;return c.createdBy===u||(Array.isArray(c.admins)&&c.admins.includes(u))}
@@ -1970,7 +1976,7 @@ const FI={pin:ICN('<path d="M9 4h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 15v6"/>')
  send:ICN('<path d="M4 12 20 4l-6 16-3-7z"/>'),plus:ICN('<path d="M12 5v14M5 12h14"/>'),x:ICN('<path d="M6 6l12 12M18 6 6 18"/>'),chan:ICN('<path d="M4 10v4l12 5V5zM16 9a4 4 0 0 1 0 6M7 14l1 6h3l-1-5"/>'),
  users:ICN('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>'),lock:ICN('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
  eye:ICN('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),now:ICN('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>')};
-const chatAva=c=>isSaved(c)?`<span class="av sv">${FI.book}</span>`:isChan(c)&&!(S.prof[c.id]&&S.prof[c.id].photo)?ava(cname(c),ckey(c)).replace('</span>',`<i class="chb">${FI.chan}</i></span>`):ava(cname(c),ckey(c));
+const chatAva=c=>isAI(c)?'<span class="av sv ai">⚡</span>':isSaved(c)?`<span class="av sv">${FI.book}</span>`:isChan(c)&&!(S.prof[c.id]&&S.prof[c.id].photo)?ava(cname(c),ckey(c)).replace('</span>',`<i class="chb">${FI.chan}</i></span>`):ava(cname(c),ckey(c));
 const stOf=u=>{const p=S.prof[u]||{};return (p.st?`<span class="ust">${esc(p.st)}</span>`:'')+(p.dnd?'<span class="ust" title="Не беспокоить">🌙</span>':'')};
 const hidSeen=u=>u!==S.me&&S.prof[u]&&S.prof[u].priv&&S.prof[u].priv.seen==='none';
 
@@ -2241,6 +2247,7 @@ if(LS.get('pin',''))lockShow('unlock');
 /* ---------- chat ⋯ menu (rebuilt) ---------- */
 function chatMenu(){const c=curChat();if(!c)return;const m=$('#menu'),adm=chatAdm(c),cp=canPost(c)&&!S.readOnly;
   const it=[];
+  if(isAI(c)){it.push(['search','Поиск по чату',ICN('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')],['aiclear','Начать заново',FI.now],['arch',ARCH.has(c.id)?'Вернуть из архива':'В архив',FI.arch],['del','Удалить чат',ICN('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),'red']);m.innerHTML=it.map(([k,l,i,cl])=>`<button class="mi${cl?' '+cl:''}" data-m="${k}">${i}${esc(l)}</button>`).join('');m.hidden=!m.hidden;return}
   if(isDM(c))it.push(['profile','Профиль',FI.info]);else it.push(['info',isSaved(c)?'О заметках':isChan(c)?'О канале':'О группе',FI.info]);
   it.push(['search','Поиск по чату',ICN('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')]);
   if(isDM(c)||isSaved(c)||adm)it.push(['ttl','Автоудаление'+((Number(c.ttl)||0)?' · '+ttlName(Number(c.ttl)):''),FI.timer]);
@@ -2250,6 +2257,7 @@ function chatMenu(){const c=curChat();if(!c)return;const m=$('#menu'),adm=chatAd
   if(S.mode==='local'||S.isOwner||isDM(c)||isSaved(c)||(c.createdBy&&c.createdBy===S.me))it.push(['del',isChan(c)?'Удалить канал':'Удалить чат',ICN('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),'red']);
   m.innerHTML=it.map(([k,l,i,cl])=>`<button class="mi${cl?' '+cl:''}" data-m="${k}">${i}${esc(l)}</button>`).join('');m.hidden=!m.hidden}
 async function chatMenuAct(k){const c=curChat();if(!c)return;const cid=c.id;
+  if(k==='aiclear'){if(await ask({title:'Начать заново?',text:'Лео забудет эту переписку, сообщения удалятся.',ok:'Очистить',danger:true}))await w(api.clearChat(cid));return}
   if(k==='search')return openSearch();if(k==='profile')return openProfile(peerOf(c));if(k==='info')return openChatInfo(c);
   if(k==='poll')return openPollMaker();if(k==='round')return $('#rfile').click();if(k==='ttl')return openTTL();
   if(k==='mute')return toggleCMute(cid);if(k==='arch'){toggleArch(cid);if(ARCH.has(cid)&&mobile())closeChat();return}
@@ -2278,6 +2286,37 @@ function openBurn(){const c=curChat();if(!c||!canPost(c)){toast('Здесь не
   draw(pre)}
 setInterval(()=>{const els=document.querySelectorAll('[data-burn]');if(!els.length)return;const now=Date.now();let gone=false;
   for(const el of els){const left=(Number(el.dataset.burn)-now)/1000;if(left<=0)gone=true;const t=mmss(left);if(el.textContent!==t)el.textContent=t}if(gone)sched('msgs')},1000);
+
+
+/* ---------- Лео ИИ (DeepSeek через ваш Cloudflare Worker) ---------- */
+const aiId=()=>'ai-'+h53('ai|'+S.me);
+async function openAI(){closeMenus();if(!aiOn()){toast('ИИ не настроен: нужен адрес воркера в firebase-config.js');return}const id=aiId();
+  if(!S.chats.some(c=>c.id===id)){const now=Date.now(),d={type:'ai',members:[S.me],name:'Лео ИИ',createdBy:S.me,createdAt:now,lastAt:now,lastText:'',lastBy:''};
+    if(await w(api.ensureChat(id,d))===null)return;if(!S.chats.some(c=>c.id===id))S.chats=[{...d,id},...S.chats];
+    await w(api.addMsg(id,{kind:'text',text:'Привет! Я **Лео** ⚡ — ИИ-помощник Leopulse. Спрашивай что угодно: объясню, переведу, придумаю, посчитаю.',author:'leo-ai',at:now+1},'m'+now.toString(36)+'hi'),true)}
+  setTab('chats');openChat(id)}
+async function askAI(cid){if(!aiOn()||S.aiBusy)return;const c=S.chats.find(x=>x.id===cid);if(!isAI(c))return;
+  S.aiBusy=cid;sched('head');const tid='ai'+Date.now(),pm={_tid:tid,_pend:true,cid,kind:'text',author:'leo-ai',text:'…',at:Date.now()};S.pend.push(pm);S.stick=true;sched('msgs');
+  let text='',lastDraw=0;const draw=()=>{pm.text=text||'…';if(S.cur===cid)sched('msgs')};
+  try{
+    let hist=(cid===S.cur?S.msgs:await api.recent(cid,30).then(l=>l.reverse())).filter(m=>(m.kind||'text')==='text'&&!m.burn&&m.text&&m.author!=='system').slice(-20)
+      .map(m=>({role:m.author==='leo-ai'?'assistant':'user',content:stripFmt(String(m.text),false).slice(0,4000)}));
+    while(hist.length&&hist[0].role==='assistant')hist.shift();
+    if(!hist.length||hist[hist.length-1].role!=='user')throw new Error('Нет вопроса');
+    const tok=await window.leoAuth.token();
+    const r=await fetch(window.LEO_CONFIG.aiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({messages:hist})});
+    if(!r.ok){let e='';try{e=(await r.json()).error}catch(x){}throw new Error(e||('Ошибка '+r.status))}
+    const rd=r.body.getReader(),td=new TextDecoder();let buf='';
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=td.decode(value,{stream:true});let i;
+      while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')continue;
+        try{const j=JSON.parse(d);const t=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(t)text+=t}catch(x){}}
+      if(performance.now()-lastDraw>90){lastDraw=performance.now();draw()}}
+    text=text.trim().replace(/^#{1,6}\s+/gm,'').replace(/```[a-z]*\n?([\s\S]*?)```/g,(a,b)=>b.split('\n').map(l=>l?'`'+l+'`':l).join('\n')).slice(0,4000);
+    if(!text)throw new Error('Пустой ответ');
+    const at=Date.now(),mid='m'+at.toString(36)+Math.random().toString(36).slice(2,6);
+    await w(api.addMsg(cid,{kind:'text',text,author:'leo-ai',at},mid));await w(api.updChat(cid,{lastAt:at,lastText:stripFmt(text,true).slice(0,140),lastBy:'leo-ai'}),true)}
+  catch(e){toast('Лео ИИ: '+(e&&e.message||'не получилось ответить'))}
+  finally{S.pend=S.pend.filter(x=>x._tid!==tid);S.aiBusy=null;sched('msgs','head')}}
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));

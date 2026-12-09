@@ -1,0 +1,73 @@
+rules_version = '2';
+// Правила доступа Leopulse. Владелец: yanvarryt@gmail.com
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function cfgPath() { return /databases/$(database)/documents/admin/config; }
+    function owner() { return signed() && request.auth.token.email.lower() == 'yanvarryt@gmail.com'; }
+    function admin() {
+      return owner() || (signed() && exists(cfgPath())
+        && me() in get(cfgPath()).data.get('admins', {})
+        && get(cfgPath()).data.admins[me()].get('on', false) == true);
+    }
+    function chatOk(c) { return c.vis == 'all' || me() in c.members; }
+
+    match /people/{uid} {
+      allow read: if signed();
+      allow write: if signed() && (uid == me() || admin());
+    }
+    match /presence/{uid} {
+      allow read: if signed();
+      allow write: if signed() && uid == me();
+    }
+    match /admin/{doc} {
+      allow read: if signed();
+      allow write: if admin();
+    }
+    match /reports/{uid} {
+      allow read: if admin() || (signed() && uid == me());
+      allow write: if signed() && (uid == me() || admin());
+    }
+    match /chats/{cid} {
+      allow read: if signed() && (resource == null || chatOk(resource.data) || admin());
+      allow create: if signed() && request.resource.data.createdBy == me()
+        && (request.resource.data.vis == 'all' || me() in request.resource.data.members);
+      allow update: if signed() && (chatOk(resource.data) || admin())
+        && request.resource.data.get('vis', '') == resource.data.get('vis', '')
+        && request.resource.data.get('members', []) == resource.data.get('members', []);
+      allow delete: if signed() && (resource.data.createdBy == me() || admin()
+        || (resource.data.vis == 'm' && me() in resource.data.members));
+
+      function chat() { return get(/databases/$(database)/documents/chats/$(cid)).data; }
+      match /messages/{mid} {
+        allow read: if signed() && (chatOk(chat()) || admin());
+        allow create: if signed() && chatOk(chat()) && (request.resource.data.author == me()
+          || (request.resource.data.author == 'leo-ai' && chat().get('type', '') == 'ai' && me() in chat().members));
+        allow update: if signed() && (chatOk(chat()) || admin()) && request.resource.data.author == resource.data.author;
+        allow delete: if signed() && (resource.data.author == me() || chatOk(chat()) || admin());
+      }
+    }
+    match /calls/{id} {
+      function party(d) { return d.from == me() || d.to == me(); }
+      allow read: if signed() && (resource == null || party(resource.data));
+      allow create: if signed() && request.resource.data.from == me();
+      allow update: if signed() && party(resource.data);
+      allow delete: if signed() && party(resource.data);
+      match /{side}/{c} {
+        allow read, write: if signed() && party(get(/databases/$(database)/documents/calls/$(id)).data);
+      }
+    }
+    match /media/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.by == me();
+      allow delete: if signed() && (resource.data.by == me() || admin());
+      match /c/{i} {
+        allow read: if signed();
+        allow create: if signed() && get(/databases/$(database)/documents/media/$(id)).data.by == me()
+          && request.resource.data.d is string && request.resource.data.d.size() <= 700000;
+        allow delete: if signed();
+      }
+    }
+  }
+}
