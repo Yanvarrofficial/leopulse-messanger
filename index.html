@@ -1641,6 +1641,12 @@ msgsEl.addEventListener('pointerup',swEnd);msgsEl.addEventListener('pointercance
    the same code streams real audio and video. For calls between different networks add a TURN server to ICE. */
 const ICE=window.LEO_ICE||{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 const CALL={st:null};let unsubInc=null,callTick=0,ringT=0,ringCtx=null;
+let iceCache=null;
+async function getICE(){if(iceCache&&Date.now()-iceCache.at<6*3600e3)return iceCache.v;
+  if(window.leoAuth&&window.LEO_CONFIG&&window.LEO_CONFIG.aiUrl&&S.mode==='cloud'){try{const t=await window.leoAuth.token();const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);
+    const r=await fetch(window.LEO_CONFIG.aiUrl.replace(/\/+$/,'')+'/turn',{method:'POST',headers:{Authorization:'Bearer '+t},signal:ctl.signal});const j=await r.json();
+    if(Array.isArray(j.iceServers)&&j.iceServers.length){const v={iceServers:[...j.iceServers,...(ICE.iceServers||[])]};iceCache={at:Date.now(),v,turn:!!j.turn};return v}}catch(e){}}
+  return ICE}
 async function getMedia(video){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return{err:window.isSecureContext===false?'insecure':'nodev'};
   try{return{stream:await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user'}:false})}}
   catch(e){if(video){try{const s=await navigator.mediaDevices.getUserMedia({audio:true,video:false});return{stream:s,err:'novideo'}}catch(x){}}return{err:(e&&e.name)||'err'}}}
@@ -1652,7 +1658,7 @@ function mediaHint(err){const inApp=/Instagram|FBAN|FBAV|Telegram|VK|Line\/|; wv
   if(err==='insecure')return 'Звонки работают только на сайте с https.';
   if(window.top!==window&&!window.LEO_SITE)return 'Камера и микрофон недоступны в этом окне. На вашем сайте звонок заработает полностью.';
   return 'Не удалось включить микрофон. Проверьте разрешения браузера и позвоните снова.'}
-function mkPC(st,mine,theirs){const pc=new RTCPeerConnection(ICE);st.pendC=[];st.flushC=()=>{const p=st.pendC.splice(0);p.forEach(c=>pc.addIceCandidate(c).catch(()=>{}))};
+function mkPC(st,mine,theirs){const pc=new RTCPeerConnection(st.ice||ICE);pc.oniceconnectionstatechange=()=>{st.iceState=pc.iceConnectionState;if(st.iceState==='connected'||st.iceState==='completed')st.iceOk=true;showCall()};st.pendC=[];st.flushC=()=>{const p=st.pendC.splice(0);p.forEach(c=>pc.addIceCandidate(c).catch(()=>{}))};
   pc.onicecandidate=e=>{if(e.candidate)api.calls.addCand(st.id,mine,e.candidate.toJSON()).catch(()=>{})};
   pc.ontrack=e=>{const v=$('#rv');const ms=e.streams&&e.streams[0]||new MediaStream([e.track]);if(v.srcObject!==ms)v.srcObject=ms;v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{st.needTap=true;showCall()});st.remote=true;showCall()};
   pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)&&CALL.st===st&&st.phase==='live')endCall('ended')};
@@ -1666,7 +1672,7 @@ async function startCall(video){
   if(CALL.st){showCall();return}
   const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const st=CALL.st={id,peer:peerOf(c),chat:c.id,video:!!video,out:true,phase:'calling',t0:0,mic:true,cam:!!video,spk:false,unsub:[]};showCall();ringback(true);
-  const m=await getMedia(video);if(CALL.st!==st){if(m.stream)m.stream.getTracks().forEach(t=>t.stop());return}
+  const [m,ice]=await Promise.all([getMedia(video),getICE()]);st.ice=ice;if(CALL.st!==st){if(m.stream)m.stream.getTracks().forEach(t=>t.stop());return}
   st.stream=m.stream||null;st.noMedia=!m.stream;st.mErr=m.err||'';if(m.err==='novideo'){st.cam=false;toast('Камера недоступна — звоним только голосом')}let offer=null;
   if(window.RTCPeerConnection){try{st.pc=mkPC(st,'a','b');if(st.stream)st.stream.getTracks().forEach(t=>st.pc.addTrack(t,st.stream));else{st.pc.addTransceiver('audio',{direction:'recvonly'});if(video)st.pc.addTransceiver('video',{direction:'recvonly'})}const o=await st.pc.createOffer();await st.pc.setLocalDescription(o);offer={type:o.type,sdp:o.sdp}}catch(e){st.pc=null}}
   if(await w(api.calls.create(id,{from:S.me,to:st.peer,chat:c.id,video:!!video,state:'ringing',offer,at:Date.now()}))===null){closeCall();return}
@@ -1683,7 +1689,7 @@ function onIncoming(list){if(CALL.st||banned(S.me)||S.mode!=='cloud')return;cons
     const st=CALL.st={id:x.id,peer:String(x.from||''),chat:String(x.chat||''),video:!!x.video,out:false,phase:'incoming',offer:x.offer&&x.offer.sdp?x.offer:null,t0:0,mic:true,cam:!!x.video,spk:false,unsub:[]};
     st.unsub.push(api.calls.watch(x.id,d=>onCallDoc(st,d)));resolve([st.peer]);ring(true);showCall()}
 async function acceptCall(){const st=CALL.st;if(!st||st.out||st.phase!=='incoming')return;ring(false);st.phase='connecting';showCall();
-  const m=await getMedia(st.video);if(CALL.st!==st){if(m.stream)m.stream.getTracks().forEach(t=>t.stop());return}
+  const [m,ice]=await Promise.all([getMedia(st.video),getICE()]);st.ice=ice;if(CALL.st!==st){if(m.stream)m.stream.getTracks().forEach(t=>t.stop());return}
   st.stream=m.stream||null;st.noMedia=!m.stream;st.mErr=m.err||'';if(m.err==='novideo')st.cam=false;let answer=null;
   if(st.offer&&window.RTCPeerConnection){try{st.pc=mkPC(st,'b','a');await st.pc.setRemoteDescription(st.offer);if(st.stream)st.stream.getTracks().forEach(t=>st.pc.addTrack(t,st.stream));st.flushC();const a=await st.pc.createAnswer();await st.pc.setLocalDescription(a);answer={type:a.type,sdp:a.sdp}}catch(e){st.pc=null}}
   if(await w(api.calls.upd(st.id,answer?{state:'accepted',answer}:{state:'accepted'}),true)===null){toast('Звонок уже завершён');closeCall();return}
@@ -1694,7 +1700,7 @@ async function endCall(reason,remote){const st=CALL.st;if(!st||st.phase==='ended
   if(!remote)await w(api.calls.upd(st.id,{state:reason==='missed'?'missed':'ended',dur}),true);
   if(st.out){const status=dur?'ok':reason==='declined'?'declined':(reason==='hangup'&&wasCalling)?'cancel':'missed';post({kind:'call',video:!!st.video,dur,status,author:S.me,at:Date.now()},st.chat)}
   setTimeout(()=>{if(CALL.st===st)closeCall()},1300)}
-function closeCall(){const st=CALL.st;if(!st)return;clearTimeout(st.timeout);ring(false);ringback(false);st.unsub.forEach(f=>{try{f()}catch(e){}});
+function closeCall(){const st=CALL.st;if(!st)return;clearInterval(st.iceTick);clearTimeout(st.timeout);ring(false);ringback(false);st.unsub.forEach(f=>{try{f()}catch(e){}});
   if(st.stream)st.stream.getTracks().forEach(t=>t.stop());if(st.pc)try{st.pc.close()}catch(e){}
   $('#rv').srcObject=null;$('#lv').srcObject=null;CALL.st=null;clearInterval(callTick);$('#call').hidden=true}
 function showCall(){const st=CALL.st,el=$('#call');if(!st){el.hidden=true;ringback(false);return}el.hidden=false;if(!(st.out&&st.phase==='calling'))ringback(false);
@@ -1704,7 +1710,8 @@ function showCall(){const st=CALL.st,el=$('#call');if(!st){el.hidden=true;ringba
   $('#cstat').textContent={calling:st.video?'Видеозвонок…':'Звоним…',incoming:st.video?'Входящий видеозвонок':'Входящий звонок',connecting:'Соединяем…',live:mmss((Date.now()-st.t0)/1000),ended:R[st.reason]||'Звонок завершён'}[st.phase]||'';
   el.dataset.phase=st.phase;
   const lv=$('#lv'),showL=!!(st.stream&&st.video&&st.cam);if(showL&&lv.srcObject!==st.stream)lv.srcObject=st.stream;el.classList.toggle('lvon',showL);el.classList.toggle('rvon',!!st.remote&&st.video);
-  const nt=$('#cnote');const showN=(st.noMedia||st.needTap)&&st.phase!=='incoming'&&st.phase!=='ended';nt.hidden=!showN;nt.textContent=st.needTap?'Нажмите сюда, чтобы включить звук собеседника.':st.noMedia?mediaHint(st.mErr)+' Собеседника вы слышите, а он вас — нет.':'';
+  const nt=$('#cnote');const iceBad=st.phase==='live'&&(st.iceState==='failed'||(st.iceState==='disconnected'&&!st.iceOk)||(st.iceState==='checking'&&st.t0&&Date.now()-st.t0>12000&&!st.iceOk));if(iceBad&&!st.iceTick){st.iceTick=setInterval(()=>{if(CALL.st===st)showCall();else clearInterval(st.iceTick)},2000)}
+  const showN=(st.noMedia||st.needTap||iceBad)&&st.phase!=='incoming'&&st.phase!=='ended';nt.hidden=!showN;nt.textContent=iceBad?'Не удаётся соединить звук и видео: ваши сети не видят друг друга напрямую. Нужен TURN-сервер'+(iceCache&&iceCache.turn?' — он подключён, но соединение не прошло; попробуйте другую сеть.':' — его можно подключить в Cloudflare.'):st.needTap?'Нажмите сюда, чтобы включить звук собеседника.':st.noMedia?mediaHint(st.mErr)+' Собеседника вы слышите, а он вас — нет.':'';
   $('#cin').hidden=st.phase!=='incoming';$('#cbtns').hidden=st.phase==='incoming';
   for(const b of $('#cbtns').querySelectorAll('[data-c]')){const k=b.dataset.c;if(k==='mic')b.setAttribute('aria-pressed',String(!st.mic));if(k==='cam')b.setAttribute('aria-pressed',String(!!st.cam));if(k==='spk')b.setAttribute('aria-pressed',String(!!st.spk))}
   clearInterval(callTick);if(st.phase==='live')callTick=setInterval(()=>{if(CALL.st===st&&st.phase==='live')$('#cstat').textContent=mmss((Date.now()-st.t0)/1000)},1000)}
