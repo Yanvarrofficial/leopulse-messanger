@@ -236,6 +236,52 @@
   const LOGO = `<svg class="leo-logo" viewBox="0 0 64 64"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa1ab"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="112" y2="68"><stop offset="0" stop-color="#3a3f47"/><stop offset=".55" stop-color="#7c838e"/><stop offset="1" stop-color="#c9ced6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#tg)"/><g transform="translate(3 13) scale(.49)" fill="url(#lg)"><path d="M30 37 C19 38 10 33 6 23" stroke="url(#lg)" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M38 46 L26 54 L15 54M44 49 L38 61 L28 64M82 44 L95 52 L105 51M76 46 L84 58 L94 61" stroke="url(#lg)" stroke-width="8.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="59" cy="38" rx="29" ry="13"/><circle cx="39" cy="40" r="13.5"/><circle cx="81" cy="35" r="13.5"/><path d="M85 29 C89 22 93 19 98 18 L102 31 L89 41z"/><circle cx="98" cy="26" r="11"/><ellipse cx="107" cy="30" rx="6.5" ry="5.2"/><circle cx="92.5" cy="16" r="4.6"/><circle cx="101" cy="24" r="2" fill="#fff"/><path d="M26 6 20 17h5l-3 10L33 13h-5l3-7z" fill="#fff" stroke="#3a3f47" stroke-width="1.6"/><path d="M110 8 104 19h5l-3 10L117 15h-5l3-7z" fill="#fff" stroke="#3a3f47" stroke-width="1.6"/></g></svg>`;
   const GIC = '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
+  /* ---------- проверка почты ---------- */
+  let regBusy = false, vTimer = 0, vCheck = null, vVis = false;
+  const TYPO = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmaill.com': 'gmail.com', 'gnail.com': 'gmail.com',
+    'mail.r': 'mail.ru', 'mail.ry': 'mail.ru', 'maill.ru': 'mail.ru', 'mail.rU': 'mail.ru', 'mial.ru': 'mail.ru', 'yandex.r': 'yandex.ru', 'yandeks.ru': 'yandex.ru', 'yndex.ru': 'yandex.ru', 'yandex.ry': 'yandex.ru', 'ya.r': 'ya.ru',
+    'rambler.r': 'rambler.ru', 'icloud.co': 'icloud.com', 'iclod.com': 'icloud.com', 'outlok.com': 'outlook.com', 'hotmial.com': 'hotmail.com', 'yahooo.com': 'yahoo.com', 'bk.r': 'bk.ru', 'inbox.r': 'inbox.ru', 'list.r': 'list.ru' };
+  const TEMP = /(^|\.)(mailinator|yopmail|10minutemail|guerrillamail|guerrillamailblock|sharklasers|temp-mail|tempmail|tempmailo|tempail|tmpmail|trashmail|getnada|dispostable|maildrop|mohmal|emailondeck|fakemail|throwawaymail|mintemail|mailnesia|burnermail|1secmail|minuteinbox|spamgourmet|mailcatch|moakt|dropmail|emailfake|crazymailing|tempr|mail-temp|disposablemail|10mail|20minutemail|33mail|inboxkitten|mytemp|tempinbox)\./i;
+  async function dns(name, type) { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
+    try { const r = await fetch('https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(name) + '&type=' + type, { headers: { accept: 'application/dns-json' }, signal: ctl.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); } }
+  async function mailCheck(mail) {
+    const dom = mail.split('@')[1] || '';
+    if (TYPO[dom]) return { typo: mail.split('@')[0] + '@' + TYPO[dom] };
+    if (TEMP.test(dom + '.')) return { bad: 'Одноразовые почтовые ящики не подходят. Укажите свою постоянную почту.' };
+    const mx = await dns(dom, 'MX'); if (!mx) return {}; // нет связи с DNS — не мешаем, всё равно будет письмо с подтверждением
+    if (mx.Status === 3) return { bad: 'Почтового домена «' + dom + '» не существует. Проверьте адрес.' };
+    if ((mx.Answer || []).some(a => a.type === 15)) return {};
+    const a = await dns(dom, 'A'); if (a && a.Status === 0 && !(a.Answer || []).length) return { bad: 'На домен «' + dom + '» нельзя получить почту. Проверьте адрес.' };
+    return {};
+  }
+  const needVerify = u => !!u && !u.emailVerified && (u.providerData || []).some(p => p && p.providerId === 'password') && !/@users\.leopulse\.app$/i.test(String(u.email || ''));
+  async function sendVerify(u) { try { auth.languageCode = 'ru'; } catch (e) {} const back = location.origin + location.pathname;
+    try { await u.sendEmailVerification({ url: back }); } catch (e) { if (e && e.code === 'auth/unauthorized-continue-uri' || e && e.code === 'auth/invalid-continue-uri') await u.sendEmailVerification(); else throw e; }
+    try { localStorage.setItem('golub:vSent', String(Date.now())); } catch (e) {} }
+  function showVerify(u, fresh) {
+    showAuth(); const el = document.getElementById('leoAuth'); if (!el) return; clearInterval(vTimer);
+    const card = el.querySelector('.leo-card'), mail = String(u.email || '');
+    card.innerHTML = `${LOGO}<h1>Подтвердите почту</h1><p>Мы отправили письмо на <b>${mail.replace(/[<>&"]/g, '')}</b>. Откройте его и нажмите на ссылку — потом вернитесь сюда.</p>
+      <p class="leo-hint" style="text-align:center">Письма нет? Загляните в «Спам» и «Промоакции».</p>
+      <button type="button" class="leo-go" id="leoVok">Я подтвердил(а)</button>
+      <button type="button" class="leo-g" id="leoVre" style="margin-top:10px">Отправить письмо ещё раз</button>
+      <button type="button" class="leo-fg" id="leoVout">Указать другую почту</button><p class="leo-err" id="leoE" role="alert"></p>`;
+    const $ = s => card.querySelector(s), err = (t, ok) => { $('#leoE').textContent = t || ''; $('#leoE').classList.toggle('ok', !!ok); };
+    const left = () => 60 - Math.floor((Date.now() - Number(localStorage.getItem('golub:vSent') || 0)) / 1000);
+    const cd = () => { const n = left(), b = $('#leoVre'); if (!b) return; b.disabled = n > 0; b.textContent = n > 0 ? 'Отправить ещё раз через ' + n + ' с' : 'Отправить письмо ещё раз'; };
+    cd(); if (fresh) err('Письмо отправлено ✉️', true);
+    const check = async (manual) => { const cu = auth.currentUser; if (!cu) return; try { await cu.reload(); } catch (e) { if (manual) err(ERR[e && e.code] || 'Нет связи, попробуйте ещё раз'); return; }
+      if (auth.currentUser && auth.currentUser.emailVerified) { clearInterval(vTimer); try { await auth.currentUser.getIdToken(true); } catch (e) {} err('Почта подтверждена ✓', true); enter(auth.currentUser); }
+      else if (manual) err('Почта ещё не подтверждена. Нажмите на ссылку в письме и попробуйте снова.'); };
+    let tick = 0; vTimer = setInterval(() => { cd(); if (++tick % 4 === 0 && !document.hidden) check(false); }, 1000);
+    vCheck = check; if (!vVis) { vVis = true; document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('leoVok') && vCheck) vCheck(false); }); }
+    $('#leoVok').onclick = () => check(true);
+    $('#leoVre').onclick = async () => { if (left() > 0) return; $('#leoVre').disabled = true; try { await sendVerify(auth.currentUser || u); err('Письмо отправлено ещё раз ✉️', true); } catch (e) { err(e && e.code === 'auth/too-many-requests' ? 'Слишком часто. Подождите пару минут.' : ERR[e && e.code] || 'Не удалось отправить: ' + (e && e.message || e)); } cd(); };
+    $('#leoVout').onclick = async () => { clearInterval(vTimer); const cu = auth.currentUser; try { localStorage.removeItem('golub:pendReg'); } catch (e) {}
+      if (cu && !cu.emailVerified) { try { await cu.delete(); } catch (e) { try { await auth.signOut(); } catch (x) {} } } else { try { await auth.signOut(); } catch (x) {} }
+      el.remove(); showAuth(); const t = document.querySelector('#leoAuth .leo-tabs [data-t=up]'); if (t) t.click(); };
+  }
+
   function showAuth() {
     if (document.getElementById('leoAuth')) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -294,9 +340,20 @@
         if (mail.endsWith('@' + LOGIN_DOMAIN)) { err('Укажите свою настоящую почту'); return; }
         if (!/^[a-z0-9_]{3,24}$/.test(login)) { err('Логин: латиница, цифры и _, от 3 до 24 символов'); $('#leoL').focus(); return; }
         if (pass !== $('#leoP2').value) { err('Пароли не совпадают'); return; }
-        busy(true); window.__leoNew = { name: name.slice(0, 40), uname: login };
-        try { try { auth.languageCode = 'ru'; } catch (x) {} await auth.createUserWithEmailAndPassword(mail, pass); }
-        catch (x) { window.__leoNew = null; err(x && x.code === 'auth/email-already-in-use' ? 'На эту почту уже есть аккаунт — откройте «Вход»' : ERR[x && x.code] || 'Ошибка: ' + (x && x.message || x)); busy(false); }
+        busy(true); err('Проверяем почту…', true);
+        const chk = await mailCheck(mail);
+        if (chk.typo && $('#leoM').dataset.typo !== mail) { $('#leoM').dataset.typo = mail; err('Возможно, вы имели в виду ' + chk.typo + '? Исправьте или нажмите ещё раз, если всё верно.'); busy(false); return; }
+        if (chk.bad) { err(chk.bad); busy(false); $('#leoM').focus(); return; }
+        err(''); regBusy = true;
+        try {
+          try { auth.languageCode = 'ru'; } catch (x) {}
+          const cr = await auth.createUserWithEmailAndPassword(mail, pass), u = cr.user;
+          let taken = false; try { const x = await fs.doc('unames/' + login).get(); taken = x.exists && x.data().uid !== u.uid; } catch (x) {}
+          if (taken) { try { await u.delete(); } catch (x) { try { await auth.signOut(); } catch (y) {} } regBusy = false; err('Логин @' + login + ' уже занят — выберите другой'); busy(false); $('#leoL').focus(); return; }
+          try { await u.updateProfile({ displayName: name.slice(0, 40) }); } catch (x) {}
+          try { localStorage.setItem('golub:pendReg', JSON.stringify({ uid: u.uid, name: name.slice(0, 40), uname: login })); } catch (x) {}
+          regBusy = false; if (!needVerify(u)) { enter(u); return; } await sendVerify(u); showVerify(u, true);
+        } catch (x) { regBusy = false; err(x && x.code === 'auth/email-already-in-use' ? 'На эту почту уже есть аккаунт — откройте «Вход»' : ERR[x && x.code] || 'Ошибка: ' + (x && x.message || x)); busy(false); }
         return;
       }
       let email;
@@ -314,6 +371,9 @@
     let x = null; try { x = await ref.get(); } catch (e) {}
     const cur = x && x.exists ? x.data() : {};
     const add = {};
+    let pend = null; try { pend = JSON.parse(localStorage.getItem('golub:pendReg') || 'null'); } catch (e) {}
+    if (pend && pend.uid !== u.uid) pend = null; if (pend) { try { localStorage.removeItem('golub:pendReg'); } catch (e) {} }
+    if (pend && !window.__leoNew) window.__leoNew = { name: pend.name, uname: pend.uname };
     if (window.__leoNew) { const nw = window.__leoNew; window.__leoNew = null;
       try { await window.leoUname.claim(nw.uname); }
       catch (e) { if (String(e && e.message) === 'taken') { try { await u.delete(); } catch (x) {} const er = new Error('taken'); er.code = 'leo/uname-taken'; er.uname = nw.uname; throw er; } }
@@ -346,6 +406,16 @@
     async disable() { const k = localStorage.getItem('golub:pushKey'); try { await messaging().deleteToken(); } catch (e) {}
       if (k) { const up = {}; up['fcm.' + k] = firebase.firestore.FieldValue.delete(); try { await fs.doc('people/' + uid()).update(up); } catch (e) {} } localStorage.removeItem('golub:pushKey'); },
     async setMuted(list) { try { await fs.doc('people/' + uid()).update({ mute: (list || []).slice(-300) }); } catch (e) {} },
+    async diag() { // пошаговая проверка для экрана «Проверить уведомления»
+      const r = { secure: !!window.isSecureContext, sw: 'serviceWorker' in navigator, notif: 'Notification' in window, fcm: !!firebase.messaging, vapid: !!C.vapidKey, url: !!PUSH_URL(),
+        perm: 'Notification' in window ? Notification.permission : 'none', key: !!localStorage.getItem('golub:pushKey'), reg: false, active: false, token: '', tokenErr: '', saved: false,
+        standalone: matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://'), ua: navigator.userAgent };
+      try { const g = await navigator.serviceWorker.getRegistration(); r.reg = !!g; r.active = !!(g && g.active); r.scope = g ? g.scope : ''; } catch (e) {}
+      if (r.perm === 'granted' && pushOK()) { try { await saveToken(); r.saved = true; r.token = 'ok'; } catch (e) { r.tokenErr = String(e && (e.code || e.message) || e).slice(0, 200); } }
+      return r; },
+    async test() { if (!PUSH_URL() || !auth.currentUser) throw new Error('нет адреса воркера'); const t = await auth.currentUser.getIdToken();
+      const res = await fetch(PUSH_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ test: true }) });
+      let j = {}; try { j = await res.json(); } catch (e) {} if (!res.ok && !('ok' in j)) return { ok: false, step: 'worker', error: j.error || ('воркер ответил ' + res.status) }; return j; },
     async notify(o) { if (!PUSH_URL() || !auth.currentUser) return; try { const t = await auth.currentUser.getIdToken();
       await fetch(PUSH_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(o), keepalive: true }); } catch (e) {} },
   };
@@ -357,13 +427,22 @@
   }
 
   let started = false;
+  const whenBody = f => { if (document.body) f(); else document.addEventListener('DOMContentLoaded', f); };
   auth.onAuthStateChanged(async u => {
-    if (!u) { if (started) location.reload(); else if (document.body) showAuth(); else document.addEventListener('DOMContentLoaded', showAuth); return; }
+    if (!u) { if (started) location.reload(); else whenBody(showAuth); return; }
+    if (regBusy) return; // регистрация сама решит, что показать
+    if (needVerify(u)) { whenBody(() => showVerify(u, false)); return; }
+    enter(u);
+  });
+  let entering = false;
+  async function enter(u) {
+    if (entering || started) return; entering = true;
     try { await ensureProfile(u); } catch (e) {
-      if (e && e.code === 'leo/uname-taken') { const p = document.getElementById('leoE'); if (p) { p.textContent = 'Логин @' + e.uname + ' уже занят — выберите другой'; p.classList.remove('ok'); } ['leoGo', 'leoG', 'leoFg'].forEach(i => { const b = document.getElementById(i); if (b) b.disabled = false; }); return; }
+      if (e && e.code === 'leo/uname-taken') { const p = document.getElementById('leoE'); if (p) { p.textContent = 'Логин @' + e.uname + ' уже занят — выберите другой'; p.classList.remove('ok'); } ['leoGo', 'leoG', 'leoFg'].forEach(i => { const b = document.getElementById(i); if (b) b.disabled = false; }); entering = false; return; }
       console.warn('profile', e); }
     const a = document.getElementById('leoAuth'); if (a) a.remove();
+    entering = false;
     if (!started) { started = true; readyRes(); try { pushStart(); } catch (e) {} }
-  });
+  }
   auth.getRedirectResult().catch(e => { const p = document.getElementById('leoE'); if (p) p.textContent = ERR[e && e.code] || ''; });
 })();
