@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-y5mkv60ohjQdxR15/mJAPN5VzUilS/JEZC2ewzLSdjk=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-Jiy4t5LdW/xJI2FYV+qS1Gzn6+t64Jylx2geaT8rueA=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1984,6 +1984,7 @@ function openProfile(uid){if(!uid||uid==='system')return;closeMenus();const p=S.
   const callOk=!me&&S.mode==='cloud'&&api&&api.calls&&may('calls');
   $('#prfB').innerHTML=`${ava(nm(uid),uid)}<h2>${nmH(uid)}</h2><div class="pst${on||me?' on':''}">${me?'это вы':seenText(uid)}</div>${p.pron?`<span class="pron">${esc(p.pron)}</span>`:''}
     <div class="pacts">${me?`<button data-pa="edit">${IC.name}Изменить</button>`:`<button data-pa="msg" data-u="${esc(uid)}">${IC.msg}Написать</button>${S.mode==='cloud'?`<button data-pa="${CONTACTS.has(uid)?'unc':'addc'}" data-u="${esc(uid)}">${CONTACTS.has(uid)?'✓ В контактах':'＋ В контакты'}</button>`:''}${callOk?`<button data-pa="call" data-u="${esc(uid)}">${I.phone}Звонок</button><button data-pa="video" data-u="${esc(uid)}">${I.vcam}Видео</button>`:''}`}</div>
+    ${!me&&canA('drop')?`<button type="button" class="btn kwb" data-pa="ga" data-u="${esc(uid)}" style="width:100%;margin:0 0 12px">🎮 Выдать доступ к играм</button>`:''}
     ${info?`<div class="pinfo">${info}</div>`:(me?'<p class="about" style="margin:0 0 14px">Профиль пока пустой. Нажмите «Изменить», чтобы рассказать о себе.</p>':'')}
     <div class="bs"><button type="button" class="ghost" data-pa="close">Закрыть</button></div>`;
   prfAt=performance.now();$('#prf').hidden=false}
@@ -1992,6 +1993,7 @@ $('#prf').addEventListener('click',async e=>{if(performance.now()-prfAt<450)retu
   if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);toast('Скопировано')}catch(x){toast('Не удалось скопировать')}return}
   if(!b)return;const k=b.dataset.pa,u=b.dataset.u;$('#prf').hidden=true;
   if(k==='edit'){if(canProfile())openPE()}
+  if(k==='ga'){gaGrant(u);return}
   if(k==='msg'){setTab('chats');openDM(u)}
   if(k==='addc')addContact(u);if(k==='unc'){if(await ask({title:'Удалить из контактов?',text:nm(u)+' пропадёт из списка контактов. Переписка останется.',ok:'Удалить',danger:true}))delContact(u)}
   if(k==='call'||k==='video'){setTab('chats');await openDM(u);setTimeout(()=>startCall(k==='video'),350)}});
@@ -2919,12 +2921,12 @@ function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const
     <div class="dlist">${cs.items.slice().sort((a,b)=>a[1]-b[1]).map(([it,w])=>{const r=rarity(cs,it);return `<div class="dli r-${r[0]}">${itemArt(it)}<span><b>${esc(itemLabel(it))}</b><small>${r[1]} · ${(w/tot*100).toFixed(w/tot<.1?1:0)}%</small></span></div>`}).join('')}</div>
     <button type="button" class="btn" data-a="go" style="width:100%;margin-top:12px"${coins<cs.price?' disabled':''}>Открыть за ${COIN}${cs.price}</button>${coins<cs.price?`<p class="mute sm" style="text-align:center;margin-top:6px">Не хватает ${coinFmt(cs.price-coins)} койнов</p>`:''}`,
   a=>{if(a==='go'){sheetClose();openCase(cs)}})}
-{const pg=document.createElement('section');pg.className='page';pg.id='drop';pg.innerHTML=`<div class="vh"><h2>Веселье</h2><span class="dcoins" id="dCoins">${COIN}…</span></div><div class="fcubes" id="fseg"><button type="button" class="fcube" data-fs="drop"><i>🎁</i><b>Лео дроп</b></button><button type="button" class="fcube" data-fs="games"><i>🎮</i><b>Игры</b></button></div><div class="sbody" id="dropB"></div>`;
+{const pg=document.createElement('section');pg.className='page';pg.id='drop';pg.innerHTML=`<div class="vh"><h2>Веселье</h2><span class="dcoins" id="dCoins">${COIN}…</span></div><div class="fcubes" id="fseg"><button type="button" class="fcube" data-fs="drop"><i>🎁</i><b>Лео дроп</b></button><button type="button" class="fcube" data-fs="games"><i>🎮</i><b>Игры<span id="gaLock"></span></b></button></div><div class="sbody" id="dropB"></div>`;
   const pp=$('#vPeople');pp.parentNode.insertBefore(pg,pp.nextSibling);
   const b=document.createElement('button');b.dataset.tab='drop';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 6h18v3H3zM12 6v14"/><path d="M12 6c-1.5-3-5-3-5-.5S10 6 12 6zM12 6c1.5-3 5-3 5-.5S14 6 12 6z"/></svg>Веселье<span class="tb" id="tbDrop"></span>';
   const pb=document.querySelector('#tabbar [data-tab=people]');pb.parentNode.insertBefore(b,pb.nextSibling);
   const sp=document.createElement('div');sp.className='ov dspin';sp.id='dspin';sp.hidden=true;document.body.appendChild(sp);
-  pg.addEventListener('click',e=>{const fs=e.target.closest('[data-fs]');if(fs){funSub(fs.dataset.fs);return}const so=e.target.closest('[data-sho]');if(so){shOpt(so.dataset.sho);return}const sn=e.target.closest('[data-shn]');if(sn){netAct(sn.dataset.shn);return}const sj=e.target.closest('[data-shj]');if(sj){netJoin(sj.dataset.shj);return}const lcb=e.target.closest('[data-lc]');if(lcb){lcAct(lcb.dataset.lc);return}const gd=e.target.closest('[data-gjd]');if(gd){gjPick(Number(gd.dataset.gjd));return}const gl=e.target.closest('[data-gjl]');if(gl){gjOpen(Number(gl.dataset.gjl));return}const gm=e.target.closest('[data-game]');if(gm){if(!gm.dataset.game)clkFlush();FUN.game=gm.dataset.game||null;dropHTML='';renderDrop();return}
+  pg.addEventListener('click',e=>{const fs=e.target.closest('[data-fs]');if(fs){funSub(fs.dataset.fs);return}const so=e.target.closest('[data-sho]');if(so){shOpt(so.dataset.sho);return}const sn=e.target.closest('[data-shn]');if(sn){netAct(sn.dataset.shn);return}const sj=e.target.closest('[data-shj]');if(sj){netJoin(sj.dataset.shj);return}const gab=e.target.closest('[data-ga]');if(gab){gaAct(gab.dataset.ga);return}const lcb=e.target.closest('[data-lc]');if(lcb){lcAct(lcb.dataset.lc);return}const gd=e.target.closest('[data-gjd]');if(gd){gjPick(Number(gd.dataset.gjd));return}const gl=e.target.closest('[data-gjl]');if(gl){gjOpen(Number(gl.dataset.gjl));return}const gm=e.target.closest('[data-game]');if(gm){if(!gm.dataset.game)clkFlush();FUN.game=gm.dataset.game||null;dropHTML='';renderDrop();return}
     const x=e.target.closest('[data-dx]');if(x){const k=x.dataset.dx;if(k==='up'){openUpgrade();return}if(k==='new'){if(!trOn()){toast('Обмен работает на сайте Leopulse');return}newTrade();return}const [a,id]=k.split(':');tradeAct(a,id);return}
     const c=e.target.closest('[data-case]');if(c){openCaseSheet(c.dataset.case);return}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq)});
   sp.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;
@@ -3060,15 +3062,15 @@ async function adAct(k){if(k==='find'){const v=await ask({title:'Найти по
 /* ================= Веселье: Лео дроп + Игры ================= */
 const FUN={sub:LS.get('funSub','drop')==='games'?'games':'drop',game:null};
 function renderDrop(){const el=$('#dropB');if(!el)return;
-  document.querySelectorAll('#fseg [data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs===FUN.sub));
+  document.querySelectorAll('#fseg [data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs===FUN.sub));{const l=$('#gaLock'),t=gamesOk()?'':' 🔒';if(l&&l.textContent!==t)l.textContent=t}
   $('#dCoins').innerHTML=`${COIN}${W.d?coinFmt(W.d.coins):'…'}`;
-  if(FUN.sub==='games')return renderGames(el);renderLeoDrop(el)}
+  if(FUN.sub==='games')return gamesOk()?renderGames(el):renderGamesLock(el);renderLeoDrop(el)}
 function funSub(s){FUN.sub=s;LS.set('funSub',s);if(s!=='games')clkFlush();dropHTML='';renderDrop();const b=$('#dropB');if(b)b.scrollTop=0}
 
 /* ---------- Игры ---------- */
 const GAMES=[{id:'craft',icon:'⛏️',name:'Лео Крафт',sub:'Выживание и творчество · Ад и Край · по сети'},{id:'strike',icon:'🔫',name:'Лео Страйк',sub:'3D-шутер · с ботами, скоро по сети'},{id:'gj',icon:'🟨',name:'Geometry Jump',sub:'4 уровня · куб, корабль, шар, паук, волна'},{id:'clicker',icon:'🪙',name:'Кликер койнов',sub:'0,1 койна за клик · энергия восстанавливается'}];
 function renderGames(el){if(FUN.game==='clicker')return renderClicker(el);if(FUN.game==='strike'){const h=shLobbyHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='gj'){const h=gjLevelsHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='craft'){const h=lcHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}
-  const h=`<div class="glist">${GAMES.map(g=>`<button type="button" class="gcard" data-game="${g.id}"><span class="gci">${g.icon}</span><span><b>${esc(g.name)}</b><small>${esc(g.sub)}</small></span><i>›</i></button>`).join('')}</div>
+  const h=`${gaBadge()}<div class="glist">${GAMES.map(g=>`<button type="button" class="gcard" data-game="${g.id}"><span class="gci">${g.icon}</span><span><b>${esc(g.name)}</b><small>${esc(g.sub)}</small></span><i>›</i></button>`).join('')}</div>
     <p class="dsoon">Скоро будут новые игры</p>`;
   if(h!==dropHTML)el.innerHTML=dropHTML=h}
 
@@ -3586,7 +3588,7 @@ async function netCreate(){if(!netOn()){toast('Сетевая игра рабо�
   if(await w(api.lobby.create(id,d))===null)return;NET.id=id;NET.host=true;NET.game=game;netWatch();
   NET.unsub.push(api.lobby.peers(id,list=>{for(const p of list)if(p.offer&&!NET.peers[p.id])netAccept(p)}));dropHTML='';renderDrop()}
 async function netJoinCode(){const v=await ask({title:'Войти в лобби',text:'Введите 4-значный код, который видит хост.',input:true,ok:'Войти',ph:'Код'});if(!v||v===true)return;
-  const code=String(v).replace(/\D/g,'').slice(0,4);const l=await api.lobby.byCode(code).catch(()=>null);if(!l){toast('Лобби с таким кодом нет');return}const g=l.game==='gj'||l.game==='bat'||l.game==='craft'?l.game:'strike';if(g!==netCur()){if(g==='bat')FUN.sub='drop';else{FUN.sub='games';FUN.game=g}dropHTML=''}netJoin(l.id)}
+  const code=String(v).replace(/\D/g,'').slice(0,4);const l=await api.lobby.byCode(code).catch(()=>null);if(!l){toast('Лобби с таким кодом нет');return}const g=l.game==='gj'||l.game==='bat'||l.game==='craft'?l.game:'strike';if(g!=='bat'&&!gamesOk()){toast('Вкладка «Игры» закрыта — откройте доступ в Веселье → Игры');return}if(g!==netCur()){if(g==='bat')FUN.sub='drop';else{FUN.sub='games';FUN.game=g}dropHTML=''}netJoin(l.id)}
 const netCur=()=>FUN.sub==='drop'?'bat':FUN.game==='gj'?'gj':FUN.game==='craft'?'craft':'strike';
 const netScreen=()=>TAB==='drop'&&!LEOCRAFT.on&&(FUN.sub==='drop'||FUN.game==='strike'||FUN.game==='gj'||FUN.game==='craft');
 function netStopGame(){if(SHS.on&&SHS.net)shClose();if(GJS.on&&GJS.duel)gjClose();if(LEOCRAFT.on&&NET.game==='craft'&&!NET.host)LEOCRAFT.close()}
@@ -4940,6 +4942,31 @@ function lcClientMsg(m){if(m.bye){toast('Хост закрыл мир');if(LEOCR
       save:{time:d.time,weather:d.weather,edits:d.edits,chests:d.chests,furn:d.furn,ws:d.ws,dim:d.at.dim,p:{x:d.at.x+1,y:d.at.y+.2,z:d.at.z+1}},
       onExit(){try{shOrient(false)}catch(e){}if(NET.id&&NET.game==='craft')netLeave(true);dropHTML='';renderDrop()}})}catch(e){toast('Не удалось открыть мир: '+e.message)}return}
   if(LEOCRAFT.on)LEOCRAFT.netMsg('host',m)}
+
+
+/* ---------- доступ к вкладке «Игры» ---------- */
+const GA_PLANS=[['day','На день',86400e3,1000],['week','На неделю',7*86400e3,10000],['month','На месяц',30*86400e3,20000],['forever','Навсегда',0,45000]];
+const GA_FOREVER=9e15;
+const gaUntil=d=>Number((d||W.d||{}).ga)||0;
+const gamesOk=()=>adminUI()||gaUntil()>Date.now();
+const gaText=t=>t>=GA_FOREVER?'навсегда':'до '+new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function gaBadge(){if(adminUI())return '';const t=gaUntil();return t>Date.now()?`<p class="mute sm" style="margin:0 18px 8px">🔓 Доступ к играм ${gaText(t)}</p>`:''}
+function renderGamesLock(el){const coins=Math.floor(Number(W.d&&W.d.coins)||0);
+  const h=`<div class="sec" style="text-align:center"><div style="font-size:46px">🔒</div><h3 style="margin:6px 0">Игры закрыты</h3><p class="mute sm">Лео Крафт, Лео Страйк, Geometry Jump и кликер откроются после покупки доступа. Лео дроп и батлы работают без него.</p></div>
+  <div class="sec"><h3>За койны · у вас ${COIN}${coins}</h3>${GA_PLANS.map(([k,n,,pr])=>`<button type="button" class="arow" data-ga="buy:${k}"${coins<pr?' style="opacity:.55"':''}><span class="ai"><b>${n}</b><small>${coins<pr?'не хватает '+(pr-coins)+' койнов':'нажмите, чтобы купить'}</small></span><b style="white-space:nowrap">${COIN}${pr}</b></button>`).join('')}</div>
+  <div class="sec"><h3>За реальные деньги</h3><button type="button" class="btn" data-ga="donate" style="width:100%">💳 Купить доступ</button><p class="mute sm" style="margin-top:6px">Доступ также может выдать администратор.</p></div>`;
+  if(h!==dropHTML)el.innerHTML=dropHTML=h}
+async function gaAct(k){const [a,v]=k.split(':');
+  if(a==='donate'){sheet(`<h3 class="gsh2">💳 Покупка за деньги</h3><p class="mute sm">Оплата картой скоро появится. Пока доступ можно купить за койны или попросить у администратора.</p>${GA_PLANS.map(([k2,n])=>SRW('soon','🎮',n,'оплата скоро будет доступна')).join('')}${S.adm&&S.adm.owner&&S.adm.owner!==S.me?SRW('owner','✉️','Написать администратору',''):''}`,async x=>{if(x==='owner'){sheetClose();setTab('chats');openDM(S.adm.owner)}else toast('Оплата появится позже')});return}
+  if(a!=='buy')return;const pl=GA_PLANS.find(x=>x[0]===v);if(!pl||!W.d)return;const [,n,dur,pr]=pl,coins=Number(W.d.coins)||0;
+  if(coins<pr){toast('Не хватает '+Math.ceil(pr-coins)+' койнов');return}
+  if(!await ask({title:'Открыть игры '+n.toLowerCase()+'?',text:`Спишем ${pr} койнов.${gaUntil()>Date.now()&&dur?' Время добавится к текущему доступу.':''}`,ok:'Купить'}))return;
+  const cur=gaUntil(),ga=dur?Math.round(Math.max(Date.now(),cur)+dur):GA_FOREVER;const nd={...W.d,coins:coins-pr,ga};
+  try{await walletWrite(nd,{coins:nd.coins,ga});toast('🎮 Игры открыты '+gaText(ga));dropHTML='';renderDrop()}catch(e){console.warn('ga',e);toast('Не удалось купить доступ')}}
+async function gaGrant(uid){if(!canA('drop')||!api.wallet){toast('Нет прав');return}let wd=null;try{wd=await api.wallet.get(uid)}catch(e){}const t=gaUntil(wd||{});
+  sheet(`<h3 class="gsh2">🎮 Доступ к играм · ${esc(nm(uid))}</h3><p class="mute sm">${t>Date.now()?'Сейчас: доступ '+gaText(t):'Сейчас доступа нет'}</p>${GA_PLANS.map(([k,n])=>SRW(k,'🎮',n,'')).join('')}${t>Date.now()?SRW('off','⛔','Забрать доступ','','danger'):''}`,async k=>{sheetClose();
+    const pl=GA_PLANS.find(x=>x[0]===k);let ga=0;if(pl)ga=pl[2]?Math.round(Math.max(Date.now(),t)+pl[2]):GA_FOREVER;else if(k!=='off')return;
+    try{if(wd)await api.wallet.adminSet(uid,{ga});else await api.wallet.adminCreate(uid,{coins:0,day:0,n:0,inv:{},ga});toast(ga?`Доступ выдан ${gaText(ga)}`:'Доступ забран')}catch(e){console.warn(e);toast('Не удалось изменить доступ')}})}
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
