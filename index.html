@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-zJhURv40Qcaf2VqsCu15+1jPAYr0OZlmDW03B4bFaq4=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-Ci06ylyj1ylivmBoiTgg+XnB4Ac74J9B67+8L9olZUw=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1129,6 +1129,7 @@ function cloud(db){
     async saveProfile(p){const r=db.doc('people/'+S.me),x=await r.get(),b={...(x.exists?x.data():{}),...p,seen:Date.now()};await r.set(b)},
     lobby:window.LEO_SITE?{create:(id,d)=>db.doc('lobbies/'+id).set(d),watch:(id,cb)=>db.doc('lobbies/'+id).onSnapshot(s=>cb(s.exists?s.data():null),()=>cb(null)),
       async byCode(code){const s=await db.collection('lobbies').where('code','==',code).limit(10).get();const l=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.state!=='done'&&Date.now()-(x.at||0)<6*3600e3).sort((a,b)=>b.at-a.at);return l[0]||null},
+      async get(id){const x=await db.doc('lobbies/'+id).get();return x.exists?x.data():null},
       async open(){const s=await db.collection('lobbies').where('state','==','open').limit(20).get();return s.docs.map(d=>({...d.data(),id:d.id}))},
       join:(id,p)=>db.doc('lobbies/'+id).update({players:{[S.me]:p}}),leave:id=>db.doc('lobbies/'+id).update({players:{[S.me]:firebase.firestore.FieldValue.delete()}}),
       kick:(id,uid)=>db.doc('lobbies/'+id).update({players:{[uid]:firebase.firestore.FieldValue.delete()}}),remove:id=>db.doc('lobbies/'+id).delete(),set:(id,d)=>db.doc('lobbies/'+id).update(d),
@@ -2849,7 +2850,7 @@ function nmH(u,name){const c=cosOf(u),n=esc(name==null?nm(u):name);return (c.pfx
 const W={d:null,ready:false,unsub:null,busy:false,spin:false};
 const walletCloud=()=>!!(window.LEO_SITE&&S.mode==='cloud'&&api&&api.wallet);
 function walletStart(){if(W.unsub){W.unsub();W.unsub=null}W.ready=false;
-  if(walletCloud()){W.unsub=api.wallet.watch(d=>{W.d=d;W.ready=d!==undefined;if(d===null)walletInit();else{walletDaily();syncEquip()}renderDropSoft()});tradesStart();return}
+  if(walletCloud()){W.unsub=api.wallet.watch(d=>{W.d=d;W.ready=d!==undefined;if(d===null)walletInit();else{walletDaily();syncEquip();if(!W.bp){W.bp=1;setTimeout(()=>batPending(),3000)}}renderDropSoft()});tradesStart();return}
   W.d=LS.get('wallet:'+S.me,null);W.ready=true;if(!W.d)walletInit();else walletDaily();renderDropSoft()}
 async function walletWrite(full,patch){if(walletCloud()){if(W.d===null)await api.wallet.create(full);else await api.wallet.upd(patch)}
   else{W.d=full;LS.set('wallet:'+S.me,full);renderDropSoft()}}
@@ -2904,6 +2905,7 @@ function renderLeoDrop(el){const d=W.d,me=S.prof[S.me]||{};
     <div class="dcases">${CASES.map(c=>`<button type="button" class="dcase" data-case="${c.id}" style="--cg:${c.grad}"><span class="dci">${c.icon}</span><b>${esc(c.name)}</b><span class="dpr">${COIN}${c.price}</span></button>`).join('')}</div>
     <div class="dacts"><button type="button" class="dact" data-dx="up"><span>⬆️</span><b>Апгрейд</b><small>Обменяй вещь на более редкую</small></button><button type="button" class="dact" data-dx="new"><span>🤝</span><b>Обмен</b><small>Меняйся вещами и койнами</small></button></div>
     <p class="dsoon">Скоро будут новые кейсы</p>
+    ${batHTML()}
     <div class="sec"><h3>Мои вещи</h3>${inv.length?`${cs.length?`<div class="dinv">${cs.map(id=>{const v=id.slice(2),on=me.nc===v;return `<button type="button" class="dit${on?' on':''}" data-eq="${esc(id)}">${itemArt(id)}<small>${esc(NCOL[v]?NCOL[v][0]:v)}</small>${on?'<i>надето</i>':''}</button>`}).join('')}</div>`:''}
       ${ps.length?`<div class="dinv">${ps.map(id=>{const v=id.slice(2),on=me.pfx===v;return `<button type="button" class="dit${on?' on':''}" data-eq="${esc(id)}">${itemArt(id)}<small>${esc(PFX[v]||v)}</small>${on?'<i>надето</i>':''}</button>`}).join('')}</div>`:''}<p class="mute sm">Нажмите, чтобы надеть или снять.</p>`
       :'<p class="mute sm">Пока пусто. Откройте кейс — выпавшие цвета и префиксы появятся здесь.</p>'}</div>
@@ -3411,7 +3413,7 @@ return {init,draw}})();
 /* ---------- Лео Страйк: экран, управление, HUD ---------- */
 const SHS=window.__SHS={on:false,G:null,me:null,acc:0,last:0,raf:0,keys:{},lock:false,look:null,joy:null,fireT:null,dpr:1,hurt:0,hitT:0,opt:LS.get('shOpt',{mode:'ffa',bots:5,skill:.6})};
 const touchUI=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
-function shLobbyHTML(){const o=SHS.opt;if(NET.id&&NET.game==='gj')return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="sec"><p class="mute sm">Вы сейчас в лобби дуэли Geometry Jump. Выйдите из него, чтобы играть в Лео Страйк по сети.</p><button type="button" class="btn kwb" data-shn="leave" style="width:100%">Выйти из лобби</button></div>`;if(!NET.id&&!NET.listed){NET.listed=1;setTimeout(()=>{NET.listed=0},15000);netListOpen()}
+function shLobbyHTML(){const o=SHS.opt;if(NET.id&&(NET.game==='gj'||NET.game==='bat'))return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="sec"><p class="mute sm">Вы сейчас в лобби ${NET.game==='bat'?'батла':'дуэли Geometry Jump'}. Выйдите из него, чтобы играть в Лео Страйк по сети.</p><button type="button" class="btn kwb" data-shn="leave" style="width:100%">Выйти из лобби</button></div>`;if(!NET.id&&!NET.listed){NET.listed=1;setTimeout(()=>{NET.listed=0},15000);netListOpen()}
   return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="gjhead"><b>Лео Страйк</b><small>3D-шутер. ${touchUI()?'Левый джойстик — бег, правая половина экрана — обзор, кнопки — огонь, прыжок, перезарядка.':'WASD — бег, мышь — обзор, ЛКМ — огонь, пробел — прыжок, R — перезарядка, Tab — счёт, Esc — пауза.'}</small></div>
   ${NET.id?netLobbyHTML()+(NET.host?'':'<div hidden>')+'<div class="sec"><h3>Настройки раунда</h3>':'<div class="sec"><h3>Игра с ботами</h3>'}
     <span class="lbl">Режим</span><div class="seg two"><button type="button" data-sho="mode:ffa" class="${o.mode==='ffa'?'on':''}">Каждый сам за себя</button><button type="button" data-sho="mode:tdm" class="${o.mode==='tdm'?'on':''}">Команды</button></div>
@@ -3430,7 +3432,7 @@ function shBegin(G,me,net){Object.assign(SHS,{on:true,G,me,net,acc:0,hurt:0,hitT
   const v=$('#shv');v.hidden=false;v.classList.toggle('touch',touchUI());$('#shEnd').hidden=true;$('#shPause').hidden=true;
   if(!LSR.init($('#shc'))){toast('Браузер не поддерживает 3D (WebGL)');shClose();return}
   shOrient(true);shResize();SHS.last=performance.now();cancelAnimationFrame(SHS.raf);SHS.raf=requestAnimationFrame(shLoop);if(!touchUI())shLockReq()}
-function shClose(){if(SHS.on&&SHS.net==='host'&&SHS.G&&!SHS.G.over){SHS.G.over=true;SHS.G.winner='draw';netHostEnd(SHS.G)}if(SHS.on&&SHS.net==='client'&&SHS.G&&!SHS.G.over){SHS.on=false;netLeave(true)}SHS.on=false;shOrient(false);cancelAnimationFrame(SHS.raf);$('#shv').hidden=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}dropHTML='';renderDrop()}
+function shClose(){if(SHS.on&&SHS.net==='host'&&SHS.G&&!SHS.G.over){SHS.G.over=true;const op=NET.game==='bat'&&SHS.G.players.find(p=>!p.bot&&!p.gone&&p.id!==S.me);SHS.G.winner=op?op.id:'draw';netHostEnd(SHS.G)}if(SHS.on&&SHS.net==='client'&&SHS.G&&!SHS.G.over){SHS.on=false;netLeave(true)}SHS.on=false;shOrient(false);cancelAnimationFrame(SHS.raf);$('#shv').hidden=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}dropHTML='';renderDrop()}
 function shLockReq(){const c=$('#shc');try{const r=c.requestPointerLock&&c.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function shResize(){const c=$('#shc');if(!c)return;SHS.dpr=Math.min(1.5,devicePixelRatio||1);c.width=c.clientWidth*SHS.dpr;c.height=c.clientHeight*SHS.dpr}
 addEventListener('resize',()=>{if(SHS.on)shResize()});
@@ -3505,7 +3507,7 @@ async function shOrient(on){if(!touchUI())return;try{if(on){if(!document.fullscr
 const GJD={lv:Number(LS.get('gjdLv',0))||0,TIME:180};const GJM=['cube','ship','ball','spider','wave'];
 function gjDuelHTML(){if(!NET.id&&!NET.listed&&netOn()){NET.listed=1;setTimeout(()=>{NET.listed=0},15000);netListOpen()}
   const head=`<div class="sec gjduel"><p class="mute sm">⚔️ Первым до финиша — победил. За 3 минуты никто не дошёл — побеждает тот, кто продвинулся дальше. Победа — +50 койнов (до 5 в день).</p></div>`;
-  if(NET.id&&NET.game!=='gj')return head+`<div class="sec"><p class="mute sm">Вы сейчас в лобби Лео Страйка. Выйдите из него, чтобы начать дуэль.</p><button type="button" class="btn kwb" data-shn="leave" style="width:100%">Выйти из лобби</button></div>`;
+  if(NET.id&&NET.game!=='gj')return head+`<div class="sec"><p class="mute sm">Вы сейчас в лобби ${NET.game==='bat'?'батла':'Лео Страйка'}. Выйдите из него, чтобы начать дуэль.</p><button type="button" class="btn kwb" data-shn="leave" style="width:100%">Выйти из лобби</button></div>`;
   if(!NET.id)return netMenuHTML();
   const L=NET.lob||{},cur=Number(L.lv)||0;
   return netLobbyHTML()+head+(NET.host?`<div class="sec gjduel"><h3>Уровень дуэли</h3><div class="glist">${GJ.LEVELS.map((lv,i)=>`<button type="button" class="gjlv${i===cur?' on':''}" data-gjd="${i}" style="--g1:${lv.col[0]};--g2:${lv.col[1]}"><span class="gjn">${i+1}</span><span><b>${esc(lv.name)}</b><small>${esc(lv.diff)}</small></span><span class="gjr">${i===cur?'✓':''}</span></button>`).join('')}</div></div>`:'')}
@@ -3543,36 +3545,70 @@ function gjNetMsg(uid,m){const D=GJS.duel;
   if(m.gq){if(NET.host)gjDuelEnd(S.me,'quit');else if(!D.over)gjDuelShow(D,S.me,'quit');return}
   if(m.ge&&!NET.host){gjDuelShow(Object.assign(D,{over:false}),m.ge.w,m.ge.why);return}}
 function gjOppGone(uid){const D=GJS.duel;if(!D||!GJS.on||D.opp.id!==uid||D.over)return;D.opp.gone=true;if(NET.host)gjDuelEnd(S.me,'left');else gjDuelShow(D,null,'left')}
+
+/* ---------- Батл 1×1 на койны ---------- */
+function batHTML(){if(!netOn())return '';if(!NET.id&&!NET.listed){NET.listed=1;setTimeout(()=>{NET.listed=0},15000);netListOpen()}
+  if(NET.id&&NET.game!=='bat')return `<div class="sec"><h3>⚔️ Батл 1×1</h3><p class="mute sm">Вы сейчас в другом лобби. Выйдите из него, чтобы начать батл.</p><button type="button" class="btn kwb" data-shn="leave" style="width:100%">Выйти из лобби</button></div>`;
+  return netMenuHTML()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function batStake(lid,r){const key=lid+':'+r;if(NET.staked===key)return true;const d=W.d;if(!d){toast('Кошелёк ещё загружается');return false}
+  if(d.bl===lid&&d.blr===r){NET.staked=key;return true}if((Number(d.coins)||0)<50){toast('Не хватает койнов для ставки');return false}
+  NET.staked=key;const nd={...d,coins:(Number(d.coins)||0)-50,bl:lid,blr:r};
+  try{await walletWrite(nd,{coins:nd.coins,bl:lid,blr:r});toast('Ставка '+50+' койнов внесена ⚔️');return true}catch(e){NET.staked=null;console.warn('stake',e);toast('Не удалось внести ставку');return false}}
+async function batStart(){if(NET.busy)return;const ids=Object.keys(NET.peers).filter(u=>NET.peers[u].ok);if(!ids.length){toast('Дождитесь соперника');return}
+  if((Number(W.d&&W.d.coins)||0)<50){toast('Для батла нужно 50 койнов');return}const opp=ids[0];let ow=null;try{ow=await api.wallet.get(opp)}catch(e){}
+  if(!ow||(Number(ow.coins)||0)<50){toast(NET.peers[opp].name+': не хватает койнов для ставки');return}
+  NET.busy=1;try{NET.round=(Number(NET.lob&&NET.lob.r)||0)+1;const id=NET.id,r=NET.round;await api.lobby.set(id,{state:'stake',r});
+    if(!await batStake(id,r)){await api.lobby.set(id,{state:'open'}).catch(()=>{});return}toast('Ждём ставку соперника…');let ok=false;
+    for(let i=0;i<24&&NET.id===id;i++){let mw=null;try{ow=await api.wallet.get(opp);mw=await api.wallet.get(S.me)}catch(e){}if(ow&&ow.bl===id&&ow.blr===r&&mw&&mw.bl===id&&mw.blr===r){ok=true;break}await sleep(500)}
+    if(NET.id!==id)return;if(!ok||!NET.peers[opp]){const res={r,w:[],h:2,bat:1};await api.lobby.set(id,{state:'open',res}).catch(()=>{});batClaim(res,id);toast('Соперник не внёс ставку — ставки возвращены');return}
+    netHostStart()}finally{NET.busy=0}}
+async function batHostEnd(G){const op=G.players.find(p=>!p.bot&&p.id!==S.me);let w=[];if(G.winner&&G.winner!=='draw')w=[G.winner];
+  netSend({end:{winner:G.winner,board:G.players.map(p=>[p.id,p.kills,p.deaths])}});const res={r:NET.round,w,h:2,bat:1};
+  try{await api.lobby.set(NET.id,{state:'open',res})}catch(e){}batClaim(res,NET.id)}
+async function batClaim(res,lid){const d=W.d;if(!d||!walletCloud()||d.bl!==lid||d.blr!==res.r)return;const key=lid+':'+res.r;if(d.blc===key)return;
+  const win=(res.w||[]).includes(S.me),draw=!(res.w||[]).length;if(!win&&!draw){toast('Поражение в батле · −50 койнов');return}
+  const add=win?100:50,nd={...d,coins:(Number(d.coins)||0)+add,blc:key};try{await walletWrite(nd,{coins:nd.coins,blc:key});toast(win?'🏆 Победа в батле! +100 койнов':'Ничья — ставка 50 койнов возвращена')}catch(e){console.warn('batClaim',e)}}
+/* незабранная ставка (приложение закрыли, хост ушёл): забрать выигрыш или вернуть */
+async function batPending(only){const d=W.d;if(!d||!d.bl||!walletCloud()||!api.lobby)return;const key=d.bl+':'+d.blr;if(d.blc===key||(only&&only!==d.bl))return;if(NET.id===d.bl&&!only)return;
+  let L=null;try{L=await api.lobby.get(d.bl)}catch(e){return}if(!L){const nd={...d,coins:(Number(d.coins)||0)+50,blc:key};try{await walletWrite(nd,{coins:nd.coins,blc:key});toast('Батл не состоялся — ставка 50 койнов возвращена')}catch(e){}return}
+  if(L.res&&L.res.bat&&L.res.r===d.blr)batClaim(L.res,d.bl)}
 const NET={game:'strike',lob:null,id:null,host:false,unsub:[],peers:{},hostCh:null,snapT:0,inT:0,res:null,last:null};
 const netOn=()=>!!(window.LEO_SITE&&S.mode==='cloud'&&api&&api.lobby);
 function netReset(){for(const u of NET.unsub)try{u()}catch(e){}NET.unsub=[];for(const p of Object.values(NET.peers))try{p.pc.close()}catch(e){}NET.peers={};
   if(NET.hostCh)try{NET.hostCh.pc.close()}catch(e){}NET.hostCh=null;NET.lob=null;NET.id=null;NET.host=false;NET.rej={}}
-async function netCreate(){if(!netOn()){toast('Сетевая игра работает на сайте Leopulse');return}netReset();const o=SHS.opt,code=String(1000+Math.floor(Math.random()*9000)),id='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),game=netCur();
-  const d=game==='gj'?{host:S.me,hname:nm(S.me),code,game,lv:GJD.lv,state:'open',at:Date.now(),players:{[S.me]:{n:nm(S.me),t:'b',at:Date.now()}},r:0}
+async function netCreate(){if(!netOn()){toast('Сетевая игра работает на сайте Leopulse');return}if(netCur()==='bat'){if(guestNo('играть на койны'))return;if((Number(W.d&&W.d.coins)||0)<50){toast('Для батла нужно минимум 50 койнов');return}}netReset();const o=SHS.opt,code=String(1000+Math.floor(Math.random()*9000)),id='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),game=netCur();
+  const d=game==='bat'?{host:S.me,hname:nm(S.me),code,game,mode:'ffa',bots:0,skill:.6,bat:50,state:'open',at:Date.now(),players:{[S.me]:{n:nm(S.me),t:'b',at:Date.now()}},r:0}
+    :game==='gj'?{host:S.me,hname:nm(S.me),code,game,lv:GJD.lv,state:'open',at:Date.now(),players:{[S.me]:{n:nm(S.me),t:'b',at:Date.now()}},r:0}
     :{host:S.me,hname:nm(S.me),code,game,mode:o.mode,bots:o.bots,skill:o.skill,state:'open',at:Date.now(),players:{[S.me]:{n:nm(S.me),t:'b',at:Date.now()}},r:0};
   if(await w(api.lobby.create(id,d))===null)return;NET.id=id;NET.host=true;NET.game=game;netWatch();
   NET.unsub.push(api.lobby.peers(id,list=>{for(const p of list)if(p.offer&&!NET.peers[p.id])netAccept(p)}));dropHTML='';renderDrop()}
 async function netJoinCode(){const v=await ask({title:'Войти в лобби',text:'Введите 4-значный код, который видит хост.',input:true,ok:'Войти',ph:'Код'});if(!v||v===true)return;
-  const code=String(v).replace(/\D/g,'').slice(0,4);const l=await api.lobby.byCode(code).catch(()=>null);if(!l){toast('Лобби с таким кодом нет');return}const g=l.game==='gj'?'gj':'strike';if(g!==netCur()){FUN.game=g;dropHTML=''}netJoin(l.id)}
-const netCur=()=>FUN.game==='gj'?'gj':'strike';
+  const code=String(v).replace(/\D/g,'').slice(0,4);const l=await api.lobby.byCode(code).catch(()=>null);if(!l){toast('Лобби с таким кодом нет');return}const g=l.game==='gj'||l.game==='bat'?l.game:'strike';if(g!==netCur()){if(g==='bat')FUN.sub='drop';else{FUN.sub='games';FUN.game=g}dropHTML=''}netJoin(l.id)}
+const netCur=()=>FUN.sub==='drop'?'bat':FUN.game==='gj'?'gj':'strike';
+const netScreen=()=>TAB==='drop'&&(FUN.sub==='drop'||FUN.game==='strike'||FUN.game==='gj');
 function netStopGame(){if(SHS.on&&SHS.net)shClose();if(GJS.on&&GJS.duel)gjClose()}
 async function netJoin(id){if(!netOn())return;netReset();NET.id=id;NET.host=false;NET.game=netCur();
   if(await w(api.lobby.join(id,{n:nm(S.me),t:'r',at:Date.now()}))===null){NET.id=null;return}netWatch();netConnect();dropHTML='';renderDrop()}
-function netWatch(){NET.unsub.push(api.lobby.watch(NET.id,d=>{if(!d){if(NET.id&&!NET.host){toast('Лобби закрыто');netLeave(true)}return}NET.lob=d;
-  if(!NET.host&&d.res&&d.res.r&&NET.res!==d.res.r){NET.res=d.res.r;netClaim(d)}if(TAB==='drop'&&(FUN.game==='strike'||FUN.game==='gj')&&!SHS.on&&!GJS.on){dropHTML='';renderDrop()}}))}
-async function netLeave(silent){const id=NET.id,host=NET.host;if(host){netSend({bye:1});try{await api.lobby.remove(id)}catch(e){}}else if(id){try{await api.lobby.leave(id)}catch(e){}}
+function netWatch(){NET.unsub.push(api.lobby.watch(NET.id,d=>{if(!d){if(NET.id&&!NET.host){const lid=NET.id;toast('Лобби закрыто');netLeave(true);batPending(lid)}return}NET.lob=d;
+  if(!NET.host&&d.res&&d.res.r&&NET.res!==d.res.r){NET.res=d.res.r;netClaim(d)}if(NET.game==='bat'&&!NET.host&&d.state==='stake'&&NET.staked!==NET.id+':'+d.r)batStake(NET.id,d.r);
+  if(netScreen()&&!SHS.on&&!GJS.on){dropHTML='';renderDrop()}}))}
+async function netLeave(silent){const id=NET.id,host=NET.host;
+  if(host&&SHS.on&&SHS.net==='host'&&SHS.G&&!SHS.G.over){const G=SHS.G;G.over=true;SHS.ended=true;const op=NET.game==='bat'&&G.players.find(p=>!p.bot&&!p.gone&&p.id!==S.me);G.winner=op?op.id:'draw';try{await netHostEnd(G)}catch(e){}}
+  if(host&&NET.game==='bat'){try{if(NET.busy||(NET.lob&&NET.lob.state==='stake'))await api.lobby.set(id,{res:{r:NET.round,w:[],h:2,bat:1}})}catch(e){}netSend({bye:1});try{await api.lobby.set(id,{state:'done'})}catch(e){}setTimeout(()=>batPending(id),500)}
+  else if(host){netSend({bye:1});try{await api.lobby.remove(id)}catch(e){}}else if(id){try{await api.lobby.leave(id)}catch(e){}}
   netStopGame();netReset();if(!silent){dropHTML='';renderDrop()}}
 /* WebRTC */
 async function netPC(){let ice;try{ice=await getICE()}catch(e){ice=ICE}return new RTCPeerConnection(ice||ICE)}
 async function netConnect(){const pc=await netPC(),id=NET.id;const u=pc.createDataChannel('u',{ordered:false,maxRetransmits:0}),r=pc.createDataChannel('r');
   NET.hostCh={pc,u,r,ok:false};r.onopen=()=>{NET.hostCh.ok=true;r.send(JSON.stringify({hi:nm(S.me)}));dropHTML='';renderDrop()};
-  r.onclose=()=>{if(NET.id===id){toast('Связь с хостом потеряна');if(GJS.duel&&NET.lob)gjOppGone(NET.lob.host);else if(SHS.on)shClose();netLeave(true);dropHTML='';renderDrop()}};
+  r.onclose=()=>{if(NET.id===id){if(NET.game==='bat')setTimeout(()=>batPending(id),1500);toast('Связь с хостом потеряна');if(GJS.duel&&NET.lob)gjOppGone(NET.lob.host);else if(SHS.on)shClose();netLeave(true);dropHTML='';renderDrop()}};
   const onm=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}netClientMsg(m)};u.onmessage=onm;r.onmessage=onm;
   pc.onicecandidate=e=>{if(e.candidate)api.lobby.cand(id,S.me,'g',e.candidate.toJSON()).catch(()=>{})};
   const of=await pc.createOffer();await pc.setLocalDescription(of);await api.lobby.offer(id,{type:of.type,sdp:of.sdp});
   NET.unsub.push(api.lobby.peerWatch(id,S.me,async d=>{if(d&&d.answer&&!pc.currentRemoteDescription)try{await pc.setRemoteDescription(d.answer)}catch(e){}}));
   NET.unsub.push(api.lobby.cands(id,S.me,'h',c=>{pc.addIceCandidate(c).catch(()=>{})}))}
-async function netAccept(p){const uid=p.id,id=NET.id;if(NET.game==='gj'&&Object.keys(NET.peers).some(u=>u!==uid)){if(!NET.rej[uid]){NET.rej[uid]=1;api.lobby.kick(id,uid).catch(()=>{})}return}const pc=await netPC();const P=NET.peers[uid]={pc,u:null,r:null,ok:false,name:(NET.lob&&NET.lob.players[uid]||{}).n||'Игрок'};
+async function netAccept(p){const uid=p.id,id=NET.id;if((NET.game==='gj'||NET.game==='bat')&&Object.keys(NET.peers).some(u=>u!==uid)){if(!NET.rej[uid]){NET.rej[uid]=1;api.lobby.kick(id,uid).catch(()=>{})}return}const pc=await netPC();const P=NET.peers[uid]={pc,u:null,r:null,ok:false,name:(NET.lob&&NET.lob.players[uid]||{}).n||'Игрок'};
   pc.ondatachannel=e=>{const ch=e.channel;P[ch.label]=ch;ch.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(x){return}netHostMsg(uid,m)};
     if(ch.label==='r'){ch.onopen=()=>{P.ok=true;dropHTML='';if(!SHS.on)renderDrop();if(SHS.on&&SHS.net==='host'&&!SHS.G.over){const G=SHS.G;let p=G.players.find(q=>q.id===uid);
         if(!p){p=LS3.addPlayer(G,uid,P.name,null,G.mode==='tdm'?(G.players.filter(q=>q.team==='r').length<=G.players.filter(q=>q.team==='b').length?'r':'b'):null);LS3.spawn(G,p);const bot=G.players.find(q=>q.bot&&(G.mode==='ffa'||q.team===p.team));if(bot){bot.gone=true;bot.alive=false;bot.rt=1e9}}else{p.gone=false;p.rt=0.5}
@@ -3580,17 +3616,17 @@ async function netAccept(p){const uid=p.id,id=NET.id;if(NET.game==='gj'&&Object.
   pc.onicecandidate=e=>{if(e.candidate)api.lobby.cand(id,uid,'h',e.candidate.toJSON()).catch(()=>{})};
   await pc.setRemoteDescription(p.offer);const an=await pc.createAnswer();await pc.setLocalDescription(an);await api.lobby.answer(id,uid,{type:an.type,sdp:an.sdp});
   NET.unsub.push(api.lobby.cands(id,uid,'g',c=>{pc.addIceCandidate(c).catch(()=>{})}))}
-function netGone(uid){delete NET.peers[uid];gjOppGone(uid);if(SHS.on&&SHS.net&&SHS.G){const p=SHS.G.players.find(q=>q.id===uid);if(p){p.gone=true;p.alive=false;p.rt=1e9}}if(NET.lob&&NET.host)api.lobby.kick(NET.id,uid).catch(()=>{});dropHTML='';if(!SHS.on)renderDrop()}
+function netGone(uid){delete NET.peers[uid];gjOppGone(uid);if(NET.game==='bat'&&SHS.on&&SHS.net==='host'&&SHS.G&&!SHS.G.over){SHS.G.over=true;SHS.G.winner=S.me}if(SHS.on&&SHS.net&&SHS.G){const p=SHS.G.players.find(q=>q.id===uid);if(p){p.gone=true;p.alive=false;p.rt=1e9}}if(NET.lob&&NET.host)api.lobby.kick(NET.id,uid).catch(()=>{});dropHTML='';if(!SHS.on)renderDrop()}
 function netSend(m,unrel){const s=JSON.stringify(m);for(const P of Object.values(NET.peers)){const ch=unrel?P.u:P.r;if(ch&&ch.readyState==='open')try{ch.send(s)}catch(e){}}}
 function netSendTo(uid,m){const P=NET.peers[uid];if(P&&P.r&&P.r.readyState==='open')try{P.r.send(JSON.stringify(m))}catch(e){}}
 /* хост: старт, приём ввода, рассылка состояния */
 function netStartMsg(uid){const G=SHS.G;return {mode:G.mode,goal:G.goal,time:G.time,me:uid,pl:G.players.map(p=>({id:p.id,n:p.name,t:p.team,c:p.col}))}}
-function netHostStart(){const L=NET.lob,o=SHS.opt;const humans=[S.me,...Object.keys(NET.peers).filter(u=>NET.peers[u].ok)];
-  const G=LS3.newGame({mode:o.mode});humans.forEach((u,i)=>LS3.addPlayer(G,u,u===S.me?nm(S.me):NET.peers[u].name,null,o.mode==='tdm'?(i%2?'r':'b'):null));
+function netHostStart(){const L=NET.lob,bat=NET.game==='bat',o=bat?{mode:'ffa',bots:0,skill:.6}:SHS.opt;const humans=[S.me,...Object.keys(NET.peers).filter(u=>NET.peers[u].ok)];
+  const G=LS3.newGame({mode:o.mode});if(bat)G.goal=10;humans.forEach((u,i)=>LS3.addPlayer(G,u,u===S.me?nm(S.me):NET.peers[u].name,null,o.mode==='tdm'?(i%2?'r':'b'):null));
   const names=['Рекс','Молния','Тигр','Шторм','Пантера','Комета','Гром','Сокол','Барс'];const nb=Math.max(0,o.bots-(humans.length-1));
   for(let i=0;i<nb;i++)LS3.addPlayer(G,'b'+i,names[i]+' (бот)',{skill:o.skill*(0.85+Math.random()*.3)},o.mode==='tdm'?(G.players.filter(p=>p.team==='r').length<G.players.filter(p=>p.team==='b').length?'r':'b'):null);
   for(const p of G.players)LS3.spawn(G,p);const me=G.players[0];me.rt=0;
-  NET.round=(Number(L&&L.r)||0)+1;api.lobby.set(NET.id,{state:'play',r:NET.round}).catch(()=>{});
+  if(!bat)NET.round=(Number(L&&L.r)||0)+1;api.lobby.set(NET.id,{state:'play',r:NET.round}).catch(()=>{});
   shBegin(G,me,'host');for(const u of humans.slice(1))netSendTo(u,{start:netStartMsg(u)})}
 function netHostMsg(uid,m){if(m.gp||m.gw||m.gq){gjNetMsg(uid,m);return}if(m.i&&SHS.on&&SHS.G){const p=SHS.G.players.find(q=>q.id===uid);if(!p||p.gone)return;const a=m.i;p.inp.mx=+a[0]||0;p.inp.mz=+a[1]||0;p.inp.jump=!!a[2];p.inp.fire=!!a[3];p.inp.reload=!!a[4];p.yaw=+a[5]||0;p.pitch=Math.max(-1.45,Math.min(1.45,+a[6]||0))}}
 const r2=v=>Math.round(v*100)/100;
@@ -3598,12 +3634,12 @@ function netHostTick(dt){const G=SHS.G;NET.snapT-=dt;if(NET.snapT>0)return;NET.s
   const tr=G.tracers.filter(t=>!t.sent).map(t=>{t.sent=1;return [...t.a.map(r2),...t.b.map(r2)]});
   netSend({s:[r2(G.t),G.score.r,G.score.b,G.players.map(p=>[p.id,r2(p.x),r2(p.y),r2(p.z),r2(p.yaw),r2(p.pitch),Math.max(0,Math.round(p.hp)),p.alive?1:0,p.kills,p.deaths,p.ammo,p.reload>0?1:0,p.fire>0.08?1:0,p.flash>0?1:0,r2(p.rt),p.gone?1:0]),tr,G.feed.length?G.feed[0].t:0]},true);
   if(G.feed.length&&G.feed[0].t!==NET.fsent){NET.fsent=G.feed[0].t;netSend({feed:G.feed})}}
-async function netHostEnd(G){const hum=G.players.filter(p=>!p.bot&&!p.gone);let w=[];
+async function netHostEnd(G){if(NET.game==='bat')return batHostEnd(G);const hum=G.players.filter(p=>!p.bot&&!p.gone);let w=[];
   if(G.mode==='tdm'){if(G.winner!=='draw')w=hum.filter(p=>p.team===G.winner).map(p=>p.id)}else if(G.winner!=='draw'){const p=hum.find(q=>q.id===G.winner);if(p)w=[p.id]}
   netSend({end:{winner:G.winner,board:G.players.map(p=>[p.id,p.kills,p.deaths])}});
   if(hum.length>=2){try{await api.lobby.set(NET.id,{state:'open',res:{r:NET.round,w,h:hum.length}})}catch(e){}if(w.includes(S.me))netClaim({res:{r:NET.round,w,h:hum.length}},NET.id)}else api.lobby.set(NET.id,{state:'open'}).catch(()=>{})}
 /* клиент */
-function netClientMsg(m){if(m.gjs||m.gp||m.ge||m.gq){gjNetMsg(NET.lob?NET.lob.host:'',m);return}if(m.bye){toast('Хост закрыл лобби');netStopGame();netLeave(true);dropHTML='';renderDrop();return}
+function netClientMsg(m){if(m.gjs||m.gp||m.ge||m.gq){gjNetMsg(NET.lob?NET.lob.host:'',m);return}if(m.bye){const lid=NET.id;if(NET.game==='bat')setTimeout(()=>batPending(lid),1500);toast('Хост закрыл лобби');netStopGame();netLeave(true);dropHTML='';renderDrop();return}
   if(m.start){const s=m.start,G=LS3.newGame({mode:s.mode});G.goal=s.goal;G.time=s.time;for(const q of s.pl){const p=LS3.addPlayer(G,q.id,q.n,null,q.t);p.col=q.c;p.alive=false}
     const me=G.players.find(p=>p.id===s.me);if(!me)return;shBegin(G,me,'client');return}
   if(!SHS.on||SHS.net!=='client')return;const G=SHS.G;
@@ -3617,7 +3653,7 @@ function netClientTick(dt){const me=SHS.me,i=me.inp;for(const p of SHS.G.players
   for(const t of SHS.G.tracers)t.life-=dt;SHS.G.tracers=SHS.G.tracers.filter(t=>t.life>0);for(const p of SHS.G.players)p.flash=Math.max(0,(p.flash||0)-dt);
   NET.inT-=dt;if(NET.inT>0)return;NET.inT=1/30;const H=NET.hostCh;if(H&&H.u&&H.u.readyState==='open')try{H.u.send(JSON.stringify({i:[r2(i.mx),r2(i.mz),i.jump?1:0,i.fire?1:0,i.reload?1:0,r2(me.yaw),r2(me.pitch)]}))}catch(e){}}
 /* награда: 50 койнов за победу в сетевом раунде, не больше 5 в день; правила базы сверяют с итогом в лобби */
-async function netClaim(L,lid){const res=L.res,id=lid||NET.id;if(!res||!(res.w||[]).includes(S.me)||!W.d||!walletCloud())return;const d=W.d,day=dayNo();
+async function netClaim(L,lid){if(L.res&&L.res.bat)return batClaim(L.res,lid||NET.id);const res=L.res,id=lid||NET.id;if(!res||!(res.w||[]).includes(S.me)||!W.d||!walletCloud())return;const d=W.d,day=dayNo();
   if(d.swl===id&&Number(d.swr)===res.r)return;const sw=Number(d.swd)===day?(Number(d.sw)||0)+1:1;if(sw>5){toast('Победа! Лимит наград на сегодня — 5 побед');return}
   const nd={...d,coins:(Number(d.coins)||0)+50,sw,swd:day,swl:id,swr:res.r};
   try{await walletWrite(nd,{coins:nd.coins,sw,swd:day,swl:id,swr:res.r});toast('🏆 Победа! +50 койнов')}catch(e){console.warn('claim',e)}}
@@ -3626,22 +3662,23 @@ function netLobbyHTML(){const L=NET.lob;if(!L)return '<div class="sec"><p class=
   const pl=Object.entries(L.players||{});const st=u=>u===L.host?'хост':NET.host?(NET.peers[u]&&NET.peers[u].ok?'🟢 на связи':'🟡 соединяемся…'):u===S.me?(NET.hostCh&&NET.hostCh.ok?'🟢 на связи':'🟡 соединяемся…'):'';
   const ready=NET.host?Object.values(NET.peers).filter(p=>p.ok).length:0;
   return `<div class="sec shlob"><h3>Лобби · ${esc(L.hname||'')}</h3><div class="shcode">Код: <b>${esc(L.code)}</b></div>
-    <p class="mute sm">${L.game==='gj'?`Дуэль · уровень «${esc((GJ.LEVELS[Number(L.lv)||0]||{}).name||'')}»`:`${L.mode==='tdm'?'Команды':'Каждый сам за себя'} · ботов до ${L.bots}`} · ${L.state==='play'?'идёт раунд':L.game==='gj'&&pl.length<2?'ждём соперника':'ждём игроков'}</p>
+    <p class="mute sm">${L.game==='bat'?`Батл 1×1 · ставка ${COIN}50 · до 10 убийств или 3 минуты`:L.game==='gj'?`Дуэль · уровень «${esc((GJ.LEVELS[Number(L.lv)||0]||{}).name||'')}»`:`${L.mode==='tdm'?'Команды':'Каждый сам за себя'} · ботов до ${L.bots}`} · ${L.state==='play'?'идёт раунд':L.state==='stake'?'вносим ставки…':(L.game==='gj'||L.game==='bat')&&pl.length<2?'ждём соперника':'ждём игроков'}</p>
     <div class="shpl">${pl.map(([u,p])=>`<div><b>${esc(p.n||'Игрок')}</b><small>${st(u)}</small></div>`).join('')}</div>
-    ${NET.host?`<button type="button" class="btn" data-shn="start" style="width:100%">${L.game==='gj'?'▶ Начать дуэль':`▶ Начать раунд${ready?` · игроков ${ready+1}`:''}`}</button>
+    ${NET.host?`<button type="button" class="btn" data-shn="start" style="width:100%">${L.game==='bat'?'▶ Начать батл':L.game==='gj'?'▶ Начать дуэль':`▶ Начать раунд${ready?` · игроков ${ready+1}`:''}`}</button>
       <div class="dbtn" style="justify-content:stretch"><button type="button" class="btn kwb" data-shn="invite">Пригласить в чат</button><button type="button" class="btn kwb" data-shn="leave">Закрыть лобби</button></div>`
       :`<p class="mute sm">${NET.hostCh&&NET.hostCh.ok?'Ждём, пока хост начнёт раунд.':'Соединяемся с хостом напрямую…'}</p><button type="button" class="btn kwb" data-shn="leave" style="width:100%">Выйти из лобби</button>`}
-    ${L.game==='gj'?'':'<p class="mute sm" style="margin-top:8px">Победа в раунде с другими игроками — +50 койнов (до 5 в день).</p>'}</div>`}
-function netMenuHTML(){if(NET.id)return netLobbyHTML();const gj=netCur()==='gj',open=(NET.open||[]).filter(l=>(l.game==='gj')===gj&&Object.keys(l.players||{}).length<(gj?2:99));
-  return `<div class="sec"><h3>${gj?'⚔️ Дуэль с другом':'Сетевая игра'}</h3><p class="mute sm">${gj?'Проходите один уровень одновременно, соперник виден призраком. Кто первым дошёл до финиша — забирает +50 койнов. Создайте дуэль и дайте другу код.':'Играйте с друзьями: лучше всего в одной Wi-Fi сети. Создайте лобби и дайте друзьям код — или пригласите их в чат.'}</p>
-    <div class="dbtn" style="justify-content:stretch"><button type="button" class="btn" data-shn="create">${gj?'Создать дуэль':'Создать лобби'}</button><button type="button" class="btn kwb" data-shn="code">Войти по коду</button></div>
-    <div id="shOpen">${open.map(l=>`<button type="button" class="arow" data-shj="${esc(l.id)}"><span class="ai"><b>${esc(l.hname||'Лобби')} · код ${esc(l.code)}</b><small>${l.game==='gj'?`дуэль · «${esc((GJ.LEVELS[Number(l.lv)||0]||{}).name||'')}»`:`${Object.keys(l.players||{}).length} игр. · ${l.mode==='tdm'?'команды':'каждый сам за себя'}`}</small></span></button>`).join('')}</div></div>`}
-async function netListOpen(){if(!netOn())return;try{NET.open=(await api.lobby.open()).filter(l=>Date.now()-(l.at||0)<3*3600e3).sort((a,b)=>b.at-a.at).slice(0,8)}catch(e){NET.open=[]}if(TAB==='drop'&&(FUN.game==='strike'||FUN.game==='gj')&&!NET.id&&!GJS.on){dropHTML='';renderDrop()}}
+    ${L.game==='bat'?'<p class="mute sm" style="margin-top:8px">При старте с каждого списывается 50 койнов. Победитель забирает 100, ничья — ставки возвращаются. Кто вышел посреди боя — проиграл.</p>':L.game==='gj'?'':'<p class="mute sm" style="margin-top:8px">Победа в раунде с другими игроками — +50 койнов (до 5 в день).</p>'}</div>`}
+function netMenuHTML(){if(NET.id)return netLobbyHTML();const G=netCur(),gj=G==='gj',bat=G==='bat',open=(NET.open||[]).filter(l=>(l.game==='gj'||l.game==='bat'?l.game:'strike')===G&&Object.keys(l.players||{}).length<(gj||bat?2:99));
+  return `<div class="sec"><h3>${bat?'⚔️ Батл 1×1':gj?'⚔️ Дуэль с другом':'Сетевая игра'}</h3><p class="mute sm">${bat?`Дуэль в Лео Страйке на ставку: оба ставят ${COIN}50, победитель забирает ${COIN}100. До 10 убийств или 3 минуты, без ботов. Лучше всего в одной Wi-Fi сети.`:gj?'Проходите один уровень одновременно, соперник виден призраком. Кто первым дошёл до финиша — забирает +50 койнов. Создайте дуэль и дайте другу код.':'Играйте с друзьями: лучше всего в одной Wi-Fi сети. Создайте лобби и дайте друзьям код — или пригласите их в чат.'}</p>
+    <div class="dbtn" style="justify-content:stretch"><button type="button" class="btn" data-shn="create">${bat?'Создать батл':gj?'Создать дуэль':'Создать лобби'}</button><button type="button" class="btn kwb" data-shn="code">Войти по коду</button></div>
+    <div id="shOpen">${open.map(l=>`<button type="button" class="arow" data-shj="${esc(l.id)}"><span class="ai"><b>${esc(l.hname||'Лобби')} · код ${esc(l.code)}</b><small>${l.game==='bat'?'батл 1×1 · ставка 50':l.game==='gj'?`дуэль · «${esc((GJ.LEVELS[Number(l.lv)||0]||{}).name||'')}»`:`${Object.keys(l.players||{}).length} игр. · ${l.mode==='tdm'?'команды':'каждый сам за себя'}`}</small></span></button>`).join('')}</div></div>`}
+async function netListOpen(){if(!netOn())return;try{NET.open=(await api.lobby.open()).filter(l=>Date.now()-(l.at||0)<3*3600e3).sort((a,b)=>b.at-a.at).slice(0,8)}catch(e){NET.open=[]}if(netScreen()&&!NET.id&&!GJS.on&&!SHS.on){dropHTML='';renderDrop()}}
 function netInvite(){const L=NET.lob;if(!L)return;const l=S.chats.filter(c=>isDM(c)||isGroup(c)).slice(0,40);
   sheet(`<h3 class="gsh2">Пригласить в лобби</h3><p class="mute sm">Отправим сообщение с кодом ${esc(L.code)}.</p><div class="fwl">${l.map(c=>`<button type="button" class="ppl fwt" data-a="${esc(c.id)}">${chatAva(c)}<span><b>${esc(cname(c))}</b></span></button>`).join('')||'<p class="empty">Чатов нет</p>'}</div>`,
-  async cid=>{sheetClose();await post({kind:'text',text:L.game==='gj'?`⚔️ Вызываю на дуэль в Geometry Jump! Код: **${L.code}**\nВеселье → Игры → Geometry Jump → «Войти по коду»`:`🔫 Заходи в Лео Страйк! Код лобби: **${L.code}**\nВеселье → Игры → Лео Страйк → «Войти по коду»`,author:S.me,at:Date.now()},cid);toast('Приглашение отправлено')})}
+  async cid=>{sheetClose();await post({kind:'text',text:L.game==='bat'?`⚔️ Вызываю на батл в Лео Страйке! Ставка 50 койнов. Код: **${L.code}**\nВеселье → Лео дроп → Батл → «Войти по коду»`:L.game==='gj'?`⚔️ Вызываю на дуэль в Geometry Jump! Код: **${L.code}**\nВеселье → Игры → Geometry Jump → «Войти по коду»`:`🔫 Заходи в Лео Страйк! Код лобби: **${L.code}**\nВеселье → Игры → Лео Страйк → «Войти по коду»`,author:S.me,at:Date.now()},cid);toast('Приглашение отправлено')})}
 async function netAct(k){if(k==='create')return netCreate();if(k==='code')return netJoinCode();if(k==='leave')return netLeave();if(k==='invite')return netInvite();
   if(k==='start'&&NET.game==='gj')return gjHostStart();
+  if(k==='start'&&NET.game==='bat')return batStart();
   if(k==='start'){if(!Object.values(NET.peers).some(p=>p.ok)&&!await ask({title:'Никто ещё не подключился',text:'Начать раунд только с ботами? Друзья смогут зайти и во время раунда.',ok:'Начать'}))return;netHostStart()}}
 
 /* ---------- settings ---------- */
