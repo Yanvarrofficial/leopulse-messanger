@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -43,7 +43,7 @@
 :root[data-ui=light]{color-scheme:light}:root[data-ui=dark]{color-scheme:dark}:root[data-ui=auto]{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0;width:100%}
 body{margin:0;background:var(--side);color:var(--ink);font:16px/1.375 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0;letter-spacing:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);height:100vh;height:100dvh}
+.app{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);height:100vh;height:100dvh;height:var(--apph,100dvh)}
 .side{display:flex;flex-direction:column;background:var(--side);border-right:1px solid var(--line);overflow:hidden;position:relative}
 .lhead{padding:10px 14px 6px;flex:none}
 .lrow{display:flex;align-items:center;gap:10px;height:48px}
@@ -221,7 +221,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <div class="sbody">
       <div class="stats" id="aStats"></div>
       <div class="sec">
-        <div class="seg" id="aTabs"><button data-t="sus">Сигналы</button><button data-t="ppl" class="on">Люди</button><button data-t="grp">Группы</button></div>
+        <div class="seg" id="aTabs"><button data-t="sus">Сигналы</button><button data-t="ppl" class="on">Люди</button><button data-t="grp">Группы</button><button data-t="chk">Переписки</button></div>
         <label class="gsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="aq" type="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск в админ-панели"></label>
         <div class="alist" id="aList"></div>
       </div>
@@ -271,8 +271,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .back{display:none!important}
 .cm{right:12px;top:66px;transform-origin:100% 0}
 #msgs{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:72px 10px calc(var(--comph,76px) + 8px);overflow-anchor:none;overscroll-behavior:contain}
+#cwp{position:absolute;inset:0;pointer-events:none;z-index:0;background-size:cover!important;background-position:center!important}#cwp::after{content:"";position:absolute;inset:0;background:rgb(0 0 0/var(--wpd,0))}#cwp.bl{filter:blur(8px);inset:-16px}
 #col{max-width:760px;margin:0 auto;display:flex;flex-direction:column;min-height:100%;justify-content:flex-end}
 .more{align-self:center;margin:8px 0;color:var(--pillink);background:var(--pill);border-radius:14px;padding:4px 12px;font-size:13px;backdrop-filter:blur(16px)}
+.wpg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}.wpo{aspect-ratio:3/4;border-radius:14px;background:var(--w2);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(127 127 127/.25)}.wpo span{position:absolute;left:0;right:0;bottom:0;font-size:11px;padding:3px 2px;background:rgb(0 0 0/.45);color:#fff;text-align:center}.wpo.on{box-shadow:0 0 0 3px var(--acc)}.wpo.ph{background:var(--hov)}
+.kwb{width:100%;margin:0 0 10px;background:var(--hov)!important;color:var(--ink)!important}.kwa{display:flex;gap:8px}.kwa .fld{flex:1;margin:0;min-width:0}.kwl{margin-top:12px;max-height:45vh;overflow:auto}.kwr{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--hov)}.kwr span{flex:1;word-break:break-word}.kwr .ib{width:36px;height:36px;color:var(--red)}.kwr svg{width:20px;height:20px}
+.chkl{max-height:58vh;overflow:auto;margin:10px -4px 0;padding:0 4px}.chkm{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:12px;margin:0 0 6px;background:var(--hov);color:var(--ink);font:inherit}.chkm small{color:var(--mute);font-size:12px}.chkm .t{display:block;white-space:pre-wrap;word-break:break-word;margin-top:2px;font-size:14px}.chkm.bad{background:color-mix(in srgb,var(--red) 13%,transparent);box-shadow:inset 3px 0 0 var(--red)}.chkm .chip{margin:2px 4px 0 0}
+.chkfull{white-space:pre-wrap;word-break:break-word;background:var(--hov);border-radius:12px;padding:10px;margin:0 0 10px;max-height:30vh;overflow:auto}
 </style>
 <main class="main" id="main">
   <div class="pill glass" id="wel">Выберите, кому хотели бы написать</div>
@@ -1135,19 +1140,21 @@ const FR=[
  ['prize',/(вы|ты)\s+(выиграл|выиграли|стал[а-яa-z]*\s+победител)/],['prize',/(оплат[а-яa-z]*|комисси[а-яa-z]*)\s+.{0,25}(приз|выигрыш|доставк|получени)/],
  ['remote',/(anydesk|teamviewer|rustdesk|эни\s?деск|энидеск|тимвьюер)/],['remote',/(скачай|скачайте|установи|установите)\s+(это\s+|наше\s+|мое\s+)?(приложение|программу|апк|apk)/],
  ['gos',/госуслуг/]];
-const FRL={secret:'отправил код или данные карты',code:'просит код из СМС',card:'спрашивает данные карты',pass:'просит пароль',bank:'представляется банком',money:'просит перевести деньги',prize:'обещает выигрыш',remote:'просит установить программу',gos:'упоминает Госуслуги',user_spam:'жалоба: спам',user_fraud:'жалоба: мошенничество',user_abuse:'жалоба: оскорбления',user_other:'жалоба: другое'};
+const FRL={custom:'похоже на мошенничество',manual:'помечено администратором как мошенничество',secret:'отправил код или данные карты',code:'просит код из СМС',card:'спрашивает данные карты',pass:'просит пароль',bank:'представляется банком',money:'просит перевести деньги',prize:'обещает выигрыш',remote:'просит установить программу',gos:'упоминает Госуслуги',user_spam:'жалоба: спам',user_fraud:'жалоба: мошенничество',user_abuse:'жалоба: оскорбления',user_other:'жалоба: другое'};
 const LOOK={a:'а',e:'е',o:'о',p:'р',c:'с',x:'х',y:'у',k:'к',m:'м',t:'т',h:'н',b:'в','3':'з','0':'о','6':'б'};
 const deLook=w=>/[а-я]/.test(w)&&/[a-z036]/.test(w)?w.replace(/[aeopcxykmthb036]/g,ch=>LOOK[ch]||ch):w;
 function joinSingles(x){const t=x.split(' '),o=[];let run='';for(const w of t){if(w.length===1){run+=w}else{if(run){o.push(run);run=''}o.push(w)}}if(run)o.push(run);return o.join(' ')}
 const normT=t=>joinSingles(String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g,' ').replace(/[0о](?=[а-я])/g,'о').replace(/[^a-zа-я0-9\s]/g,' ').replace(/\s+/g,' ').trim().split(' ').map(deLook).join(' '));
 const SQZ=/(дай|дайте|скажи|скажите|назови|назовите|продиктуй|продиктуйте|пришли|пришлите|скинь|скиньте|напиши|напишите|сообщи|сообщите|какой)(мне|нам|пожалуйста)?(код|пароль|пинкод|cvv|cvc|свв)|кодизсмс|кодсмс|наобороте|номеркарты|данныекарты|службабезопасности/;
-const frCache=new Map();
+const frCache=new Map();let FRW=[];
+function setFRW(){FRW=(Array.isArray(S.adm.words)?S.adm.words:[]).filter(x=>typeof x==='string').map(x=>normT(x)).filter(x=>x.length>=3);frCache.clear()}
 function fraud(t){t=stripFmt(t,false);if(!t)return [];if(frCache.has(t))return frCache.get(t);const n=' '+normT(t)+' ';
   let c=[...new Set(FR.filter(([,r])=>r.test(n)).map(([k])=>k))];
   if(!c.length&&/(^|[^a-zа-я])[a-zа-я]([^a-zа-я0-9]+[a-zа-я]){2,}/i.test(t.replace(/ё/gi,'е'))){const q=n.replace(/\s/g,'');const m=SQZ.exec(q);if(m)c=[/пароль|пинкод/.test(m[0])?'pass':/карт|cvv|cvc|свв|оборот/.test(m[0])?'card':/безопасност/.test(m[0])?'bank':'code']}if(c.length===1&&c[0]==='gos')c=[];
+  if(FRW.length){const q2=n.replace(/\s/g,'');if(FRW.some(x=>n.includes(' '+x)||(x.replace(/\s/g,'').length>=6&&q2.includes(x.replace(/\s/g,'')))))c=[...c,'custom']}
   if(frCache.size>2000)frCache.clear();frCache.set(t,c);return c}
 const reportCats=m=>{const c=fraudCats(m).filter(k=>k!=='gos');if(m&&['text','photo','video'].includes(m.kind||'text')&&secrets(m.text).length)c.push('secret');return c};
-const fraudCats=m=>m&&m.author!=='system'&&['text','photo','video','voice'].includes(m.kind||'text')?fraud(m.text):[];
+const fraudCats=m=>{if(!m||m.author==='system')return [];const c=['text','photo','video','voice'].includes(m.kind||'text')?fraud(m.text):[];return m.fr==='manual'&&!c.includes('manual')?[...c,'manual']:c};
 const IWARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>';
 function frHTML(m,mine){const c=fraudCats(m).filter(k=>k!=='gos');if(!c.length)return '';
   if(mine)return `<div class="fr">${IWARN}<span>Собеседник увидит предупреждение: сообщение похоже на мошенническое</span></div>`;
@@ -1254,7 +1261,19 @@ function renderComp(){queueMicrotask(()=>{try{renderFprev()}catch(x){}});
   if(b){$('#barI').innerHTML=S.edit?I.edit:I.reply;$('#barT').textContent=S.edit?'Редактирование':'В ответ '+nm(S.reply.author);$('#barS').textContent=S.edit?S.edit.text:S.reply.text}
   const go=!!ta().value.trim()||!!S.edit;sendB.classList.toggle('go',go);sendB.setAttribute('aria-label',go?'Отправить':'Голосовое сообщение')}
 const ta=()=>$('#ta');
-function grow(){const t=ta();t.style.height='46px';t.style.height=Math.min(t.scrollHeight,180)+'px'}
+function grow(){const t=ta();t.style.height='46px';const vh=window.visualViewport?visualViewport.height:innerHeight;t.style.height=Math.min(t.scrollHeight,Math.max(70,Math.min(180,Math.round(vh*.28))))+'px'}
+/* ---------- подгонка под экран телефона и клавиатуру ---------- */
+{const vv=window.visualViewport,root=document.documentElement;let raf=0,lastH=0,lastT=-1;
+  const fit=()=>{raf=0;const h=Math.round(vv?vv.height:innerHeight),t=vv?Math.max(0,Math.round(vv.offsetTop)):0;
+    if(h===lastH&&t===lastT)return;const stick=S.cur&&nearBottom();lastH=h;lastT=t;
+    root.style.setProperty('--apph',h+'px');app.style.transform=t?`translateY(${t}px)`:'';
+    if(window.scrollY||window.scrollX)window.scrollTo(0,0);if(document.scrollingElement&&document.scrollingElement.scrollTop)document.scrollingElement.scrollTop=0;
+    try{grow()}catch(e){}if(stick)requestAnimationFrame(()=>{msgsEl.scrollTop=msgsEl.scrollHeight})};
+  const req=()=>{if(!raf)raf=requestAnimationFrame(fit)};
+  if(vv){vv.addEventListener('resize',req);vv.addEventListener('scroll',req)}
+  addEventListener('resize',req);addEventListener('orientationchange',()=>setTimeout(req,250));addEventListener('scroll',()=>{if(window.scrollY)window.scrollTo(0,0)},{passive:true});
+  document.addEventListener('focusin',e=>{if(e.target===ta())setTimeout(req,300)});document.addEventListener('focusout',()=>setTimeout(req,300));
+  addEventListener('pageshow',req);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(req,100)});fit()}
 
 /* ---------- wallpaper motion on send ---------- */
 const WP=[[15,20,85,15,80,85],[80,15,20,80,85,45],[85,80,15,30,20,85],[25,80,80,20,15,40]];let wpi=0;
@@ -1299,7 +1318,7 @@ function openChat(id){try{LS.set('lastOpen',{id,at:Date.now()})}catch(e){}
   if(resume){S.msgs=S.lastMsgs;S.msgsLoaded=true;S.stick=false}else{S.msgs=[];S.msgsLoaded=false;S.stick=true;S.limit=60;rows.clear();col.textContent=''}
   S.lastMsgs=null;
   $('#wel').hidden=true;const cv=$('#chatv');cv.hidden=false;if(!resume){cv.classList.remove('sw');void cv.offsetWidth;cv.classList.add('sw')}
-  ta().value=LS.get('draft:'+id,'');grow();renderComp();renderWarn();renderHead();renderMsgs();renderList();LS.set('last',id);pres({chat:id,typing:false});
+  applyWall();ta().value=LS.get('draft:'+id,'');grow();renderComp();renderWarn();renderHead();renderMsgs();renderList();LS.set('last',id);pres({chat:id,typing:false});
   subMsgs();
   if(matchMedia('(pointer:fine)').matches)ta().focus()}
 function closeChat(){try{LS.set('lastOpen',null)}catch(e){}if(S.cur){S.lastChat=S.cur;S.lastMsgs=S.msgs}stopTyping();closeSearch();if(unsubMsgs)unsubMsgs();unsubMsgs=null;S.cur=null;S.msgs=[];app.classList.remove('open');
@@ -1747,8 +1766,8 @@ $('#acBtn').onclick=()=>startCall(false);$('#vcBtn').onclick=()=>startCall(true)
    Admin config and messages live in storage; a 'mod' room signal makes every open copy re-read them at once.
    The signal carries no authority: receivers only re-fetch what storage says. */
 let admKey='';
-function applyAdmCfg(d){d=d||{};const k=JSON.stringify([d.owner,d.users,d.admins]);if(k===admKey)return;admKey=k;
-  S.adm={owner:typeof d.owner==='string'?d.owner:'',users:d.users&&typeof d.users==='object'?d.users:{},admins:d.admins&&typeof d.admins==='object'?d.admins:{}};
+function applyAdmCfg(d){d=d||{};const k=JSON.stringify([d.owner,d.users,d.admins,d.words]);if(k===admKey)return;admKey=k;
+  S.adm={owner:typeof d.owner==='string'?d.owner:'',users:d.users&&typeof d.users==='object'?d.users:{},admins:d.admins&&typeof d.admins==='object'?d.admins:{},words:Array.isArray(d.words)?d.words:[]};setFRW();
   if(S.isOwner&&!S.readOnly&&S.adm.owner!==S.me&&!adminClaim){adminClaim=true;api.setAdmin({owner:S.me}).catch(()=>{})}
   applyBan();applyAdminUI();if(muted(S.me)||banned(S.me)){try{ta().blur()}catch(e){}stopTyping();$('#panel').hidden=true}
   rows.clear();col.textContent='';stHTML='';listHTML='';sched('list','msgs');if(!$('#adm').hidden)renderAdmin()}
@@ -1898,14 +1917,15 @@ async function wa(p){try{return await p}catch(e){toast(S.isOwner?'Не полу�
 function renderAdmin(){
   const ppl=allPeople();resolve(ppl);const grp=S.chats.filter(c=>!isDM(c));const on=new Set(others().map(p=>p.by)).size;
   const nb=ppl.filter(banned).length,sig=sigList(),ns=sig.filter(x=>!S.handled[x.id]).length;
-  const okT={sus:canA('reports'),ppl:true,grp:canA('groups')};if(!okT[S.aTab])S.aTab='ppl';
+  const okT={sus:canA('reports'),ppl:true,grp:canA('groups'),chk:canA('reports')};if(!okT[S.aTab])S.aTab='ppl';
   $('#aStats').innerHTML=[[ppl.length,'людей'],[on,'в сети'],[nb,'в бане'],[canA('reports')?ns:'—','новых сигналов']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
   document.querySelectorAll('#aTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===S.aTab);b.hidden=!okT[b.dataset.t]});
   $('#aTabs').style.gridTemplateColumns=`repeat(${Object.values(okT).filter(Boolean).length},minmax(0,1fr))`;
   const noEd=!S.isOwner&&!S.canEdit?`<div class="warn glass" style="margin-bottom:10px">${IWARN}<span><b>Ваши действия не сохранятся.</b> Чтобы права админа работали, владелец должен выдать вам доступ «Редактор» в меню «Поделиться».</span></div>`:'';
   const q=$('#aq').value.trim().toLowerCase();let h;
-  if(S.aTab==='sus'){const l=sig.filter(x=>!q||nm(x.author).toLowerCase().includes(q)||x.text.toLowerCase().includes(q));
-    h=`<button class="btn" id="susRun" style="width:100%;margin-bottom:10px"${S.susBusy?' disabled':''}>${S.susBusy?'Проверяем…':'Проверить все чаты'}</button>`+
+  if(S.aTab==='chk')h=chkListHTML(q);
+  else if(S.aTab==='sus'){const l=sig.filter(x=>!q||nm(x.author).toLowerCase().includes(q)||x.text.toLowerCase().includes(q));
+    h=`<button class="btn" id="susRun" style="width:100%;margin-bottom:10px"${S.susBusy?' disabled':''}>${S.susBusy?'Проверяем…':'Проверить все чаты'}</button><button class="btn kwb" data-kw="1">Свои фразы антимошенника · ${advWords().length}</button>`+
       (!l.length?`<p class="empty">${S.susDone?'Подозрительных сообщений не найдено.':'Сюда автоматически приходят подозрительные сообщения: просьбы кодов, паролей, данных карты, переводов, а также отправленные коды и номера карт. Кнопка выше ещё раз просматривает последние 300 сообщений каждого чата.'}</p>`:
        l.map(x=>`<button class="arow" data-r="${esc(x.id)}">${S.handled[x.id]?'':'<i class="rnew" aria-label="Новое"></i>'}${ava(nm(x.author),x.author)}<span class="ai"><b>${esc(nm(x.author))}</b><small>${esc(chatLabel(x.chat))} · ${esc(fmtShort(x.at))}${x.cats.map(k=>`<span class="chip f">${esc(FRL[k]||k)}</span>`).join('')}${S.handled[x.id]?'<span class="chip">решено</span>':''}</small><span class="snip">${esc(x.text.slice(0,120))}</span></span></button>`).join(''))}
   else if(S.aTab==='ppl'){const l=ppl.filter(i=>!q||nm(i).toLowerCase().includes(q)).sort((a,b)=>(a===S.me?-1:b===S.me?1:0)||(banned(b)-banned(a))||(online(b)-online(a))||nm(a).localeCompare(nm(b),'ru'));
@@ -1973,10 +1993,10 @@ let afor=null;
 $('#afile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!afor)return;const u=afor;afor=null;
   try{const d=await avatarData(f);if(u===S.me){if(await saveProfile({photo:d}))toast('Фото обновлено');return}if(await wa(api.saveProfileFor(u,{photo:d}))!==null)toast('Фото обновлено')}catch(x){toast('Не удалось открыть картинку')}});
 $('#admX').onclick=()=>setTab('chats');
-$('#aTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.aTab=b.dataset.t;renderAdmin()}});
+$('#aTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.aTab=b.dataset.t;if(b.dataset.t==='chk'&&!S.allCBusy)S.allC=null;renderAdmin()}});
 $('#aq').addEventListener('input',renderAdmin);
 $('#aList').addEventListener('click',e=>{const r=e.target.closest('[data-u]'),g=e.target.closest('[data-g]'),rr=e.target.closest('[data-r]');if(r)openPerson(r.dataset.u);if(g)openGroup(g.dataset.g);
-  if(e.target.closest('#susRun'))scanSus();if(rr)openReport(rr.dataset.r)});
+  if(e.target.closest('#susRun'))scanSus();if(rr)openReport(rr.dataset.r);const kk=e.target.closest('[data-k]');if(kk)openCheck(kk.dataset.k);if(e.target.closest('[data-kw]'))openWords()});
 async function scanSus(){if(S.susBusy)return;S.susBusy=true;renderAdmin();const out={};
   let chats=[];try{chats=await api.allChats()}catch(e){chats=S.chats}for(const c of chats)S.chatMap[c.id]=c;
   for(const c of chats){try{for(const m of await api.recent(c.id,300)){if(!m.id||m.author==='system')continue;const cats=reportCats(m);if(cats.length)out[m.id]={id:m.id,chat:c.id,author:String(m.author||''),text:String(m.text||'').slice(0,300),cats,at:Number(m.at)||0,n:0}}}catch(e){}}
@@ -2282,9 +2302,9 @@ if(LS.get('pin',''))lockShow('unlock');
 /* ---------- chat ⋯ menu (rebuilt) ---------- */
 function chatMenu(){const c=curChat();if(!c)return;const m=$('#menu'),adm=chatAdm(c),cp=canPost(c)&&!S.readOnly;
   const it=[];
-  if(isAI(c)){it.push(['search','Поиск по чату',ICN('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')],['aiclear','Начать заново',FI.now],['arch',ARCH.has(c.id)?'Вернуть из архива':'В архив',FI.arch],['del','Удалить чат',ICN('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),'red']);m.innerHTML=it.map(([k,l,i,cl])=>`<button class="mi${cl?' '+cl:''}" data-m="${k}">${i}${esc(l)}</button>`).join('');m.hidden=!m.hidden;return}
+  if(isAI(c)){it.push(['search','Поиск по чату',ICN('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')],['wall','Обои чата',FI.wall],['aiclear','Начать заново',FI.now],['arch',ARCH.has(c.id)?'Вернуть из архива':'В архив',FI.arch],['del','Удалить чат',ICN('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),'red']);m.innerHTML=it.map(([k,l,i,cl])=>`<button class="mi${cl?' '+cl:''}" data-m="${k}">${i}${esc(l)}</button>`).join('');m.hidden=!m.hidden;return}
   if(isDM(c))it.push(['profile','Профиль',FI.info]);else it.push(['info',isSaved(c)?'О заметках':isChan(c)?'О канале':'О группе',FI.info]);
-  it.push(['search','Поиск по чату',ICN('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')]);
+  it.push(['search','Поиск по чату',ICN('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')],['wall','Обои чата',FI.wall]);
   if(isDM(c)||isSaved(c)||adm)it.push(['ttl','Автоудаление'+((Number(c.ttl)||0)?' · '+ttlName(Number(c.ttl)):''),FI.timer]);
   if(!isSaved(c))it.push(['mute',CMUTE.has(c.id)?'Включить уведомления':'Без звука',CMUTE.has(c.id)?FI.bell:FI.bellx]);
   it.push(['arch',ARCH.has(c.id)?'Вернуть из архива':'В архив',FI.arch]);
@@ -2293,7 +2313,7 @@ function chatMenu(){const c=curChat();if(!c)return;const m=$('#menu'),adm=chatAd
   m.innerHTML=it.map(([k,l,i,cl])=>`<button class="mi${cl?' '+cl:''}" data-m="${k}">${i}${esc(l)}</button>`).join('');m.hidden=!m.hidden}
 async function chatMenuAct(k){const c=curChat();if(!c)return;const cid=c.id;
   if(k==='aiclear'){if(await ask({title:'Начать заново?',text:'Лео забудет эту переписку, сообщения удалятся.',ok:'Очистить',danger:true}))await w(api.clearChat(cid));return}
-  if(k==='search')return openSearch();if(k==='profile')return openProfile(peerOf(c));if(k==='info')return openChatInfo(c);
+  if(k==='wall')return openWall();if(k==='search')return openSearch();if(k==='profile')return openProfile(peerOf(c));if(k==='info')return openChatInfo(c);
   if(k==='poll')return openPollMaker();if(k==='round')return $('#rfile').click();if(k==='ttl')return openTTL();
   if(k==='mute')return toggleCMute(cid);if(k==='arch'){toggleArch(cid);if(ARCH.has(cid)&&mobile())closeChat();return}
   if(k==='rename'){const n=await ask({title:isChan(c)?'Название канала':'Название чата',input:true,value:c.name||'',ok:'Сохранить'});if(n&&n!==c.name)await w(api.updChat(cid,{name:n.slice(0,60)}));return}
@@ -2466,6 +2486,95 @@ const PST_T={on:'В сети',idle:'Недавно был(а) в сети',off:'
 function avaS(n,u){const a=ava(n,u),st=pstate(u);return st?`<span class="avw">${a}<i class="pdot ${st}" title="${PST_T[st]}"></i></span>`:a}
 setInterval(()=>{if(S.mode==='cloud'&&!document.hidden){listHTML='';sched('list','head')}},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='cloud'&&S.me&&api&&api.touchNow)api.touchNow(S.me).catch(()=>{})});
+
+/* ---------- обои чата: свои для каждого чата, только на этом устройстве ---------- */
+FI.wall=ICN('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.5"/>');
+const WPP=[['','Как в теме'],['c:#0e1621','Ночь'],['c:#efe6d6','Песок'],['g:linear-gradient(160deg,#1d2b3a,#3a1d33)','Сумерки'],['g:linear-gradient(160deg,#a8e6cf,#3d84a8)','Море'],['g:linear-gradient(160deg,#fbd3e9,#bb377d)','Роза'],['g:linear-gradient(160deg,#f7971e,#ffd200)','Закат'],['g:linear-gradient(160deg,#2c3e50,#4ca1af)','Сталь'],['g:linear-gradient(160deg,#232526,#414345)','Графит'],['g:linear-gradient(160deg,#d7d2cc,#304352)','Туман'],['g:radial-gradient(circle at 25% 20%,#ffcf6b,transparent 45%),radial-gradient(circle at 80% 85%,#ff6b6b,transparent 45%),#2b1a3a','Леопард']];
+function wallOf(cid){const v=LS.get('wp:'+cid,null);return v&&typeof v==='object'?v:null}
+function wallBg(cid,w){if(!w||!w.v)return '';if(w.v==='i'){const d=LS.get('wpimg:'+cid,'');return d?`url("${d}") center/cover no-repeat`:''}return w.v.slice(2)}
+function applyWall(){let el=$('#cwp');if(!el){el=document.createElement('div');el.id='cwp';$('#chatv').prepend(el)}
+  const w=S.cur?wallOf(S.cur):null,bg=wallBg(S.cur,w);
+  if(!bg){el.hidden=true;el.style.background='';return}
+  el.style.background=bg;el.style.setProperty('--wpd',String((Number(w.dim)||0)/100));el.classList.toggle('bl',!!w.blur&&w.v==='i');el.hidden=false}
+async function wallImg(f){const u=URL.createObjectURL(f);try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+  const k=Math.min(1,1280/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round((im.naturalWidth||im.width)*k));cv.height=Math.max(1,Math.round((im.naturalHeight||im.height)*k));
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let d=cv.toDataURL('image/jpeg',.74);if(d.length>900000)d=cv.toDataURL('image/jpeg',.55);return d}finally{URL.revokeObjectURL(u)}}
+let wallCid=null;
+function openWall(){const c=curChat();if(!c)return;const cid=c.id;wallCid=cid;
+  const draw=()=>{const w=wallOf(cid)||{v:'',dim:0},img=LS.get('wpimg:'+cid,'');
+    sheet(`<h3 class="gsh2">${FI.wall} Обои чата</h3><p class="mute sm">Их видите только вы и только в чате «${esc(cname(c))}». Собеседник ничего не заметит.</p>
+      <div class="wpg">${WPP.map(([v,l],i)=>`<button type="button" class="wpo${(w.v||'')===v?' on':''}" data-a="p:${i}" style="${v?'background:'+v.slice(2):''}" aria-label="${esc(l)}"><span>${esc(l)}</span></button>`).join('')}<button type="button" class="wpo ph${w.v==='i'?' on':''}" data-a="img"${img?` style='background:url("${img}") center/cover'`:''} aria-label="Своё фото"><span>${img?'Своё фото':'＋ Из галереи'}</span></button></div>
+      ${w.v?`<span class="lbl">Затемнение</span><div class="seg">${[0,20,40,60].map(d=>`<button type="button" data-a="d:${d}" class="${(Number(w.dim)||0)===d?'on':''}">${d?d+'%':'нет'}</button>`).join('')}</div>`:''}
+      ${w.v==='i'?`<div class="seg two"><button type="button" data-a="bl:0" class="${w.blur?'':'on'}">Чётко</button><button type="button" data-a="bl:1" class="${w.blur?'on':''}">Размыть</button></div><button type="button" class="btn kwb" data-a="img" style="margin-top:8px">Выбрать другое фото</button>`:''}`,
+    a=>{const cur=wallOf(cid)||{v:'',dim:0};
+      if(a.startsWith('p:')){const v=WPP[Number(a.slice(2))][0];if(!v){try{localStorage.removeItem('golub:wp:'+cid)}catch(e){}}else LS.set('wp:'+cid,{...cur,v});applyWall();draw();return}
+      if(a==='img'){$('#wpfile').click();return}
+      if(a.startsWith('d:')){LS.set('wp:'+cid,{...cur,dim:Number(a.slice(2))});applyWall();draw();return}
+      if(a.startsWith('bl:')){LS.set('wp:'+cid,{...cur,blur:a==='bl:1'});applyWall();draw();return}},'Готово')};
+  openWall.draw=draw;draw()}
+{const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.id='wpfile';fi.hidden=true;document.body.appendChild(fi);
+  fi.addEventListener('change',async()=>{const f=fi.files[0];fi.value='';const cid=wallCid;if(!f||!cid)return;
+    try{const d=await wallImg(f);if(!LS.set('wpimg:'+cid,d)){toast('Не хватает места на устройстве. Уберите фото-обои в других чатах.');return}
+      const cur=wallOf(cid)||{dim:20};LS.set('wp:'+cid,{...cur,v:'i',dim:cur.dim==null?20:cur.dim});if(S.cur===cid)applyWall();if(!$('#gs').hidden&&openWall.draw)openWall.draw()}catch(e){toast('Не удалось открыть картинку')}})}
+
+/* ---------- проверка переписок администратором ---------- */
+const advWords=()=>(Array.isArray(S.adm.words)?S.adm.words:[]).filter(x=>typeof x==='string'&&x.trim());
+const chkMembers=c=>Array.isArray(c&&c.members)?c.members.map(String):[];
+function chkLabel(c){if(!c)return 'Чат';if(isDM(c)){const m=chkMembers(c);return m.length?m.map(u=>nm(u)).join(' ↔ '):'Личный чат'}return cname(c)}
+const chkType=c=>isDM(c)?'личный':isChan(c)?'канал':'группа';
+async function loadAllC(){S.allCBusy=true;let l=[];try{l=await api.allChats()}catch(e){l=S.chats.slice()}
+  S.allC=l.filter(c=>!isSaved(c)&&!isAI(c)).sort((a,b)=>(Number(b.lastAt)||0)-(Number(a.lastAt)||0));S.allCBusy=false;
+  for(const c of S.allC)S.chatMap[c.id]=c;try{await resolve([...new Set(S.allC.flatMap(chkMembers))])}catch(e){}
+  if(!$('#adm').hidden&&S.aTab==='chk')renderAdmin()}
+function chkListHTML(q){if(!S.allC&&!S.allCBusy)loadAllC();
+  const top=`<button class="btn kwb" data-kw="1">Свои фразы антимошенника · ${advWords().length}</button>`;
+  if(!S.allC)return top+'<p class="empty">Загружаем переписки…</p>';
+  const l=S.allC.filter(c=>!q||chkLabel(c).toLowerCase().includes(q)||String(c.lastText||'').toLowerCase().includes(q));
+  return top+(l.length?l.map(c=>`<button class="arow" data-k="${esc(c.id)}">${ava(chkLabel(c),isDM(c)?(chkMembers(c).find(u=>u!==S.me)||c.id):c.id)}<span class="ai"><b>${esc(chkLabel(c))}</b><small>${esc(chkType(c))} · ${esc(c.lastAt?fmtShort(c.lastAt):'нет сообщений')}</small>${c.lastText?`<span class="snip">${esc(stripFmt(String(c.lastText),false).slice(0,90))}</span>`:''}</span></button>`).join(''):'<p class="empty">Переписок не нашлось</p>')}
+function chkText(m){const k=m.kind||'text',t=m.text?stripFmt(String(m.text),false):'';
+  const pre={photo:'🖼 Фото',video:'🎬 Видео',voice:'🎤 Голосовое',round:'⏺ Кружок',sticker:'Стикер',file:'📎 Файл',call:'📞 Звонок',poll:'📊 Опрос'}[k];
+  let s=pre?(t?pre+' · '+t:pre+(k==='poll'&&m.q?': '+m.q:'')):t;if(m.burn)s='🔥 Исчезающее · '+s;return s||'—'}
+async function openCheck(cid){const c=(S.allC||[]).find(x=>x.id===cid)||S.chatMap[cid];if(!c||!canA('reports'))return;
+  sheet(`<h3 class="gsh2">${IC.shield} ${esc(chkLabel(c))}</h3><p class="mute sm">Загружаем сообщения…</p>`,null);
+  let list=[];try{list=(await api.recent(cid,300)).filter(m=>m&&m.id).reverse()}catch(e){sheet(`<h3 class="gsh2">${esc(chkLabel(c))}</h3><p class="mute sm">Не удалось загрузить сообщения. Проверьте связь и правила доступа.</p>`,null);return}
+  S.chkM={cid,c,list,only:false};try{await resolve([...new Set(list.map(m=>m.author))])}catch(e){}drawCheck(true)}
+function drawCheck(scroll){const X=S.chkM;if(!X)return;const sus=X.list.filter(m=>m.author!=='system'&&reportCats(m).length),view=X.only?sus:X.list;
+  sheet(`<h3 class="gsh2">${IC.shield} ${esc(chkLabel(X.c))}</h3><p class="mute sm">${esc(chkType(X.c))} · последние ${X.list.length} сообщений. Нажмите на сообщение, чтобы пометить его или принять меры.</p>
+    <div class="seg two"><button type="button" data-a="all" class="${X.only?'':'on'}">Все · ${X.list.length}</button><button type="button" data-a="sus" class="${X.only?'on':''}">Подозрительные · ${sus.length}</button></div>
+    <div class="chkl" id="chkl">${view.length?view.map(m=>{if(m.author==='system')return `<p class="mute sm" style="text-align:center">${esc(stripFmt(String(m.text||''),false))}</p>`;const cs=reportCats(m);
+      return `<button type="button" class="chkm${cs.length?' bad':''}" data-a="m:${esc(m.id)}"><b>${esc(nm(m.author))}</b> <small>${esc(fmtShort(m.at))}</small>${cs.length?`<br>${cs.map(k=>`<span class="chip f">${esc(FRL[k]||k)}</span>`).join('')}`:''}<span class="t">${esc(chkText(m).slice(0,1200))}</span></button>`}).join(''):`<p class="empty">${X.only?'Подозрительных сообщений нет':'Сообщений нет'}</p>`}</div>`,
+  a=>{if(a==='all'||a==='sus'){X.only=a==='sus';drawCheck(true);return}if(a.startsWith('m:'))checkMsg(a.slice(2))},'Закрыть');
+  if(scroll){const l=$('#chkl');if(l)l.scrollTop=l.scrollHeight}}
+function checkMsg(id){const X=S.chkM;if(!X)return;const m=X.list.find(z=>z.id===id);if(!m)return;const man=m.fr==='manual',cs=reportCats(m),txt=(m.kind||'text')==='text'||m.text;
+  const acts=[man?['unflag',IC.shield,'Снять пометку','Предупреждение у участников исчезнет']:['flag',IC.shield,'Пометить как мошенничество','Участники увидят предупреждение, сообщение попадёт в «Сигналы»'],
+    txt?['word',IC.name,'Добавить фразу в антимошенник','Такие сообщения дальше будут помечаться сами']:null,
+    m.author!==S.me&&(canA('mute')||canA('ban'))?['user',IC.ban,'Действия с автором','Запретить писать, заблокировать…']:null,
+    canA('delete')?['del',IC.del,'Удалить сообщение','Исчезнет у всех участников',true]:null,['back',IC.open,'Назад к переписке','']].filter(Boolean);
+  sheet(`<h3 class="gsh2">${esc(nm(m.author))}</h3><p class="mute sm">${esc(chkLabel(X.c))} · ${esc(fmtShort(m.at))}${cs.length?' · '+cs.map(k=>esc(FRL[k]||k)).join(', '):''}</p><div class="chkfull">${esc(chkText(m))}</div>`+acts.map(x=>SR(...x)).join(''),
+  async a=>{if(a==='back'){drawCheck(false);return}
+    if(a==='flag'||a==='unflag'){const fr=a==='flag'?'manual':null;if(await wa(api.updMsg(X.cid,m.id,{fr}))===null)return;m.fr=fr;
+      if(fr){try{await api.report([{id:m.id,chat:X.cid,author:String(m.author||''),text:String(m.text||chkText(m)).slice(0,300),cats:['manual'],at:Number(m.at)||Date.now()}])}catch(e){}
+        S.scan[m.id]={id:m.id,chat:X.cid,author:String(m.author||''),text:String(m.text||chkText(m)).slice(0,300),cats:['manual'],at:Number(m.at)||0,n:0};adminBadge();toast('Помечено. Участники увидят предупреждение.')}
+      else{if(S.handled&&!S.handled[m.id])try{await api.setHandled(m.id,{by:S.me,at:Date.now(),a:'ok'})}catch(e){}toast('Пометка снята')}
+      checkMsg(m.id);return}
+    if(a==='word'){const base=stripFmt(String(m.text||''),false).replace(/\s+/g,' ').trim().slice(0,80);
+      const v=await ask({title:'Фраза для антимошенника',text:'Оставьте только характерную часть, например «переведи на карту». Слишком короткие фразы будут ловить обычные сообщения.',input:true,value:base,ok:'Добавить'});
+      if(v&&v!==true){if(await addWord(String(v)))toast('Фраза добавлена')}checkMsg(m.id);return}
+    if(a==='user'){sheetClose();openPerson(m.author);return}
+    if(a==='del'){if(!await ask({title:'Удалить сообщение?',text:'Оно исчезнет у всех участников.',ok:'Удалить',danger:true})){checkMsg(m.id);return}
+      if(await wa(api.delMsg(X.cid,m.id))!==null){X.list=X.list.filter(z=>z.id!==m.id);try{await api.setHandled(m.id,{by:S.me,at:Date.now(),a:'del'})}catch(e){}delete S.scan[m.id];toast('Сообщение удалено')}drawCheck(false)}},'Закрыть')}
+async function addWord(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,80);if(normT(v).length<3){toast('Слишком короткая фраза');return false}
+  const l=advWords();if(l.some(x=>normT(x)===normT(v))){toast('Такая фраза уже есть');return false}
+  if(l.length>=300){toast('Максимум 300 фраз');return false}return (await wa(api.setAdmin({words:[...l,v]})))!==null}
+function openWords(){if(!canA('reports'))return;
+  const draw=()=>{const l=advWords();
+    sheet(`<h3 class="gsh2">${IC.shield} Свои фразы антимошенника</h3><p class="mute sm">Если в сообщении встретится одна из этих фраз, получатель увидит предупреждение, а сообщение попадёт в «Сигналы». Регистр, буква ё, латиница вместо кириллицы и обходы вроде «к о д» учитываются. Фраза ловит и продолжения слов: «переведи на карт» поймает «карту» и «карточку».</p>
+      <div class="kwa"><input class="fld" id="kwI" maxlength="80" placeholder="Например: переведи на карт" enterkeyhint="done"><button type="button" class="btn" data-a="add">Добавить</button></div>
+      <div class="kwl">${l.length?l.map((x,i)=>`<div class="kwr"><span>${esc(x)}</span><button type="button" class="ib" data-a="x:${i}" aria-label="Удалить">${IC.del}</button></div>`).join(''):'<p class="empty">Пока пусто — встроенная проверка работает и без этого списка</p>'}</div>`,
+    async a=>{if(a==='add'){const v=$('#kwI').value;if(await addWord(v))draw();return}
+      if(a.startsWith('x:')){const l2=advWords(),i=Number(a.slice(2));if(l2[i]==null)return;l2.splice(i,1);if(await wa(api.setAdmin({words:l2}))!==null)draw()}},'Готово');
+    const inp=$('#kwI');if(inp)inp.addEventListener('keydown',async e=>{if(e.key==='Enter'){e.preventDefault();if(await addWord(inp.value))draw()}})};
+  draw()}
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
