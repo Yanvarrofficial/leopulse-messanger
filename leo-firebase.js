@@ -58,7 +58,8 @@
       onSnapshot: (...a) => q.onSnapshot(...a),
     };
   }
-  const db = { collection: p => wrapQ(fs.collection(p)), doc: p => wrapDoc(fs.doc(p)) };
+  const db = { collection: p => wrapQ(fs.collection(p)), doc: p => wrapDoc(fs.doc(p)),
+    batch() { const b = fs.batch(); const o = { update(p, d) { const a = flat(d || {}, [], []); if (a.length) b.update(fs.doc(p), ...a); return o; }, set(p, d) { b.set(fs.doc(p), d); return o; }, commit: () => b.commit() }; return o; } };
 
   /* ---------- helpers ---------- */
   const rid = (n = 20) => { const a = crypto.getRandomValues(new Uint8Array(n)), c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; return Array.from(a, x => c[x % c.length]).join(''); };
@@ -412,18 +413,21 @@
         standalone: matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://'), ua: navigator.userAgent };
       try { const cu = auth.currentUser, tr = await cu.getIdTokenResult(); r.acct = { email: cu.email || '', prov: (tr.claims.firebase || {}).sign_in_provider || '', verified: !!cu.emailVerified, claim: !!tr.claims.email_verified, legacy: legacy(cu) };
         if (r.acct.prov === 'password' && !r.acct.legacy && r.acct.verified && !r.acct.claim) { await cu.getIdToken(true); r.acct.claim = true; r.acct.refreshed = true; } } catch (e) {}
+      try { const ps = await fs.doc('admin/pushstat').get({ source: 'server' }); r.cron = ps.exists ? ps.data() : null; } catch (e) { r.cron = undefined; }
       try { await fs.doc('people/' + uid()).update({ seen: Date.now() }); r.db = true; } catch (e) { r.db = false; r.dbErr = String(e && (e.code || e.message) || e); }
       try { const g = await navigator.serviceWorker.getRegistration(); r.reg = !!g; r.active = !!(g && g.active); r.scope = g ? g.scope : ''; } catch (e) {}
       if (r.perm === 'granted' && pushOK()) { try { await saveToken(); r.saved = true; r.token = 'ok'; } catch (e) { r.tokenErr = String(e && (e.code || e.message) || e).slice(0, 200); } }
       return r; },
     async test() { if (!PUSH_URL() || !auth.currentUser) throw new Error('нет адреса воркера'); const t = await auth.currentUser.getIdToken();
+      const lim = (p, ms) => { const c = new AbortController(); return Promise.race([p(c.signal), new Promise((_, x) => setTimeout(() => { c.abort(); x(new Error('timeout')); }, ms))]); };
       let res;
-      try { res = await fetch(PUSH_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ test: true }) }); }
+      try { res = await lim(sg => fetch(PUSH_URL(), { signal: sg, method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ test: true }) }), 10000); }
       catch (e) { // сеть или CORS: проверяем, доходит ли запрос до воркера вообще
-        let reach = false; try { await fetch(PUSH_URL().replace(/\/notify$/, '/ping'), { mode: 'no-cors', cache: 'no-store' }); reach = true; } catch (x) {}
-        let ai = null; try { const r2 = await fetch(String(C.aiUrl).replace(/\/+$/, '') + '/turn', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }); ai = r2.status; } catch (x) { ai = 0; }
+        const [reach, ai] = await Promise.all([
+          lim(sg => fetch(PUSH_URL().replace(/\/notify$/, '/ping'), { mode: 'no-cors', cache: 'no-store', signal: sg }), 5000).then(() => true, () => false),
+          lim(sg => fetch(String(C.aiUrl).replace(/\/+$/, '') + '/turn', { method: 'POST', headers: { Authorization: 'Bearer ' + t }, signal: sg }), 5000).then(r => r.status, () => 0)]);
         return { ok: false, step: 'net', reach, ai, url: PUSH_URL(), origin: location.origin, error: String(e && e.message || e) }; }
-      let j = {}; try { j = await res.json(); } catch (e) {} if (!res.ok && !('ok' in j)) return { ok: false, step: 'worker', error: j.error || ('воркер ответил ' + res.status) }; return j; },
+      let j = {}; try { j = await Promise.race([res.json(), new Promise((_, x) => setTimeout(() => x(new Error('timeout')), 8000))]); } catch (e) {} if (!res.ok && !('ok' in j)) return { ok: false, step: 'worker', error: j.error || ('воркер ответил ' + res.status) }; return j; },
     async notify(o) { if (!PUSH_URL() || !auth.currentUser) return; try { const t = await auth.currentUser.getIdToken();
       await fetch(PUSH_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(o), keepalive: true }); } catch (e) {} },
   };

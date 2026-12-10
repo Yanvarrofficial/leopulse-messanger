@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-6hbx8JDvXIMzqOcpWp14z8RhOzgXTb3Q0t8zbbHURJQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-o7Akb26wXDX8ftbgCvhyFGrd3Uii2lQM7p2qq2CsK1I=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -225,7 +225,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <div class="sbody">
       <div class="stats" id="aStats"></div>
       <div class="sec">
-        <div class="seg" id="aTabs"><button data-t="sus">Сигналы</button><button data-t="ppl" class="on">Люди</button><button data-t="grp">Группы</button><button data-t="chk">Переписки</button></div>
+        <div class="seg" id="aTabs"><button data-t="sus">Сигналы</button><button data-t="ppl" class="on">Люди</button><button data-t="grp">Группы</button><button data-t="chk">Переписки</button><button data-t="drop">Дроп</button></div>
         <label class="gsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="aq" type="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск в админ-панели"></label>
         <div class="alist" id="aList"></div>
       </div>
@@ -310,6 +310,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .dres{min-height:200px;display:grid;justify-items:center;gap:6px;margin-top:16px}.dres:empty{min-height:0}.drw{animation:pin .4s var(--ease);padding:10px;border-radius:22px;background:color-mix(in srgb,var(--rc) 35%,transparent);box-shadow:0 0 40px var(--rc)}.drw .dart{width:96px;height:96px}
 .dres b{font-size:20px}.dres .rt{color:var(--rc);font-weight:800;filter:brightness(1.35)}.dres p{margin:0;opacity:.8}.dbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}.dbtn .btn{min-width:120px}.dsp .kwb{background:rgb(255 255 255/.15)!important;color:#fff!important;width:auto}
 #tbDrop.pop{animation:pin .5s var(--ease)}
+.dacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 14px 0}.dact{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;padding:10px 12px;border-radius:16px;background:var(--side);color:var(--ink)}.dact span{grid-row:span 2;font-size:24px}.dact small{color:var(--mute);font-size:11.5px;line-height:1.2}
+.ugr{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:0 0 10px;max-height:30vh;overflow:auto;padding:3px}
+.uit{position:relative;display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:var(--hov);color:var(--ink);border-bottom:3px solid var(--rc)}.uit .dart{width:44px;height:44px}.uit small{font-size:10.5px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uit em{position:absolute;top:3px;right:4px;font-style:normal;font-size:10px;font-weight:800;color:var(--acc)}.uit .uon{position:absolute;inset:0;border-radius:12px;box-shadow:0 0 0 2.5px var(--acc);font-style:normal;display:grid;place-items:start end;padding:2px 6px;color:var(--acc);font-weight:900}
+.uch{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:12px 0}.uch b{font-size:34px;color:var(--acc)}.uch span{color:var(--mute);font-size:13px}
+.upw{display:flex;align-items:center;justify-content:center;gap:14px}.upi .dart{width:72px;height:72px}
+.upg{position:relative;width:150px;height:150px;border-radius:50%;background:conic-gradient(#2fbf5b var(--ch),rgb(255 255 255/.12) 0);display:grid;place-items:center}.upg::before{content:"";position:absolute;inset:14px;border-radius:50%;background:#1b1e23}.upg b{position:relative;font-size:26px}
+.upn{position:absolute;left:50%;top:0;width:4px;height:50%;margin-left:-2px;background:#f5c542;border-radius:2px;transform-origin:50% 100%;box-shadow:0 0 8px #f5c542;z-index:2}
+.trc{background:var(--hov);border-radius:14px;padding:10px;margin:8px 0}.trc>b{display:block;margin-bottom:6px}.trs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trs>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.trs small{width:100%;color:var(--mute);font-size:11.5px}
+.tch .dart{width:34px;height:34px;font-size:10px}.tch .dart.k .coin{font-size:14px}.tch.tk{display:flex;align-items:center;font-weight:800;font-size:13px;padding:0 4px}.trc .dbtn{justify-content:flex-start;align-items:center}.trc .btn{min-width:0;padding:0 14px;height:38px}
+.trk{display:flex;align-items:center;gap:8px;margin:-2px 0 10px}.trk .fld{width:110px;margin:0}.trk small{color:var(--mute)}
+#aTabs button{font-size:12.5px;padding:0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adtot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.adtot .btn{grid-column:span 2}
+.adu{background:var(--side);border-radius:16px;padding:12px}.adh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.adh small{display:block;color:var(--mute)}
+.adg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.adg div{background:var(--hov);border-radius:12px;padding:8px 4px;text-align:center}.adg b{display:flex;justify-content:center;align-items:center;font-size:16px}.adg small{color:var(--mute);font-size:11px}
+.adtr{font-size:13px;padding:6px 0;border-top:1px solid var(--hov)}.adtr i{color:var(--mute)}.adtr div{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.adu .dbtn{justify-content:flex-start}.adu .dbtn .btn{min-width:0}
 </style>
 <main class="main" id="main">
   <div class="pill glass" id="wel">Выберите, кому хотели бы написать</div>
@@ -970,7 +987,7 @@ const visible=c=>!(isDM(c)||c.type==='saved'||c.type==='ai')||(Array.isArray(c.m
 function h53(str){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);a=Math.imul(a^ch,2654435761);b=Math.imul(b^ch,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0')}
 const dmId=(a,b)=>'dm-'+h53([a,b].sort().join('|'));
 const online=id=>!hidSeen(id)&&others().some(p=>p.by===id);
-const PERMS=[['reports','Видеть сигналы о мошенничестве'],['mute','Запрещать писать'],['ban','Блокировать'],['profile','Менять имена и фото'],['delete','Удалять сообщения'],['groups','Управлять группами']];
+const PERMS=[['reports','Видеть сигналы о мошенничестве'],['mute','Запрещать писать'],['ban','Блокировать'],['profile','Менять имена и фото'],['delete','Удалять сообщения'],['drop','Лео дроп: статистика, выдача койнов и вещей'],['groups','Управлять группами']];
 const isAdm=id=>!!id&&(id===S.adm.owner||!!(S.adm.admins&&S.adm.admins[id]&&S.adm.admins[id].on));
 const canA=p=>S.mode==='cloud'&&(S.isOwner||(isAdm(S.me)&&!!((S.adm.admins[S.me]||{}).perms||{})[p]));
 const adminUI=()=>S.mode==='cloud'&&(S.isOwner||isAdm(S.me));
@@ -1054,7 +1071,16 @@ function cloud(db){
       for(const c of cs.docs){const s=await db.collection(M(c.id)).where('author','==',uid).limit(1000).get();const ds=s.docs;
         for(let i=0;i<ds.length;i+=10){await Promise.all(ds.slice(i,i+10).map(d=>db.doc(M(c.id)+'/'+d.id).delete()));n+=Math.min(10,ds.length-i);onp&&onp(n)}}emitMod({k:'purge'});return n},
     async saveProfile(p){const r=db.doc('people/'+S.me),x=await r.get(),b={...(x.exists?x.data():{}),...p,seen:Date.now()};await r.set(b)},
-    wallet:window.LEO_SITE?{watch:cb=>db.doc('wallets/'+S.me).onSnapshot(s=>cb(s.exists?s.data():null),()=>cb(undefined)),async create(d){await db.doc('wallets/'+S.me).set(d)},async upd(d){await db.doc('wallets/'+S.me).update(d)}}:null
+    wallet:window.LEO_SITE?{watch:cb=>db.doc('wallets/'+S.me).onSnapshot(s=>cb(s.exists?s.data():null),()=>cb(undefined)),async create(d){await db.doc('wallets/'+S.me).set(d)},async upd(d){await db.doc('wallets/'+S.me).update(d)},
+      async get(uid){const x=await db.doc('wallets/'+uid).get();return x.exists?x.data():null},
+      async adminSet(uid,d){await db.doc('wallets/'+uid).update(d)},async adminCreate(uid,d){await db.doc('wallets/'+uid).set(d)},
+      async totals(){const s=await db.collection('wallets').limit(2000).get();let n=0,coins=0,opens=0,ups=0;s.docs.forEach(x=>{const d=x.data();n++;coins+=Number(d.coins)||0;opens+=Number(d.n)||0;ups+=Number(d.u)||0});return{n,coins,opens,ups}},
+      trades:{watch(cb){let a=[],b=[];const emit=()=>cb([...a,...b]);const m=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+          const u1=db.collection('trades').where('from','==',S.me).where('state','==','open').limit(50).onSnapshot(s=>{a=m(s);emit()},()=>{});
+          const u2=db.collection('trades').where('to','==',S.me).where('state','==','open').limit(50).onSnapshot(s=>{b=m(s);emit()},()=>{});return()=>{u1();u2()}},
+        async create(id,t){await db.doc('trades/'+id).set(t)},async setState(id,st){await db.doc('trades/'+id).update({state:st,done:Date.now()})},
+        async accept(id,from,pFrom,pMe){const b=db.batch();b.update('trades/'+id,{state:'done',done:Date.now()});b.update('wallets/'+from,pFrom);b.update('wallets/'+S.me,pMe);await b.commit()},
+        async of(uid){const m=s=>s.docs.map(d=>({...d.data(),id:d.id}));const [x,y]=await Promise.all([db.collection('trades').where('from','==',uid).limit(30).get(),db.collection('trades').where('to','==',uid).limit(30).get()]);return [...m(x),...m(y)].sort((p,q)=>(q.at||0)-(p.at||0))}}}:null
   }}
 function local(){
   const st=LS.get('local',{chats:{},msgs:{}}),subs=new Set();
@@ -1955,13 +1981,14 @@ async function wa(p){try{return await p}catch(e){toast(S.isOwner?'Не полу�
 function renderAdmin(){
   const ppl=allPeople();resolve(ppl);const grp=S.chats.filter(c=>!isDM(c));const on=new Set(others().map(p=>p.by)).size;
   const nb=ppl.filter(banned).length,sig=sigList(),ns=sig.filter(x=>!S.handled[x.id]).length;
-  const okT={sus:canA('reports'),ppl:true,grp:canA('groups'),chk:canA('reports')};if(!okT[S.aTab])S.aTab='ppl';
+  const okT={sus:canA('reports'),ppl:true,grp:canA('groups'),chk:canA('reports'),drop:canA('drop')};if(!okT[S.aTab])S.aTab='ppl';
   $('#aStats').innerHTML=[[ppl.length,'людей'],[on,'в сети'],[nb,'в бане'],[canA('reports')?ns:'—','новых сигналов']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
   document.querySelectorAll('#aTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===S.aTab);b.hidden=!okT[b.dataset.t]});
   $('#aTabs').style.gridTemplateColumns=`repeat(${Object.values(okT).filter(Boolean).length},minmax(0,1fr))`;
   const noEd=!S.isOwner&&!S.canEdit?`<div class="warn glass" style="margin-bottom:10px">${IWARN}<span><b>Ваши действия не сохранятся.</b> Чтобы права админа работали, владелец должен выдать вам доступ «Редактор» в меню «Поделиться».</span></div>`:'';
   const q=$('#aq').value.trim().toLowerCase();let h;
-  if(S.aTab==='chk')h=chkListHTML(q);
+  if(S.aTab==='drop')h=adDropHTML();
+  else if(S.aTab==='chk')h=chkListHTML(q);
   else if(S.aTab==='sus'){const l=sig.filter(x=>!q||nm(x.author).toLowerCase().includes(q)||x.text.toLowerCase().includes(q));
     h=`<button class="btn" id="susRun" style="width:100%;margin-bottom:10px"${S.susBusy?' disabled':''}>${S.susBusy?'Проверяем…':'Проверить все чаты'}</button><button class="btn kwb" data-kw="1">Свои фразы антимошенника · ${advWords().length}</button>`+
       (!l.length?`<p class="empty">${S.susDone?'Подозрительных сообщений не найдено.':'Сюда автоматически приходят подозрительные сообщения: просьбы кодов, паролей, данных карты, переводов, а также отправленные коды и номера карт. Кнопка выше ещё раз просматривает последние 300 сообщений каждого чата.'}</p>`:
@@ -2034,7 +2061,7 @@ $('#admX').onclick=()=>setTab('chats');
 $('#aTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.aTab=b.dataset.t;if(b.dataset.t==='chk'&&!S.allCBusy)S.allC=null;renderAdmin()}});
 $('#aq').addEventListener('input',renderAdmin);
 $('#aList').addEventListener('click',e=>{const r=e.target.closest('[data-u]'),g=e.target.closest('[data-g]'),rr=e.target.closest('[data-r]');if(r)openPerson(r.dataset.u);if(g)openGroup(g.dataset.g);
-  if(e.target.closest('#susRun'))scanSus();if(rr)openReport(rr.dataset.r);const kk=e.target.closest('[data-k]');if(kk)openCheck(kk.dataset.k);if(e.target.closest('[data-kw]'))openWords()});
+  if(e.target.closest('#susRun'))scanSus();if(rr)openReport(rr.dataset.r);const kk=e.target.closest('[data-k]');if(kk)openCheck(kk.dataset.k);const ad=e.target.closest('[data-ad]');if(ad)adAct(ad.dataset.ad);if(e.target.closest('[data-kw]'))openWords()});
 async function scanSus(){if(S.susBusy)return;S.susBusy=true;renderAdmin();const out={};
   let chats=[];try{chats=await api.allChats()}catch(e){chats=S.chats}for(const c of chats)S.chatMap[c.id]=c;
   for(const c of chats){try{for(const m of await api.recent(c.id,300)){if(!m.id||m.author==='system')continue;const cats=reportCats(m);if(cats.length)out[m.id]={id:m.id,chat:c.id,author:String(m.author||''),text:String(m.text||'').slice(0,300),cats,at:Number(m.at)||0,n:0}}}catch(e){}}
@@ -2746,7 +2773,7 @@ function nmH(u,name){const c=cosOf(u),n=esc(name==null?nm(u):name);return (c.pfx
 const W={d:null,ready:false,unsub:null,busy:false,spin:false};
 const walletCloud=()=>!!(window.LEO_SITE&&S.mode==='cloud'&&api&&api.wallet);
 function walletStart(){if(W.unsub){W.unsub();W.unsub=null}W.ready=false;
-  if(walletCloud()){W.unsub=api.wallet.watch(d=>{W.d=d;W.ready=d!==undefined;if(d===null)walletInit();else walletDaily();renderDropSoft()});return}
+  if(walletCloud()){W.unsub=api.wallet.watch(d=>{W.d=d;W.ready=d!==undefined;if(d===null)walletInit();else{walletDaily();syncEquip()}renderDropSoft()});tradesStart();return}
   W.d=LS.get('wallet:'+S.me,null);W.ready=true;if(!W.d)walletInit();else walletDaily();renderDropSoft()}
 async function walletWrite(full,patch){if(walletCloud()){if(W.d===null)await api.wallet.create(full);else await api.wallet.upd(patch)}
   else{W.d=full;LS.set('wallet:'+S.me,full);renderDropSoft()}}
@@ -2795,10 +2822,12 @@ function renderDrop(){const el=$('#dropB');if(!el)return;const d=W.d,me=S.prof[S
   const h=`<div class="dme"><span class="dmen">${nmH(S.me)}</span><small>Так вас видят в чатах</small></div>
     <div class="ddaily"><span class="ddi">🎁</span><span><b>Ежедневно ${DAILY} койнов</b><small>${Number(d.day)>=dayNo()?`Сегодня уже получены · следующие через ${hh} ч ${mm} мин`:'Начисляем…'}</small></span></div>
     <div class="dcases">${CASES.map(c=>`<button type="button" class="dcase" data-case="${c.id}" style="--cg:${c.grad}"><span class="dci">${c.icon}</span><b>${esc(c.name)}</b><span class="dpr">${COIN}${c.price}</span></button>`).join('')}</div>
+    <div class="dacts"><button type="button" class="dact" data-dx="up"><span>⬆️</span><b>Апгрейд</b><small>Обменяй вещь на более редкую</small></button><button type="button" class="dact" data-dx="new"><span>🤝</span><b>Обмен</b><small>Меняйся вещами и койнами</small></button></div>
     <p class="dsoon">Скоро будут новые кейсы</p>
     <div class="sec"><h3>Мои вещи</h3>${inv.length?`${cs.length?`<div class="dinv">${cs.map(id=>{const v=id.slice(2),on=me.nc===v;return `<button type="button" class="dit${on?' on':''}" data-eq="${esc(id)}">${itemArt(id)}<small>${esc(NCOL[v]?NCOL[v][0]:v)}</small>${on?'<i>надето</i>':''}</button>`}).join('')}</div>`:''}
       ${ps.length?`<div class="dinv">${ps.map(id=>{const v=id.slice(2),on=me.pfx===v;return `<button type="button" class="dit${on?' on':''}" data-eq="${esc(id)}">${itemArt(id)}<small>${esc(PFX[v]||v)}</small>${on?'<i>надето</i>':''}</button>`}).join('')}</div>`:''}<p class="mute sm">Нажмите, чтобы надеть или снять.</p>`
       :'<p class="mute sm">Пока пусто. Откройте кейс — выпавшие цвета и префиксы появятся здесь.</p>'}</div>
+    <div class="sec"><h3>Обмены</h3>${tradesHTML()}</div>
     ${walletCloud()?'':'<p class="mute sm" style="margin:0 18px">В этом режиме койны хранятся только на этом устройстве.</p>'}`;
   if(h!==dropHTML)el.innerHTML=dropHTML=h}
 function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const tot=cs.items.reduce((a,x)=>a+x[1],0),coins=W.d?Number(W.d.coins)||0:0;
@@ -2812,11 +2841,137 @@ function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const
   const b=document.createElement('button');b.dataset.tab='drop';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 6h18v3H3zM12 6v14"/><path d="M12 6c-1.5-3-5-3-5-.5S10 6 12 6zM12 6c1.5-3 5-3 5-.5S14 6 12 6z"/></svg>Лео дроп<span class="tb" id="tbDrop"></span>';
   const pb=document.querySelector('#tabbar [data-tab=people]');pb.parentNode.insertBefore(b,pb.nextSibling);
   const sp=document.createElement('div');sp.className='ov dspin';sp.id='dspin';sp.hidden=true;document.body.appendChild(sp);
-  pg.addEventListener('click',e=>{const c=e.target.closest('[data-case]');if(c){openCaseSheet(c.dataset.case);return}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq)});
+  pg.addEventListener('click',e=>{const x=e.target.closest('[data-dx]');if(x){const k=x.dataset.dx;if(k==='up'){openUpgrade();return}if(k==='new'){if(!trOn()){toast('Обмен работает на сайте Leopulse');return}newTrade();return}const [a,id]=k.split(':');tradeAct(a,id);return}
+    const c=e.target.closest('[data-case]');if(c){openCaseSheet(c.dataset.case);return}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq)});
   sp.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;
-    if(k==='close'){spinAbort();return}if(k==='again'){const cs=CASES.find(c=>c.id===$('#dres').dataset.cs);spinAbort();if(cs)setTimeout(()=>openCase(cs),120);return}
+    if(k==='close'){spinAbort();return}if(k==='up'){spinAbort();openUpgrade();return}if(k==='again'){const cs=CASES.find(c=>c.id===$('#dres').dataset.cs);spinAbort();if(cs)setTimeout(()=>openCase(cs),120);return}
     equip(k);spinAbort()});
   setInterval(()=>{if(W.d&&Number(W.d.day)<dayNo())walletDaily();if(TAB==='drop'&&!W.spin){dropHTML='';renderDrop()}},60e3)}
+
+/* ---------- Лео дроп: апгрейд, трейды, админка ---------- */
+/* ценность вещей (в койнах) — для шанса апгрейда; продублирована в правилах только как список вещей */
+const VAL={'c:red':60,'c:orange':60,'c:yellow':60,'c:green':70,'c:cyan':90,'c:blue':100,'c:violet':140,'p:VIP':90,'p:PRO':90,'p:BOSS':110,'p:MVP':130,'p:KING':160,'p:LEGEND':190,'p:GOD':420,'p:LEO':650};
+const ALLI=Object.keys(VAL);
+const invOf=d=>Object.keys((d&&d.inv)||{}).filter(k=>d.inv[k]&&VAL[k]);
+const upChance=(i,t,k)=>!i||!t?0:Math.min(.75,.9*(VAL[i]+(Number(k)||0))/VAL[t]);
+const rand01=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+const DEL=()=>(window.firebase&&firebase.firestore&&firebase.firestore.FieldValue)?firebase.firestore.FieldValue.delete():null;
+const caseOfItem=id=>CASES.find(c=>c.items.some(x=>x[0]===id))||CASES[0];
+const rarOf=id=>rarity(caseOfItem(id),id);
+function itemTile(id,attrs,extra){const r=rarOf(id);return `<button type="button" class="uit r-${r[0]}" ${attrs||''}>${itemArt(id)}<small>${esc(itemLabel(id).replace(' цвет имени','').replace('Префикс ',''))}</small>${extra||''}</button>`}
+/* снять надетое, если вещи больше нет (ушла в апгрейд или трейд) */
+let unEqBusy=false;
+async function syncEquip(){const d=W.d,me=S.prof[S.me]||{};if(!d||unEqBusy)return;const p={};
+  if(me.nc&&!(d.inv||{})['c:'+me.nc])p.nc='';if(me.pfx&&!(d.inv||{})['p:'+me.pfx])p.pfx='';
+  if(Object.keys(p).length){unEqBusy=true;try{await saveProfile(p)}catch(e){}unEqBusy=false}}
+
+/* ===== апгрейд ===== */
+const UP={i:null,t:null,k:0};
+function openUpgrade(pre){if(!W.d)return;if(pre)UP.i=pre;const mine=invOf(W.d);if(UP.i&&!mine.includes(UP.i))UP.i=null;
+  if(!mine.length){sheet(`<h3 class="gsh2">⬆️ Апгрейд</h3><p class="mute sm">Сначала выбейте что-нибудь из кейсов — апгрейд меняет вашу вещь на более редкую.</p>`,null);return}
+  const coins=Number(W.d.coins)||0,targets=UP.i?ALLI.filter(t=>VAL[t]>VAL[UP.i]&&!(W.d.inv||{})[t]).sort((a,b)=>VAL[a]-VAL[b]):[];
+  if(UP.t&&!targets.includes(UP.t))UP.t=null;UP.k=Math.max(0,Math.min(UP.k,coins));
+  const ch=upChance(UP.i,UP.t,UP.k);
+  sheet(`<h3 class="gsh2">⬆️ Апгрейд</h3><p class="mute sm">Поставьте свою вещь и выберите более редкую. Повезёт — получите её, нет — поставленная вещь сгорит. Можно добавить койны, чтобы поднять шанс.</p>
+    <span class="lbl">1. Что ставите</span><div class="ugr">${mine.sort((a,b)=>VAL[a]-VAL[b]).map(id=>itemTile(id,`data-a="i:${esc(id)}"`,UP.i===id?'<i class="uon">✓</i>':'')).join('')}</div>
+    ${UP.i?`<span class="lbl">2. Что хотите</span>${targets.length?`<div class="ugr">${targets.map(id=>itemTile(id,`data-a="t:${esc(id)}"`,`<em>${Math.round(upChance(UP.i,id,UP.k)*100)}%</em>`+(UP.t===id?'<i class="uon">✓</i>':''))).join('')}</div>`:'<p class="mute sm">Редче этой вещи у вас уже всё есть.</p>'}`:''}
+    ${UP.i&&UP.t?`<span class="lbl">3. Добавить койны (необязательно)</span><div class="seg">${[0,25,50,100,200].filter(v=>v<=coins).map(v=>`<button type="button" data-a="k:${v}" class="${UP.k===v?'on':''}">${v?'+'+v:'нет'}</button>`).join('')}</div>
+      <div class="uch"><b>${Math.round(ch*100)}%</b><span>шанс получить «${esc(itemLabel(UP.t))}»</span></div>
+      <button type="button" class="btn" data-a="go" style="width:100%">Апгрейд</button>`:''}`,
+  a=>{if(a.startsWith('i:')){UP.i=a.slice(2);UP.t=null;UP.k=0;openUpgrade();return}if(a.startsWith('t:')){UP.t=a.slice(2);openUpgrade();return}
+    if(a.startsWith('k:')){UP.k=Number(a.slice(2));openUpgrade();return}if(a==='go'){sheetClose();runUpgrade()}},'Закрыть')}
+async function runUpgrade(){const d=W.d;if(!d||W.spin||!UP.i||!UP.t)return;const {i,t}=UP,k=Number(UP.k)||0,coins=Number(d.coins)||0;
+  if(!(d.inv||{})[i]||(d.inv||{})[t]||k>coins){toast('Что-то изменилось — откройте апгрейд заново');return}
+  const ch=upChance(i,t,k),ok=rand01()<ch,u=(Number(d.u)||0)+1,inv={...(d.inv||{})};delete inv[i];if(ok)inv[t]=true;
+  const nd={...d,coins:coins-k,inv,u,last:{...(d.last||{}),u,i,t,k,ok}};
+  const patch={coins:coins-k,u,last:{u,i,t,k,ok},inv:{[i]:DEL()}};if(ok)patch.inv[t]=true;
+  W.spin=true;upShow(i,t,ch,ok);
+  try{await walletWrite(nd,patch)}catch(e){W.spin=false;spinAbort();toast('Не получилось: '+String(e&&(e.code||e.message)||e).slice(0,80));return}
+  UP.i=ok?t:null;UP.t=null;UP.k=0}
+function upShow(i,t,ch,ok){const ov=$('#dspin'),deg=ch*360,land=ok?rand01()*deg*.9+deg*.05:deg+rand01()*(360-deg)*.9+(360-deg)*.05;
+  ov.innerHTML=`<div class="dsp"><h3>⬆️ Апгрейд</h3><div class="upw"><div class="upi">${itemArt(i)}</div><div class="upg" style="--ch:${deg}deg"><i class="upn" id="upn"></i><b>${Math.round(ch*100)}%</b></div><div class="upi">${itemArt(t)}</div></div><div class="dres" id="dres"></div></div>`;
+  ov.hidden=false;const n=$('#upn');requestAnimationFrame(()=>requestAnimationFrame(()=>{n.style.transition='transform 3.6s cubic-bezier(.15,.7,.1,1)';n.style.transform=`rotate(${1440+land}deg)`}));
+  setTimeout(()=>{W.spin=false;const r=rarOf(t);$('#dres').innerHTML=ok?`<div class="drw r-${r[0]}">${itemArt(t)}</div><b>Успех! ${esc(itemLabel(t))}</b><small class="rt r-${r[0]}">${r[1]}</small>
+      <div class="dbtn"><button type="button" class="btn" data-dq="${esc(t)}">Надеть</button><button type="button" class="btn kwb" data-dq="up">Ещё апгрейд</button><button type="button" class="btn kwb" data-dq="close">Готово</button></div>`
+    :`<b>Не повезло</b><p>«${esc(itemLabel(i))}» сгорел${i.startsWith('p:')?'':'а'}. В следующий раз повезёт!</p><div class="dbtn"><button type="button" class="btn kwb" data-dq="up">Ещё апгрейд</button><button type="button" class="btn kwb" data-dq="close">Готово</button></div>`;
+    renderDropSoft()},3800)}
+
+/* ===== трейды ===== */
+const TR={list:[],unsub:null};
+const trOn=()=>walletCloud()&&api.wallet.trades;
+function tradesStart(){if(TR.unsub){TR.unsub();TR.unsub=null}if(!trOn())return;TR.unsub=api.wallet.trades.watch(l=>{TR.list=l;resolve([...new Set(l.flatMap(t=>[t.from,t.to]))]).catch(()=>{});tradeBadge();renderDropSoft()})}
+function tradeBadge(){const n=TR.list.filter(t=>t.to===S.me&&t.state==='open').length,b=$('#tbDrop');if(b)b.textContent=n?String(n):''}
+function trSide(items,coins){return (items||[]).map(id=>`<span class="tch r-${rarOf(id)[0]}">${itemArt(id)}</span>`).join('')+(Number(coins)?`<span class="tch tk">${COIN}${coinFmt(coins)}</span>`:'')||'<span class="mute sm">ничего</span>'}
+function tradesHTML(){if(!trOn())return '<p class="mute sm">Обмен вещами работает на сайте Leopulse.</p>';
+  const inc=TR.list.filter(t=>t.to===S.me&&t.state==='open'),out=TR.list.filter(t=>t.from===S.me&&t.state==='open');
+  return `<button type="button" class="btn kwb" data-dx="new">🤝 Предложить обмен</button>
+    ${inc.map(t=>`<div class="trc"><b>${nmH(t.from)} предлагает обмен</b><div class="trs"><div><small>Вы получите</small>${trSide(t.gi,t.gc)}</div><div><small>Вы отдадите</small>${trSide(t.wi,t.wc)}</div></div>
+      <div class="dbtn"><button type="button" class="btn" data-dx="acc:${esc(t.id)}">Принять</button><button type="button" class="btn kwb" data-dx="dec:${esc(t.id)}">Отклонить</button></div></div>`).join('')}
+    ${out.map(t=>`<div class="trc out"><b>Вы → ${nmH(t.to)}</b><div class="trs"><div><small>Отдаёте</small>${trSide(t.gi,t.gc)}</div><div><small>Получаете</small>${trSide(t.wi,t.wc)}</div></div>
+      <div class="dbtn"><span class="mute sm">ждём ответа</span><button type="button" class="btn kwb" data-dx="can:${esc(t.id)}">Отменить</button></div></div>`).join('')}
+    ${!inc.length&&!out.length?'<p class="mute sm">Открытых обменов нет.</p>':''}`}
+const NT={peer:null,pw:null,gi:[],wi:[],gc:0,wc:0};
+async function newTrade(){const v=await ask({title:'Обмен с кем?',text:'Впишите @имя пользователя.',input:true,ok:'Дальше',ph:'@username'});if(!v||v===true)return;
+  const uid=await findUser(String(v));if(!uid){toast('Пользователь не найден');return}if(uid===S.me){toast('С собой меняться нельзя');return}
+  let pw=null;try{pw=await api.wallet.get(uid)}catch(e){}if(!pw){toast(nm(uid)+' ещё не заходил в Лео дроп');return}
+  Object.assign(NT,{peer:uid,pw,gi:[],wi:[],gc:0,wc:0});drawTrade()}
+function drawTrade(){const mine=invOf(W.d),theirs=invOf(NT.pw),my=Number(W.d.coins)||0,th=Number(NT.pw.coins)||0;
+  const tog=(l,id)=>l.includes(id)?l.filter(x=>x!==id):l.concat(id);
+  sheet(`<h3 class="gsh2">🤝 Обмен с ${nmH(NT.peer)}</h3>
+    <span class="lbl">Вы отдаёте</span>${mine.length?`<div class="ugr">${mine.map(id=>itemTile(id,`data-a="g:${esc(id)}"`,NT.gi.includes(id)?'<i class="uon">✓</i>':'')).join('')}</div>`:'<p class="mute sm">Вещей нет</p>'}
+    <div class="trk"><span>+ койны</span><input class="fld" id="trGc" type="number" inputmode="numeric" min="0" max="${my}" value="${NT.gc||''}" placeholder="0"><small>из ${coinFmt(my)}</small></div>
+    <span class="lbl">Вы получаете</span>${theirs.length?`<div class="ugr">${theirs.map(id=>itemTile(id,`data-a="w:${esc(id)}"`,NT.wi.includes(id)?'<i class="uon">✓</i>':(W.d.inv||{})[id]?'<em>есть</em>':'')).join('')}</div>`:'<p class="mute sm">У собеседника вещей нет</p>'}
+    <div class="trk"><span>+ койны</span><input class="fld" id="trWc" type="number" inputmode="numeric" min="0" max="${th}" value="${NT.wc||''}" placeholder="0"><small>у него ${coinFmt(th)}</small></div>
+    <button type="button" class="btn" data-a="send" style="width:100%">Отправить предложение</button>`,
+  async a=>{const rd=()=>{NT.gc=Math.max(0,Math.floor(Number($('#trGc').value)||0));NT.wc=Math.max(0,Math.floor(Number($('#trWc').value)||0))};rd();
+    if(a.startsWith('g:')){NT.gi=tog(NT.gi,a.slice(2));drawTrade();return}
+    if(a.startsWith('w:')){const id=a.slice(2);if((W.d.inv||{})[id]){toast('Такая вещь у вас уже есть');return}NT.wi=tog(NT.wi,id);drawTrade();return}
+    if(a!=='send')return;if(NT.gc>my||NT.wc>th){toast('Столько койнов нет');return}
+    if(!NT.gi.length&&!NT.wi.length&&!NT.gc&&!NT.wc){toast('Выберите, что меняете');return}
+    if(NT.gi.some(id=>(NT.pw.inv||{})[id])){toast('У собеседника уже есть часть этих вещей');return}
+    const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    const t={from:S.me,to:NT.peer,gi:NT.gi.slice(0,10),gc:NT.gc,wi:NT.wi.slice(0,10),wc:NT.wc,state:'open',at:Date.now()};
+    if(await w(api.wallet.trades.create(id,t))!==null){sheetClose();toast('Предложение отправлено');try{window.leoPush&&window.leoPush.notify({chat:'',kind:'msg',text:'🤝 Предложение обмена в Лео дроп'})}catch(e){}}},'Отмена')}
+async function tradeAct(k,id){const t=TR.list.find(x=>x.id===id);if(!t)return;
+  if(k==='dec'||k==='can'){if(await w(api.wallet.trades.setState(id,k==='dec'?'declined':'cancelled'))!==null)toast(k==='dec'?'Обмен отклонён':'Обмен отменён');return}
+  if(k!=='acc')return;const me=W.d;let them=null;try{them=await api.wallet.get(t.from)}catch(e){}
+  const has=(d,l)=>(l||[]).every(x=>(d.inv||{})[x]),lacks=(d,l)=>(l||[]).every(x=>!(d.inv||{})[x]);
+  if(!me||!them||!has(them,t.gi)||!has(me,t.wi)||(Number(them.coins)||0)<t.gc||(Number(me.coins)||0)<t.wc){toast('Обмен уже невозможен: у кого-то нет этих вещей или койнов');return}
+  if(!lacks(me,t.gi)||!lacks(them,t.wi)){toast('У одного из вас уже есть вещь из обмена');return}
+  if(!await ask({title:'Принять обмен?',text:'Вещи и койны сразу перейдут. Отменить будет нельзя.',ok:'Принять'}))return;
+  const patch=(gone,got,dc)=>{const inv={};for(const x of gone)inv[x]=DEL();for(const x of got)inv[x]=true;return{coins:dc,inv,tr:id}};
+  try{await api.wallet.trades.accept(id,t.from,patch(t.gi||[],t.wi||[],(Number(them.coins)||0)-t.gc+t.wc),patch(t.wi||[],t.gi||[],(Number(me.coins)||0)-t.wc+t.gc));toast('Обмен состоялся 🤝')}
+  catch(e){toast('Не получилось: '+String(e&&(e.code||e.message)||e).slice(0,80))}}
+
+/* ===== админка: статистика и койны ===== */
+const AD={uid:null,w:null,trades:[],tot:null};
+function adDropHTML(){if(!walletCloud())return '<p class="empty">Лео дроп в админке работает на сайте Leopulse.</p>';
+  const t=AD.tot;let h=`<div class="adtot">${t?`<div class="stat"><b>${t.n}</b><span>кошельков</span></div><div class="stat"><b>${coinFmt(t.coins)}</b><span>койнов у всех</span></div><div class="stat"><b>${coinFmt(t.opens)}</b><span>кейсов открыто</span></div><div class="stat"><b>${coinFmt(t.ups)}</b><span>апгрейдов</span></div>`:'<button type="button" class="btn kwb" data-ad="tot">Показать общую статистику</button>'}</div>
+    <button type="button" class="btn" data-ad="find" style="width:100%;margin-bottom:10px">🔎 Найти по @юзу</button>`;
+  if(!AD.uid)return h+'<p class="empty">Найдите пользователя, чтобы посмотреть его койны и вещи.</p>';
+  const w=AD.w,inv=invOf(w),pf=S.prof[AD.uid]||{};
+  h+=`<div class="adu"><div class="adh">${ava(nm(AD.uid),AD.uid)}<span><b>${nmH(AD.uid)}</b><small>${pf.uname?'@'+esc(pf.uname):''}</small></span></div>`;
+  if(!w)return h+'<p class="mute sm">Ещё не заходил в Лео дроп — кошелька нет.</p><div class="dbtn"><button type="button" class="btn" data-ad="give">Выдать койны</button></div></div>';
+  h+=`<div class="adg"><div><b>${COIN}${coinFmt(w.coins)}</b><small>баланс</small></div><div><b>${Number(w.n)||0}</b><small>кейсов</small></div><div><b>${Number(w.u)||0}</b><small>апгрейдов</small></div><div><b>${AD.trades.filter(x=>x.state==='done').length}</b><small>обменов</small></div></div>
+    <small class="mute">Бонус получен: ${Number(w.day)?new Date(Number(w.day)*86400e3).toLocaleDateString('ru-RU'):'—'}${w.last&&w.last.p?' · последний дроп: '+esc(itemLabel(w.last.p)):''}</small>
+    <span class="lbl">Вещи (${inv.length})${inv.length?' — нажмите, чтобы забрать':''}</span>${inv.length?`<div class="ugr">${inv.map(id=>itemTile(id,`data-ad="rm:${esc(id)}"`,(pf.nc&&id==='c:'+pf.nc)||(pf.pfx&&id==='p:'+pf.pfx)?'<em>надето</em>':'')).join('')}</div>`:'<p class="mute sm">Пусто</p>'}
+    <div class="dbtn"><button type="button" class="btn" data-ad="give">Выдать койны</button><button type="button" class="btn kwb" data-ad="take">Забрать койны</button><button type="button" class="btn kwb" data-ad="item">Выдать вещь</button></div>
+    ${AD.trades.length?`<span class="lbl">Обмены</span>${AD.trades.slice(0,10).map(x=>`<div class="adtr">${nmH(x.from)} → ${nmH(x.to)} · <i>${{open:'ждёт',done:'состоялся',declined:'отклонён',cancelled:'отменён'}[x.state]||x.state}</i><div>${trSide(x.gi,x.gc)} ⇄ ${trSide(x.wi,x.wc)}</div></div>`).join('')}`:''}</div>`;
+  return h}
+async function adLoad(uid){AD.uid=uid;AD.w=null;AD.trades=[];renderAdmin();try{AD.w=await api.wallet.get(uid)}catch(e){toast('Не удалось прочитать кошелёк')}
+  try{AD.trades=await api.wallet.trades.of(uid);resolve([...new Set(AD.trades.flatMap(t=>[t.from,t.to]))]).catch(()=>{})}catch(e){}renderAdmin()}
+async function adAct(k){if(k==='find'){const v=await ask({title:'Найти пользователя',text:'Впишите @имя пользователя.',input:true,ok:'Найти',ph:'@username'});if(!v||v===true)return;
+    const uid=await findUser(String(v));if(!uid){toast('Пользователь не найден');return}adLoad(uid);return}
+  if(k==='tot'){try{AD.tot=await api.wallet.totals()}catch(e){toast('Не удалось посчитать')}renderAdmin();return}
+  const uid=AD.uid;if(!uid)return;const w=AD.w;
+  if(k==='give'||k==='take'){const v=await ask({title:k==='give'?'Выдать койны':'Забрать койны',text:`${nm(uid)} · сейчас ${coinFmt(w?w.coins:0)}`,input:true,ok:k==='give'?'Выдать':'Забрать',ph:'Сколько',danger:k==='take'});
+    const n=Math.floor(Number(String(v||'').replace(/\s/g,'')));if(!n||n<0){if(v&&v!==true)toast('Нужно положительное число');return}
+    const cur=w?Number(w.coins)||0:0,nv=k==='give'?cur+n:Math.max(0,cur-n);
+    if(await wa(w?api.wallet.adminSet(uid,{coins:nv}):api.wallet.adminCreate(uid,{coins:nv,day:0,n:0,inv:{}}))!==null){toast((k==='give'?'Выдано ':'Забрано ')+coinFmt(k==='give'?n:cur-nv)+' койнов');adLoad(uid)}return}
+  if(k==='item'){if(!w)return;const free=ALLI.filter(x=>!(w.inv||{})[x]);if(!free.length){toast('У него уже есть всё');return}
+    sheet(`<h3 class="gsh2">Выдать вещь · ${nmH(uid)}</h3><div class="ugr">${free.map(id=>itemTile(id,`data-a="${esc(id)}"`)).join('')}</div>`,async id=>{sheetClose();if(await wa(api.wallet.adminSet(uid,{inv:{[id]:true}}))!==null){toast('Выдано: '+itemLabel(id));adLoad(uid)}});return}
+  if(k.startsWith('rm:')){const id=k.slice(3);if(!await ask({title:'Забрать вещь?',text:`«${itemLabel(id)}» пропадёт у ${nm(uid)}.`,ok:'Забрать',danger:true}))return;
+    if(await wa(api.wallet.adminSet(uid,{inv:{[id]:DEL()}}))!==null){const pf=S.prof[uid]||{},p={};if(pf.nc&&id==='c:'+pf.nc)p.nc='';if(pf.pfx&&id==='p:'+pf.pfx)p.pfx='';if(Object.keys(p).length)await wa(api.saveProfileFor(uid,p));toast('Забрано');adLoad(uid)}}}
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
