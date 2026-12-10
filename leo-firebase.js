@@ -417,7 +417,12 @@
       if (r.perm === 'granted' && pushOK()) { try { await saveToken(); r.saved = true; r.token = 'ok'; } catch (e) { r.tokenErr = String(e && (e.code || e.message) || e).slice(0, 200); } }
       return r; },
     async test() { if (!PUSH_URL() || !auth.currentUser) throw new Error('нет адреса воркера'); const t = await auth.currentUser.getIdToken();
-      const res = await fetch(PUSH_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ test: true }) });
+      let res;
+      try { res = await fetch(PUSH_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ test: true }) }); }
+      catch (e) { // сеть или CORS: проверяем, доходит ли запрос до воркера вообще
+        let reach = false; try { await fetch(PUSH_URL().replace(/\/notify$/, '/ping'), { mode: 'no-cors', cache: 'no-store' }); reach = true; } catch (x) {}
+        let ai = null; try { const r2 = await fetch(String(C.aiUrl).replace(/\/+$/, '') + '/turn', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }); ai = r2.status; } catch (x) { ai = 0; }
+        return { ok: false, step: 'net', reach, ai, url: PUSH_URL(), origin: location.origin, error: String(e && e.message || e) }; }
       let j = {}; try { j = await res.json(); } catch (e) {} if (!res.ok && !('ok' in j)) return { ok: false, step: 'worker', error: j.error || ('воркер ответил ' + res.status) }; return j; },
     async notify(o) { if (!PUSH_URL() || !auth.currentUser) return; try { const t = await auth.currentUser.getIdToken();
       await fetch(PUSH_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(o), keepalive: true }); } catch (e) {} },
