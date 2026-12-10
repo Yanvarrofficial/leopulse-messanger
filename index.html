@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-BohB/SZjKXpUEP9DC+390DeJkjnLoMXLA6ojWeejups=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-Jry087h2OEm7P2g9WQKqmsDPnQ3kVeFBzudiGMktlj4=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -376,6 +376,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .shfire{right:24px;bottom:calc(40px + env(safe-area-inset-bottom,0px));width:84px;height:84px;font-size:30px!important;background:rgb(255 70 70/.35)!important}.shjump{right:120px;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:60px;height:60px}.shrel{right:40px;bottom:calc(140px + env(safe-area-inset-bottom,0px));width:52px;height:52px}
 .shpause{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:rgb(0 0 0/.55)}.shpause b{font-size:26px}.shv .kwb{background:rgb(255 255 255/.15)!important;color:#fff!important}
 .shend{max-height:80vh;overflow:auto}
+.shlob .shcode{font-size:18px;margin:2px 0 4px}.shlob .shcode b{font-size:30px;letter-spacing:.15em;color:var(--acc)}.shpl{display:grid;gap:6px;margin:8px 0 10px}.shpl div{display:flex;justify-content:space-between;background:var(--hov);border-radius:12px;padding:8px 12px}.shpl small{color:var(--mute)}
+.shlob .dbtn .btn{flex:1}
 </style>
 <main class="main" id="main">
   <div class="pill glass" id="wel">Выберите, кому хотели бы написать</div>
@@ -1120,6 +1122,16 @@ function cloud(db){
       for(const c of cs.docs){const s=await db.collection(M(c.id)).where('author','==',uid).limit(1000).get();const ds=s.docs;
         for(let i=0;i<ds.length;i+=10){await Promise.all(ds.slice(i,i+10).map(d=>db.doc(M(c.id)+'/'+d.id).delete()));n+=Math.min(10,ds.length-i);onp&&onp(n)}}emitMod({k:'purge'});return n},
     async saveProfile(p){const r=db.doc('people/'+S.me),x=await r.get(),b={...(x.exists?x.data():{}),...p,seen:Date.now()};await r.set(b)},
+    lobby:window.LEO_SITE?{create:(id,d)=>db.doc('lobbies/'+id).set(d),watch:(id,cb)=>db.doc('lobbies/'+id).onSnapshot(s=>cb(s.exists?s.data():null),()=>cb(null)),
+      async byCode(code){const s=await db.collection('lobbies').where('code','==',code).limit(10).get();const l=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.state!=='done'&&Date.now()-(x.at||0)<6*3600e3).sort((a,b)=>b.at-a.at);return l[0]||null},
+      async open(){const s=await db.collection('lobbies').where('state','==','open').limit(20).get();return s.docs.map(d=>({...d.data(),id:d.id}))},
+      join:(id,p)=>db.doc('lobbies/'+id).update({players:{[S.me]:p}}),leave:id=>db.doc('lobbies/'+id).update({players:{[S.me]:firebase.firestore.FieldValue.delete()}}),
+      kick:(id,uid)=>db.doc('lobbies/'+id).update({players:{[uid]:firebase.firestore.FieldValue.delete()}}),remove:id=>db.doc('lobbies/'+id).delete(),set:(id,d)=>db.doc('lobbies/'+id).update(d),
+      peers:(id,cb)=>db.collection('lobbies/'+id+'/peers').onSnapshot(s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),()=>{}),
+      offer:(id,o)=>db.doc('lobbies/'+id+'/peers/'+S.me).set({offer:o,at:Date.now()}),answer:(id,uid,a)=>db.doc('lobbies/'+id+'/peers/'+uid).update({answer:a}),
+      peerWatch:(id,uid,cb)=>db.doc('lobbies/'+id+'/peers/'+uid).onSnapshot(s=>cb(s.exists?s.data():null),()=>{}),
+      cand:(id,uid,f,c)=>db.collection('lobbies/'+id+'/peers/'+uid+'/c').doc().set({f,c,at:Date.now()}),
+      cands(id,uid,f,cb){const seen=new Set();return db.collection('lobbies/'+id+'/peers/'+uid+'/c').where('f','==',f).onSnapshot(s=>{for(const d of s.docs){if(seen.has(d.id))continue;seen.add(d.id);cb(d.data().c)}},()=>{})}}:null,
     wallet:window.LEO_SITE?{watch:cb=>db.doc('wallets/'+S.me).onSnapshot(s=>cb(s.exists?s.data():null),()=>cb(undefined)),async create(d){await db.doc('wallets/'+S.me).set(d)},async upd(d){await db.doc('wallets/'+S.me).update(d)},
       async get(uid){const x=await db.doc('wallets/'+uid).get();return x.exists?x.data():null},
       async adminSet(uid,d){await db.doc('wallets/'+uid).update(d)},async adminCreate(uid,d){await db.doc('wallets/'+uid).set(d)},
@@ -2904,7 +2916,7 @@ function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const
   const b=document.createElement('button');b.dataset.tab='drop';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 6h18v3H3zM12 6v14"/><path d="M12 6c-1.5-3-5-3-5-.5S10 6 12 6zM12 6c1.5-3 5-3 5-.5S14 6 12 6z"/></svg>Веселье<span class="tb" id="tbDrop"></span>';
   const pb=document.querySelector('#tabbar [data-tab=people]');pb.parentNode.insertBefore(b,pb.nextSibling);
   const sp=document.createElement('div');sp.className='ov dspin';sp.id='dspin';sp.hidden=true;document.body.appendChild(sp);
-  pg.addEventListener('click',e=>{const fs=e.target.closest('[data-fs]');if(fs){funSub(fs.dataset.fs);return}const so=e.target.closest('[data-sho]');if(so){shOpt(so.dataset.sho);return}const gl=e.target.closest('[data-gjl]');if(gl){gjOpen(Number(gl.dataset.gjl));return}const gm=e.target.closest('[data-game]');if(gm){if(!gm.dataset.game)clkFlush();FUN.game=gm.dataset.game||null;dropHTML='';renderDrop();return}
+  pg.addEventListener('click',e=>{const fs=e.target.closest('[data-fs]');if(fs){funSub(fs.dataset.fs);return}const so=e.target.closest('[data-sho]');if(so){shOpt(so.dataset.sho);return}const sn=e.target.closest('[data-shn]');if(sn){netAct(sn.dataset.shn);return}const sj=e.target.closest('[data-shj]');if(sj){netJoin(sj.dataset.shj);return}const gl=e.target.closest('[data-gjl]');if(gl){gjOpen(Number(gl.dataset.gjl));return}const gm=e.target.closest('[data-game]');if(gm){if(!gm.dataset.game)clkFlush();FUN.game=gm.dataset.game||null;dropHTML='';renderDrop();return}
     const x=e.target.closest('[data-dx]');if(x){const k=x.dataset.dx;if(k==='up'){openUpgrade();return}if(k==='new'){if(!trOn()){toast('Обмен работает на сайте Leopulse');return}newTrade();return}const [a,id]=k.split(':');tradeAct(a,id);return}
     const c=e.target.closest('[data-case]');if(c){openCaseSheet(c.dataset.case);return}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq)});
   sp.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;
@@ -3199,9 +3211,9 @@ function gjLevelsHTML(){const b=GJB();
       return `<button type="button" class="gjlv" data-gjl="${i}" style="--g1:${lv.col[0]};--g2:${lv.col[1]}"><span class="gjn">${i+1}</span><span><b>${esc(lv.name)}</b><small>${esc(lv.diff)} · ${modes.map(m=>MODE_NAME[m]).join(', ')}</small></span><span class="gjr">${r.done?'✓':Math.round(r.pct||0)+'%'}</span></button>`}).join('')}</div>`}
 const GJS=window.__GJS={on:false,lv:null,li:0,s:null,hold:false,acc:0,last:0,raf:0,att:1,dead:0,parts:[],trail:[],camX:0,camY:0,paused:false,won:false,t0:0};
 function gjOpen(i){const lv=GJ.LEVELS[i];if(!lv)return;Object.assign(GJS,{on:true,lv,li:i,att:1,paused:false,won:false});
-  const v=$('#gjv');v.hidden=false;v.style.setProperty('--g1',lv.col[0]);v.style.setProperty('--g2',lv.col[1]);$('#gjMsg').hidden=true;$('#gjAtt').textContent='Попытка 1';
+  const v=$('#gjv');v.hidden=false;try{shOrient(true)}catch(e){}v.style.setProperty('--g1',lv.col[0]);v.style.setProperty('--g2',lv.col[1]);$('#gjMsg').hidden=true;$('#gjAtt').textContent='Попытка 1';
   gjReset();gjResize();cancelAnimationFrame(GJS.raf);GJS.last=performance.now();GJS.raf=requestAnimationFrame(gjLoop)}
-function gjClose(){GJS.on=false;cancelAnimationFrame(GJS.raf);$('#gjv').hidden=true;GJS.hold=false;dropHTML='';renderDrop()}
+function gjClose(){GJS.on=false;try{shOrient(false)}catch(e){}cancelAnimationFrame(GJS.raf);$('#gjv').hidden=true;GJS.hold=false;dropHTML='';renderDrop()}
 function gjReset(){GJS.s=GJ.newState(GJS.lv);GJS.dead=0;GJS.parts=[];GJS.trail=[];GJS.acc=0;GJS.camX=-4;GJS.camY=0;GJS.won=false}
 function gjSave(pct,done){const b=GJB(),r=b[GJS.li]||{};r.pct=Math.max(r.pct||0,Math.min(100,pct));if(done)r.done=true;b[GJS.li]=r;LS.set('gjBest',b)}
 function gjLoop(now){if(!GJS.on)return;GJS.raf=requestAnimationFrame(gjLoop);let dt=Math.min(.1,(now-GJS.last)/1000);GJS.last=now;if(GJS.paused||document.hidden)dt=0;
@@ -3305,7 +3317,7 @@ function addPlayer(G,id,name,bot,team){const p={id,name,bot,team:G.mode==='tdm'?
     ai:bot?{tg:null,re:0,str:1,strT:0,wp:null,stuck:0,lx:0,lz:0,aimE:0,skill:bot.skill||.6}:null};G.players.push(p);return p}
 function spawn(G,p){const en=G.players.filter(q=>q!==p&&q.alive&&(G.mode==='ffa'||q.team!==p.team));let best=null,bd=-1;
   for(const [x,z] of MAP.spawns){if(collides({x,z},0))continue;const d=en.length?Math.min(...en.map(q=>Math.hypot(q.x-x,q.z-z))):Math.random()*50;const dd=d+Math.random()*4;if(dd>bd){bd=dd;best=[x,z]}}
-  Object.assign(p,{x:best[0],z:best[1],y:0,vy:0,hp:100,alive:true,ammo:20,reload:0,fire:0.3,yaw:Math.atan2(-best[0],best[1])+Math.PI,pitch:0})}
+  Object.assign(p,{x:best[0],z:best[1],y:0,vy:0,hp:100,alive:true,ammo:20,reload:0,fire:0.3,yaw:Math.atan2(-best[0],best[1]),pitch:0})}
 function moveP(p,dx,dz){for(const [ax,v] of [['x',dx],['z',dz]]){if(!v)continue;const old=p[ax];p[ax]+=v;const b=collides(p,p.y);
     if(b){if(p.ground&&b.y1-p.y<=STEP&&!collides(p,b.y1+0.001)){p.y=b.y1+0.001}else p[ax]=old}}}
 function physics(G,p,dt){const i=p.inp,cy=Math.cos(p.yaw),sy=Math.sin(p.yaw);let mx=i.mx,mz=i.mz;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
@@ -3381,33 +3393,33 @@ function draw(G,me,cam){const W=cv.width,H=cv.height;gl.viewport(0,0,W,H);const 
     gl.uniformMatrix4fv(loc.uM,false,M.id);gl.uniform3fv(loc.uT,[1,1,1]);gl.drawArrays(gl.LINES,0,v.length/9)}
   if(me&&me.alive&&!cam.free){gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc.uVP,false,P);gl.uniform3fv(loc.uEye,[0,0,0]);bind(cubeBuf);
     const kick=me.fire>0.08?0.05:0,bob=me.moving&&me.ground?Math.sin(performance.now()/90)*0.012:0,rl=me.reload>0?0.25:0;
-    const gx=0.16,gy=-0.15-rl+bob,gz=-0.36+kick;cube(M.trs(gx,gy,gz,0,0.045,0.055,0.26),[.2,.2,.23]);cube(M.trs(gx,gy-0.06,gz+0.07,0,0.035,0.08,0.045),[.32,.23,.15]);cube(M.trs(gx,gy+0.035,gz-0.06,0,0.025,0.02,0.18),[.1,.1,.12]);
-    if(me.fire>0.1)cube(M.trs(gx,gy+0.01,gz-0.2,0,0.05,0.05,0.05),[2,1.6,.6])}}
+    const gx=0.13,gy=-0.12-rl+bob,gz=-0.42+kick;cube(M.trs(gx,gy,gz,0,0.03,0.038,0.2),[.2,.2,.23]);cube(M.trs(gx,gy-0.042,gz+0.055,0,0.024,0.055,0.032),[.32,.23,.15]);cube(M.trs(gx,gy+0.024,gz-0.05,0,0.016,0.014,0.14),[.1,.1,.12]);
+    if(me.fire>0.1)cube(M.trs(gx,gy+0.006,gz-0.15,0,0.035,0.035,0.035),[2,1.6,.6])}}
 return {init,draw}})();
 
 /* ---------- Лео Страйк: экран, управление, HUD ---------- */
 const SHS=window.__SHS={on:false,G:null,me:null,acc:0,last:0,raf:0,keys:{},lock:false,look:null,joy:null,fireT:null,dpr:1,hurt:0,hitT:0,opt:LS.get('shOpt',{mode:'ffa',bots:5,skill:.6})};
 const touchUI=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
-function shLobbyHTML(){const o=SHS.opt;
+function shLobbyHTML(){const o=SHS.opt;if(!NET.id&&!NET.listed){NET.listed=1;setTimeout(()=>{NET.listed=0},15000);netListOpen()}
   return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="gjhead"><b>Лео Страйк</b><small>3D-шутер. ${touchUI()?'Левый джойстик — бег, правая половина экрана — обзор, кнопки — огонь, прыжок, перезарядка.':'WASD — бег, мышь — обзор, ЛКМ — огонь, пробел — прыжок, R — перезарядка, Tab — счёт, Esc — пауза.'}</small></div>
-  <div class="sec"><h3>Игра с ботами</h3>
+  ${NET.id?netLobbyHTML()+(NET.host?'':'<div hidden>')+'<div class="sec"><h3>Настройки раунда</h3>':'<div class="sec"><h3>Игра с ботами</h3>'}
     <span class="lbl">Режим</span><div class="seg two"><button type="button" data-sho="mode:ffa" class="${o.mode==='ffa'?'on':''}">Каждый сам за себя</button><button type="button" data-sho="mode:tdm" class="${o.mode==='tdm'?'on':''}">Команды</button></div>
     <span class="lbl">Ботов</span><div class="seg">${[3,5,7].map(n=>`<button type="button" data-sho="bots:${n}" class="${o.bots===n?'on':''}">${n}</button>`).join('')}</div>
     <span class="lbl">Сложность ботов</span><div class="seg">${[[.35,'Лёгкие'],[.6,'Средние'],[.85,'Сильные']].map(([v,l])=>`<button type="button" data-sho="skill:${v}" class="${o.skill===v?'on':''}">${l}</button>`).join('')}</div>
-    <button type="button" class="btn" data-sho="go" style="width:100%;margin-top:6px">▶ Играть</button>
-    <p class="mute sm" style="margin-top:8px">${o.mode==='tdm'?'Красные против синих, до 25 убийств команды или 4 минуты.':'Все против всех, до 15 убийств или 3 минуты.'}</p></div>
-  <div class="sec"><h3>Сетевая игра</h3><p class="mute sm">Лобби для игры с друзьями в одной сети и койны за победы — следующим обновлением.</p></div>`}
-function shOpt(k){const [a,v]=k.split(':');if(a==='go'){shStart();return}const o=SHS.opt;o[a]=a==='mode'?v:Number(v);LS.set('shOpt',o);dropHTML='';renderDrop()}
+    ${NET.id?'':'<button type="button" class="btn" data-sho="go" style="width:100%;margin-top:6px">▶ Играть</button>'}
+    <p class="mute sm" style="margin-top:8px">${o.mode==='tdm'?'Красные против синих, до 25 убийств команды или 4 минуты.':'Все против всех, до 15 убийств или 3 минуты.'}${NET.id?' Боты занимают свободные места.':''}</p></div>${NET.id&&!NET.host?'</div>':''}
+  ${NET.id?'':netMenuHTML()}`}
+function shOpt(k){const [a,v]=k.split(':');if(a==='go'){shStart();return}const o=SHS.opt;o[a]=a==='mode'?v:Number(v);LS.set('shOpt',o);if(NET.host&&NET.id)api.lobby.set(NET.id,{mode:o.mode,bots:o.bots,skill:o.skill}).catch(()=>{});dropHTML='';renderDrop()}
 function shStart(){const o=SHS.opt,G=LS3.newGame({mode:o.mode});const me=LS3.addPlayer(G,'me',nm(S.me)||'Вы',null,'b');
   const names=['Рекс','Молния','Тигр','Шторм','Пантера','Комета','Гром','Сокол','Барс'].sort(()=>Math.random()-.5);
   for(let i=0;i<o.bots;i++)LS3.addPlayer(G,'b'+i,names[i]+' (бот)',{skill:o.skill*(0.85+Math.random()*.3)},o.mode==='tdm'?(i%2?'b':'r'):null);
   if(o.mode==='tdm'){let r=G.players.filter(p=>p.team==='r').length,b=G.players.filter(p=>p.team==='b').length;for(const p of G.players)if(p.bot&&b>r+1&&p.team==='b'){p.team='r';p.col=LS3.TEAM_COL.r;r++;b--}}
-  for(const p of G.players)LS3.spawn(G,p);me.rt=0;
-  Object.assign(SHS,{on:true,G,me,acc:0,hurt:0,hitT:0,keys:{},paused:false});
+  for(const p of G.players)LS3.spawn(G,p);me.rt=0;shBegin(G,me,null)}
+function shBegin(G,me,net){Object.assign(SHS,{on:true,G,me,net,acc:0,hurt:0,hitT:0,keys:{},paused:false,ended:false});
   const v=$('#shv');v.hidden=false;v.classList.toggle('touch',touchUI());$('#shEnd').hidden=true;$('#shPause').hidden=true;
   if(!LSR.init($('#shc'))){toast('Браузер не поддерживает 3D (WebGL)');shClose();return}
-  shResize();SHS.last=performance.now();cancelAnimationFrame(SHS.raf);SHS.raf=requestAnimationFrame(shLoop);if(!touchUI())shLockReq()}
-function shClose(){SHS.on=false;cancelAnimationFrame(SHS.raf);$('#shv').hidden=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}dropHTML='';renderDrop()}
+  shOrient(true);shResize();SHS.last=performance.now();cancelAnimationFrame(SHS.raf);SHS.raf=requestAnimationFrame(shLoop);if(!touchUI())shLockReq()}
+function shClose(){if(SHS.on&&SHS.net==='host'&&SHS.G&&!SHS.G.over){SHS.G.over=true;SHS.G.winner='draw';netHostEnd(SHS.G)}if(SHS.on&&SHS.net==='client'&&SHS.G&&!SHS.G.over){SHS.on=false;netLeave(true)}SHS.on=false;shOrient(false);cancelAnimationFrame(SHS.raf);$('#shv').hidden=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}dropHTML='';renderDrop()}
 function shLockReq(){const c=$('#shc');try{const r=c.requestPointerLock&&c.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function shResize(){const c=$('#shc');if(!c)return;SHS.dpr=Math.min(1.5,devicePixelRatio||1);c.width=c.clientWidth*SHS.dpr;c.height=c.clientHeight*SHS.dpr}
 addEventListener('resize',()=>{if(SHS.on)shResize()});
@@ -3415,10 +3427,13 @@ function shInput(){const me=SHS.me,k=SHS.keys,i=me.inp;if(SHS.paused){i.mx=i.mz=
   let mx=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0),mz=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0);
   if(SHS.joy){mx=SHS.joy.dx;mz=-SHS.joy.dy}i.mx=mx;i.mz=mz;i.jump=!!(k.Space||SHS.tJump);i.fire=!!(SHS.mouse||SHS.tFire);i.reload=!!(k.KeyR||SHS.tReload)}
 function shLoop(now){if(!SHS.on)return;SHS.raf=requestAnimationFrame(shLoop);const dt=Math.min(.1,(now-SHS.last)/1000);SHS.last=now;const G=SHS.G,me=SHS.me;
-  if(!SHS.paused&&!G.over&&!document.hidden){shInput();SHS.acc+=dt;let n=0;const hp0=me.hp,k0=me.kills;
+  if(SHS.net==='client'){shInput();netClientTick(dt)}
+  else if((!SHS.paused||SHS.net)&&!G.over&&!document.hidden){shInput();SHS.acc+=dt;let n=0;const hp0=me.hp,k0=me.kills;
     while(SHS.acc>=LS3.TICK&&n<8){SHS.acc-=LS3.TICK;n++;LS3.step(G,LS3.TICK);me.inp.jump=false;
       if(me.lastShotHit){SHS.hitT=.15;SHS.hitHead=me.lastShotHit.head;me.lastShotHit=null;shBeep(SHS.hitHead?1500:1100,.03,.03)}}
-    if(me.hp<hp0&&me.alive)SHS.hurt=.4;if(me.kills>k0)shBeep(1600,.08,.05)}
+    if(me.hp<hp0&&me.alive)SHS.hurt=.4;if(me.kills>k0)shBeep(1600,.08,.05);if(SHS.net==='host')netHostTick(dt)}
+  if(SHS.net==='client'){if(me.hp<(SHS.hp0==null?100:SHS.hp0)&&me.alive)SHS.hurt=.4;SHS.hp0=me.hp}
+  if(SHS.net==='host'&&G.over&&!SHS.ended){SHS.ended=true;netHostEnd(G)}
   SHS.hurt=Math.max(0,SHS.hurt-dt);SHS.hitT=Math.max(0,SHS.hitT-dt);
   if(!SHS.paused)for(const p of G.players)p.flash=Math.max(0,(p.flash||0)-dt);
   let cam;if(me.alive)cam={eye:[me.x,me.y+LS3.EYE,me.z],yaw:me.yaw,pitch:me.pitch};else{const k=G.players.find(p=>p.name===(G.feed[0]&&G.feed[0].k))||me;cam={eye:[me.x,me.y+4,me.z+0.01],yaw:me.yaw,pitch:-0.9,free:true};if(k!==me&&k.alive){const dx=k.x-me.x,dz=k.z-me.z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(k.y+1-me.y-4,Math.hypot(dx,dz))}}
@@ -3434,10 +3449,10 @@ function shHUD(){const G=SHS.G,me=SHS.me,left=Math.max(0,G.time-G.t);
   $('#shBoard').hidden=!(SHS.keys.Tab||SHS.tBoard);if(!$('#shBoard').hidden)$('#shBoard').innerHTML=shBoardHTML()}
 function shBoardHTML(){const G=SHS.G,rows=[...G.players].sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths);
   return `<table><tr><th>Игрок</th><th>Убийств</th><th>Смертей</th></tr>${rows.map(p=>`<tr class="${p===SHS.me?'me':''}"><td><i style="background:rgb(${p.col.map(v=>v*255|0)})"></i>${esc(p.name)}</td><td>${p.kills}</td><td>${p.deaths}</td></tr>`).join('')}</table>`}
-function shEnd(){const G=SHS.G,me=SHS.me;let t;if(G.mode==='tdm')t=G.winner==='draw'?'Ничья':G.winner===me.team?'Ваша команда победила! 🏆':'Ваша команда проиграла';else t=G.winner==='me'?'Вы победили! 🏆':G.winner==='draw'?'Ничья':'Победил '+(G.players.find(p=>p.id===G.winner)||{}).name;
-  const e=$('#shEnd');e.innerHTML=`<b>${esc(t)}</b>${shBoardHTML()}<p class="mute sm">Койны за победы будут в сетевой игре.</p><div class="dbtn"><button type="button" class="btn" data-sha="again">Ещё раз</button><button type="button" class="btn kwb" data-sha="exit">Выйти</button></div>`;e.hidden=false;
+function shEnd(){const G=SHS.G,me=SHS.me;let t;if(G.mode==='tdm')t=G.winner==='draw'?'Ничья':G.winner===me.team?'Ваша команда победила! 🏆':'Ваша команда проиграла';else t=G.winner===me.id?'Вы победили! 🏆':G.winner==='draw'?'Ничья':'Победил '+(G.players.find(p=>p.id===G.winner)||{}).name;
+  const e=$('#shEnd');e.innerHTML=`<b>${esc(t)}</b>${shBoardHTML()}<p class="mute sm">${SHS.net?'Победителям в раунде с людьми — +50 койнов.':'Койны дают за победы в сетевой игре.'}</p><div class="dbtn">${SHS.net?'':'<button type="button" class="btn" data-sha="again">Ещё раз</button>'}<button type="button" class="btn ${SHS.net?'':'kwb'}" data-sha="exit">${SHS.net?'В лобби':'Выйти'}</button></div>`;e.hidden=false;
   try{document.exitPointerLock&&document.exitPointerLock()}catch(x){}}
-function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;$('#shPause').hidden=!SHS.paused;if(SHS.paused){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}}
+function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;if(SHS.net&&SHS.paused){const q=$('#shPause b');if(q)q.textContent='Меню (игра идёт)'}$('#shPause').hidden=!SHS.paused;if(SHS.paused){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}}
 {const v=document.createElement('div');v.className='shv';v.id='shv';v.hidden=true;
   v.innerHTML=`<canvas id="shc"></canvas><div class="shhurt" id="shHurt"></div><div class="shx" id="shX"></div>
    <div class="shtop"><button type="button" class="gjb" id="shQ" aria-label="Пауза">❚❚</button><div class="shsc" id="shScore"></div><span class="shtime" id="shTime"></span><button type="button" class="gjb shbb" id="shBB" aria-label="Счёт">☰</button></div>
@@ -3464,8 +3479,110 @@ function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;$('#shPause').hidden=
   const up=e=>{const t=T[e.pointerId];if(!t)return;delete T[e.pointerId];if(t.joy){SHS.joy=null;knob.style.transform=''}if(t.btn){t.el.classList.remove('on');if(t.btn==='fire')SHS.tFire=false;if(t.btn==='jump')SHS.tJump=false;if(t.btn==='reload')SHS.tReload=false}};
   v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
   v.querySelector('#shQ').onclick=()=>{if(!SHS.G.over)shTogglePause()};v.querySelector('#shBB').onclick=()=>{SHS.tBoard=!SHS.tBoard};
-  v.addEventListener('click',e=>{const b=e.target.closest('[data-sha]');if(!b)return;const a=b.dataset.sha;if(a==='exit')shClose();else if(a==='again')shStart();else if(a==='resume'){shTogglePause(false);if(!touchUI())shLockReq()}});
+  v.addEventListener('click',e=>{const b=e.target.closest('[data-sha]');if(!b)return;const a=b.dataset.sha;if(a==='exit'){const n=SHS.net;shClose();if(n==='client'&&NET.id===null){}}else if(a==='again')shStart();else if(a==='resume'){shTogglePause(false);if(!touchUI())shLockReq()}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&SHS.on&&!SHS.G.over)shTogglePause(true)})}
+
+/* горизонтальный экран на телефоне: полноэкранный режим + поворот (где браузер позволяет) */
+async function shOrient(on){if(!touchUI())return;try{if(on){if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}
+  else{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}}catch(e){}setTimeout(()=>{if(SHS.on)shResize();if(GJS.on)gjResize()},350)}
+
+/* ---------- Лео Страйк: сетевое лобби (WebRTC напрямую, Firestore только чтобы найти друг друга) ---------- */
+const NET={lob:null,id:null,host:false,unsub:[],peers:{},hostCh:null,snapT:0,inT:0,res:null,last:null};
+const netOn=()=>!!(window.LEO_SITE&&S.mode==='cloud'&&api&&api.lobby);
+function netReset(){for(const u of NET.unsub)try{u()}catch(e){}NET.unsub=[];for(const p of Object.values(NET.peers))try{p.pc.close()}catch(e){}NET.peers={};
+  if(NET.hostCh)try{NET.hostCh.pc.close()}catch(e){}NET.hostCh=null;NET.lob=null;NET.id=null;NET.host=false}
+async function netCreate(){if(!netOn()){toast('Сетевая игра работает на сайте Leopulse');return}netReset();const o=SHS.opt,code=String(1000+Math.floor(Math.random()*9000)),id='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const d={host:S.me,hname:nm(S.me),code,mode:o.mode,bots:o.bots,skill:o.skill,state:'open',at:Date.now(),players:{[S.me]:{n:nm(S.me),t:'b',at:Date.now()}},r:0};
+  if(await w(api.lobby.create(id,d))===null)return;NET.id=id;NET.host=true;netWatch();
+  NET.unsub.push(api.lobby.peers(id,list=>{for(const p of list)if(p.offer&&!NET.peers[p.id])netAccept(p)}));dropHTML='';renderDrop()}
+async function netJoinCode(){const v=await ask({title:'Войти в лобби',text:'Введите 4-значный код, который видит хост.',input:true,ok:'Войти',ph:'Код'});if(!v||v===true)return;
+  const code=String(v).replace(/\D/g,'').slice(0,4);const l=await api.lobby.byCode(code).catch(()=>null);if(!l){toast('Лобби с таким кодом нет');return}netJoin(l.id)}
+async function netJoin(id){if(!netOn())return;netReset();NET.id=id;NET.host=false;
+  if(await w(api.lobby.join(id,{n:nm(S.me),t:'r',at:Date.now()}))===null){NET.id=null;return}netWatch();netConnect();dropHTML='';renderDrop()}
+function netWatch(){NET.unsub.push(api.lobby.watch(NET.id,d=>{if(!d){if(NET.id&&!NET.host){toast('Лобби закрыто');netLeave(true)}return}NET.lob=d;
+  if(!NET.host&&d.res&&d.res.r&&NET.res!==d.res.r){NET.res=d.res.r;netClaim(d)}if(TAB==='drop'&&FUN.game==='strike'&&!SHS.on){dropHTML='';renderDrop()}}))}
+async function netLeave(silent){const id=NET.id,host=NET.host;if(host){netSend({bye:1});try{await api.lobby.remove(id)}catch(e){}}else if(id){try{await api.lobby.leave(id)}catch(e){}}
+  netReset();if(SHS.on&&SHS.net)shClose();if(!silent){dropHTML='';renderDrop()}}
+/* WebRTC */
+async function netPC(){let ice;try{ice=await getICE()}catch(e){ice=ICE}return new RTCPeerConnection(ice||ICE)}
+async function netConnect(){const pc=await netPC(),id=NET.id;const u=pc.createDataChannel('u',{ordered:false,maxRetransmits:0}),r=pc.createDataChannel('r');
+  NET.hostCh={pc,u,r,ok:false};r.onopen=()=>{NET.hostCh.ok=true;r.send(JSON.stringify({hi:nm(S.me)}));dropHTML='';renderDrop()};
+  r.onclose=()=>{if(NET.id===id){toast('Связь с хостом потеряна');if(SHS.on)shClose();netLeave(true);dropHTML='';renderDrop()}};
+  const onm=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}netClientMsg(m)};u.onmessage=onm;r.onmessage=onm;
+  pc.onicecandidate=e=>{if(e.candidate)api.lobby.cand(id,S.me,'g',e.candidate.toJSON()).catch(()=>{})};
+  const of=await pc.createOffer();await pc.setLocalDescription(of);await api.lobby.offer(id,{type:of.type,sdp:of.sdp});
+  NET.unsub.push(api.lobby.peerWatch(id,S.me,async d=>{if(d&&d.answer&&!pc.currentRemoteDescription)try{await pc.setRemoteDescription(d.answer)}catch(e){}}));
+  NET.unsub.push(api.lobby.cands(id,S.me,'h',c=>{pc.addIceCandidate(c).catch(()=>{})}))}
+async function netAccept(p){const uid=p.id,id=NET.id;const pc=await netPC();const P=NET.peers[uid]={pc,u:null,r:null,ok:false,name:(NET.lob&&NET.lob.players[uid]||{}).n||'Игрок'};
+  pc.ondatachannel=e=>{const ch=e.channel;P[ch.label]=ch;ch.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(x){return}netHostMsg(uid,m)};
+    if(ch.label==='r'){ch.onopen=()=>{P.ok=true;dropHTML='';if(!SHS.on)renderDrop();if(SHS.on&&SHS.net==='host'&&!SHS.G.over){const G=SHS.G;let p=G.players.find(q=>q.id===uid);
+        if(!p){p=LS3.addPlayer(G,uid,P.name,null,G.mode==='tdm'?(G.players.filter(q=>q.team==='r').length<=G.players.filter(q=>q.team==='b').length?'r':'b'):null);LS3.spawn(G,p);const bot=G.players.find(q=>q.bot&&(G.mode==='ffa'||q.team===p.team));if(bot){bot.gone=true;bot.alive=false;bot.rt=1e9}}else{p.gone=false;p.rt=0.5}
+        netSendTo(uid,{start:netStartMsg(uid)})}};ch.onclose=()=>{P.ok=false;netGone(uid)}}};
+  pc.onicecandidate=e=>{if(e.candidate)api.lobby.cand(id,uid,'h',e.candidate.toJSON()).catch(()=>{})};
+  await pc.setRemoteDescription(p.offer);const an=await pc.createAnswer();await pc.setLocalDescription(an);await api.lobby.answer(id,uid,{type:an.type,sdp:an.sdp});
+  NET.unsub.push(api.lobby.cands(id,uid,'g',c=>{pc.addIceCandidate(c).catch(()=>{})}))}
+function netGone(uid){delete NET.peers[uid];if(SHS.on&&SHS.net&&SHS.G){const p=SHS.G.players.find(q=>q.id===uid);if(p){p.gone=true;p.alive=false;p.rt=1e9}}if(NET.lob&&NET.host)api.lobby.kick(NET.id,uid).catch(()=>{});dropHTML='';if(!SHS.on)renderDrop()}
+function netSend(m,unrel){const s=JSON.stringify(m);for(const P of Object.values(NET.peers)){const ch=unrel?P.u:P.r;if(ch&&ch.readyState==='open')try{ch.send(s)}catch(e){}}}
+function netSendTo(uid,m){const P=NET.peers[uid];if(P&&P.r&&P.r.readyState==='open')try{P.r.send(JSON.stringify(m))}catch(e){}}
+/* хост: старт, приём ввода, рассылка состояния */
+function netStartMsg(uid){const G=SHS.G;return {mode:G.mode,goal:G.goal,time:G.time,me:uid,pl:G.players.map(p=>({id:p.id,n:p.name,t:p.team,c:p.col}))}}
+function netHostStart(){const L=NET.lob,o=SHS.opt;const humans=[S.me,...Object.keys(NET.peers).filter(u=>NET.peers[u].ok)];
+  const G=LS3.newGame({mode:o.mode});humans.forEach((u,i)=>LS3.addPlayer(G,u,u===S.me?nm(S.me):NET.peers[u].name,null,o.mode==='tdm'?(i%2?'r':'b'):null));
+  const names=['Рекс','Молния','Тигр','Шторм','Пантера','Комета','Гром','Сокол','Барс'];const nb=Math.max(0,o.bots-(humans.length-1));
+  for(let i=0;i<nb;i++)LS3.addPlayer(G,'b'+i,names[i]+' (бот)',{skill:o.skill*(0.85+Math.random()*.3)},o.mode==='tdm'?(G.players.filter(p=>p.team==='r').length<G.players.filter(p=>p.team==='b').length?'r':'b'):null);
+  for(const p of G.players)LS3.spawn(G,p);const me=G.players[0];me.rt=0;
+  NET.round=(Number(L&&L.r)||0)+1;api.lobby.set(NET.id,{state:'play',r:NET.round}).catch(()=>{});
+  shBegin(G,me,'host');for(const u of humans.slice(1))netSendTo(u,{start:netStartMsg(u)})}
+function netHostMsg(uid,m){if(m.i&&SHS.on&&SHS.G){const p=SHS.G.players.find(q=>q.id===uid);if(!p||p.gone)return;const a=m.i;p.inp.mx=+a[0]||0;p.inp.mz=+a[1]||0;p.inp.jump=!!a[2];p.inp.fire=!!a[3];p.inp.reload=!!a[4];p.yaw=+a[5]||0;p.pitch=Math.max(-1.45,Math.min(1.45,+a[6]||0))}}
+const r2=v=>Math.round(v*100)/100;
+function netHostTick(dt){const G=SHS.G;NET.snapT-=dt;if(NET.snapT>0)return;NET.snapT=0.05;
+  const tr=G.tracers.filter(t=>!t.sent).map(t=>{t.sent=1;return [...t.a.map(r2),...t.b.map(r2)]});
+  netSend({s:[r2(G.t),G.score.r,G.score.b,G.players.map(p=>[p.id,r2(p.x),r2(p.y),r2(p.z),r2(p.yaw),r2(p.pitch),Math.max(0,Math.round(p.hp)),p.alive?1:0,p.kills,p.deaths,p.ammo,p.reload>0?1:0,p.fire>0.08?1:0,p.flash>0?1:0,r2(p.rt),p.gone?1:0]),tr,G.feed.length?G.feed[0].t:0]},true);
+  if(G.feed.length&&G.feed[0].t!==NET.fsent){NET.fsent=G.feed[0].t;netSend({feed:G.feed})}}
+async function netHostEnd(G){const hum=G.players.filter(p=>!p.bot&&!p.gone);let w=[];
+  if(G.mode==='tdm'){if(G.winner!=='draw')w=hum.filter(p=>p.team===G.winner).map(p=>p.id)}else if(G.winner!=='draw'){const p=hum.find(q=>q.id===G.winner);if(p)w=[p.id]}
+  netSend({end:{winner:G.winner,board:G.players.map(p=>[p.id,p.kills,p.deaths])}});
+  if(hum.length>=2){try{await api.lobby.set(NET.id,{state:'open',res:{r:NET.round,w,h:hum.length}})}catch(e){}if(w.includes(S.me))netClaim({res:{r:NET.round,w,h:hum.length}},NET.id)}else api.lobby.set(NET.id,{state:'open'}).catch(()=>{})}
+/* клиент */
+function netClientMsg(m){if(m.bye){toast('Хост закрыл лобби');if(SHS.on)shClose();netLeave(true);dropHTML='';renderDrop();return}
+  if(m.start){const s=m.start,G=LS3.newGame({mode:s.mode});G.goal=s.goal;G.time=s.time;for(const q of s.pl){const p=LS3.addPlayer(G,q.id,q.n,null,q.t);p.col=q.c;p.alive=false}
+    const me=G.players.find(p=>p.id===s.me);if(!me)return;shBegin(G,me,'client');return}
+  if(!SHS.on||SHS.net!=='client')return;const G=SHS.G;
+  if(m.s){const [t,sr,sb,pl,tr]=m.s;G.t=t;G.score.r=sr;G.score.b=sb;for(const a of pl){const p=G.players.find(q=>q.id===a[0]);if(!p)continue;
+      const tg={x:a[1],y:a[2],z:a[3]};if(!p.alive||!a[7]||Math.hypot(p.x-tg.x,p.z-tg.z)>4){p.x=tg.x;p.y=tg.y;p.z=tg.z}p.tx=tg.x;p.ty=tg.y;p.tz=tg.z;
+      if(p!==SHS.me){p.yaw=a[4];p.pitch=a[5]}p.hp=a[6];const wasAlive=p.alive;p.alive=!!a[7];if(p===SHS.me&&wasAlive&&!p.alive&&p.alive!==undefined){}p.kills=a[8];p.deaths=a[9];p.ammo=a[10];p.reload=a[11]?1:0;p.fire=a[12]?0.12:0;if(a[13])p.flash=.12;p.rt=a[14];p.gone=!!a[15];p.moving=true;p.ground=true}
+    for(const x of tr||[])G.tracers.push({a:x.slice(0,3),b:x.slice(3,6),life:.08});return}
+  if(m.feed){G.feed=m.feed;return}
+  if(m.end){G.over=true;G.winner=m.end.winner;for(const [id,k,d] of m.end.board){const p=G.players.find(q=>q.id===id);if(p){p.kills=k;p.deaths=d}}}}
+function netClientTick(dt){const me=SHS.me,i=me.inp;for(const p of SHS.G.players){if(p.tx==null)continue;const k=Math.min(1,dt*18);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k}
+  for(const t of SHS.G.tracers)t.life-=dt;SHS.G.tracers=SHS.G.tracers.filter(t=>t.life>0);for(const p of SHS.G.players)p.flash=Math.max(0,(p.flash||0)-dt);
+  NET.inT-=dt;if(NET.inT>0)return;NET.inT=1/30;const H=NET.hostCh;if(H&&H.u&&H.u.readyState==='open')try{H.u.send(JSON.stringify({i:[r2(i.mx),r2(i.mz),i.jump?1:0,i.fire?1:0,i.reload?1:0,r2(me.yaw),r2(me.pitch)]}))}catch(e){}}
+/* награда: 50 койнов за победу в сетевом раунде, не больше 5 в день; правила базы сверяют с итогом в лобби */
+async function netClaim(L,lid){const res=L.res,id=lid||NET.id;if(!res||!(res.w||[]).includes(S.me)||!W.d||!walletCloud())return;const d=W.d,day=dayNo();
+  if(d.swl===id&&Number(d.swr)===res.r)return;const sw=Number(d.swd)===day?(Number(d.sw)||0)+1:1;if(sw>5){toast('Победа! Лимит наград на сегодня — 5 побед');return}
+  const nd={...d,coins:(Number(d.coins)||0)+50,sw,swd:day,swl:id,swr:res.r};
+  try{await walletWrite(nd,{coins:nd.coins,sw,swd:day,swl:id,swr:res.r});toast('🏆 Победа! +50 койнов')}catch(e){console.warn('claim',e)}}
+/* экран лобби */
+function netLobbyHTML(){const L=NET.lob;if(!L)return '<div class="sec"><p class="mute sm">Подключаемся к лобби…</p></div>';
+  const pl=Object.entries(L.players||{});const st=u=>u===L.host?'хост':NET.host?(NET.peers[u]&&NET.peers[u].ok?'🟢 на связи':'🟡 соединяемся…'):u===S.me?(NET.hostCh&&NET.hostCh.ok?'🟢 на связи':'🟡 соединяемся…'):'';
+  const ready=NET.host?Object.values(NET.peers).filter(p=>p.ok).length:0;
+  return `<div class="sec shlob"><h3>Лобби · ${esc(L.hname||'')}</h3><div class="shcode">Код: <b>${esc(L.code)}</b></div>
+    <p class="mute sm">${L.mode==='tdm'?'Команды':'Каждый сам за себя'} · ботов до ${L.bots} · ${L.state==='play'?'идёт раунд':'ждём игроков'}</p>
+    <div class="shpl">${pl.map(([u,p])=>`<div><b>${esc(p.n||'Игрок')}</b><small>${st(u)}</small></div>`).join('')}</div>
+    ${NET.host?`<button type="button" class="btn" data-shn="start" style="width:100%">▶ Начать раунд${ready?` · игроков ${ready+1}`:''}</button>
+      <div class="dbtn" style="justify-content:stretch"><button type="button" class="btn kwb" data-shn="invite">Пригласить в чат</button><button type="button" class="btn kwb" data-shn="leave">Закрыть лобби</button></div>`
+      :`<p class="mute sm">${NET.hostCh&&NET.hostCh.ok?'Ждём, пока хост начнёт раунд.':'Соединяемся с хостом напрямую…'}</p><button type="button" class="btn kwb" data-shn="leave" style="width:100%">Выйти из лобби</button>`}
+    <p class="mute sm" style="margin-top:8px">Победа в раунде с другими игроками — +50 койнов (до 5 в день).</p></div>`}
+function netMenuHTML(){if(NET.id)return netLobbyHTML();
+  return `<div class="sec"><h3>Сетевая игра</h3><p class="mute sm">Играйте с друзьями: лучше всего в одной Wi-Fi сети. Создайте лобби и дайте друзьям код — или пригласите их в чат.</p>
+    <div class="dbtn" style="justify-content:stretch"><button type="button" class="btn" data-shn="create">Создать лобби</button><button type="button" class="btn kwb" data-shn="code">Войти по коду</button></div>
+    <div id="shOpen">${(NET.open||[]).map(l=>`<button type="button" class="arow" data-shj="${esc(l.id)}"><span class="ai"><b>${esc(l.hname||'Лобби')} · код ${esc(l.code)}</b><small>${Object.keys(l.players||{}).length} игр. · ${l.mode==='tdm'?'команды':'каждый сам за себя'}</small></span></button>`).join('')}</div></div>`}
+async function netListOpen(){if(!netOn())return;try{NET.open=(await api.lobby.open()).filter(l=>Date.now()-(l.at||0)<3*3600e3).sort((a,b)=>b.at-a.at).slice(0,8)}catch(e){NET.open=[]}if(TAB==='drop'&&FUN.game==='strike'&&!NET.id){dropHTML='';renderDrop()}}
+function netInvite(){const L=NET.lob;if(!L)return;const l=S.chats.filter(c=>isDM(c)||isGroup(c)).slice(0,40);
+  sheet(`<h3 class="gsh2">Пригласить в лобби</h3><p class="mute sm">Отправим сообщение с кодом ${esc(L.code)}.</p><div class="fwl">${l.map(c=>`<button type="button" class="ppl fwt" data-a="${esc(c.id)}">${chatAva(c)}<span><b>${esc(cname(c))}</b></span></button>`).join('')||'<p class="empty">Чатов нет</p>'}</div>`,
+  async cid=>{sheetClose();await post({kind:'text',text:`🔫 Заходи в Лео Страйк! Код лобби: **${L.code}**\nВеселье → Игры → Лео Страйк → «Войти по коду»`,author:S.me,at:Date.now()},cid);toast('Приглашение отправлено')})}
+async function netAct(k){if(k==='create')return netCreate();if(k==='code')return netJoinCode();if(k==='leave')return netLeave();if(k==='invite')return netInvite();
+  if(k==='start'){if(!Object.values(NET.peers).some(p=>p.ok)&&!await ask({title:'Никто ещё не подключился',text:'Начать раунд только с ботами? Друзья смогут зайти и во время раунда.',ok:'Начать'}))return;netHostStart()}}
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
