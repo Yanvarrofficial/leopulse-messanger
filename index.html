@@ -1280,7 +1280,7 @@ function subMsgs(){
   unsubMsgs=api.msgs(id,S.limit,(list,cache)=>{if(S.cur!==id)return;if(!cache){S.msgsLoaded=true;clearTimeout(t);note('')}
       if(S.more&&list.length>S.msgs.length)S.grow=true;if(!cache)S.more=false;S.msgs=list;sched('msgs');pushRead()},
     ()=>{clearTimeout(t);S.msgsLoaded=true;S.more=false;note('Не удалось загрузить сообщения. Обновите страницу.')})}
-function openChat(id){
+function openChat(id){try{LS.set('lastOpen',{id,at:Date.now()})}catch(e){}
   closeMenus();app.classList.add('open');if(S.cur===id)return;
   const resume=id===S.lastChat&&S.lastMsgs&&rows.size>0;
   stopTyping();closeSearch();S.cur=id;S.reply=S.edit=null;S.anim=false;S.more=false;headHTML='';
@@ -1290,7 +1290,7 @@ function openChat(id){
   ta().value=LS.get('draft:'+id,'');grow();renderComp();renderWarn();renderHead();renderMsgs();renderList();LS.set('last',id);pres({chat:id,typing:false});
   subMsgs();
   if(matchMedia('(pointer:fine)').matches)ta().focus()}
-function closeChat(){if(S.cur){S.lastChat=S.cur;S.lastMsgs=S.msgs}stopTyping();closeSearch();if(unsubMsgs)unsubMsgs();unsubMsgs=null;S.cur=null;S.msgs=[];app.classList.remove('open');
+function closeChat(){try{LS.set('lastOpen',null)}catch(e){}if(S.cur){S.lastChat=S.cur;S.lastMsgs=S.msgs}stopTyping();closeSearch();if(unsubMsgs)unsubMsgs();unsubMsgs=null;S.cur=null;S.msgs=[];app.classList.remove('open');
   if(!matchMedia('(max-width:720px)').matches){$('#chatv').hidden=true;$('#wel').hidden=false;rows.clear();col.textContent='';S.lastMsgs=null}
   closeMenus();pres({chat:null,typing:false});setTimeout(()=>{if(!S.cur)renderList()},360)}
 function closeMenus(){$('#menu').hidden=true;$('#mentp').hidden=true;if(!$('#attm').hidden)attToggle(false);if(!$('#fmtp').hidden)fmtToggle(false);closeDrawer();ctx.hidden=true;$('#panel').hidden=true}
@@ -2404,6 +2404,13 @@ addEventListener('popstate',()=>{if(backSkip){backSkip=false;return}backGuard=fa
   backStep();setTimeout(syncBack,60)});
 ['click','pointerup','keyup','transitionend'].forEach(ev=>addEventListener(ev,()=>setTimeout(syncBack,80),true));
 
+
+/* ---------- instant start after the browser reloads the page ---------- */
+let ccT=0,pcT=0;
+function saveChatsCache(list){clearTimeout(ccT);ccT=setTimeout(()=>{try{const keep=['type','vis','name','members','createdBy','admins','lastAt','lastText','lastBy','reads','pins','ttl','topicsOn','topics','adminsOnly','slow','ment'];
+  LS.set('chatsC:'+S.me,list.slice(0,80).map(c=>{const o={id:c.id};for(const k of keep)if(c[k]!==undefined)o[k]=c[k];return o}))}catch(e){}},1500)}
+function saveProfCache(){clearTimeout(pcT);pcT=setTimeout(()=>{try{const o={};let size=0;for(const [k,p] of Object.entries(S.prof)){if(k==='me')continue;const q={...p};if(q.photo&&q.photo.length>24000)delete q.photo;size+=JSON.stringify(q).length;if(size>900000)break;o[k]=q}LS.set('profC:'+S.me,o)}catch(e){}},2000)}
+
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
 const SET=Object.assign({theme:'auto',scheme:'purple',style:'glass',wp:'auto',fs:16,anim:true,enter:true},LS.get('set',{}));
@@ -2485,16 +2492,20 @@ async function go(mode,impl){
   applyAdminUI();
   watchIncoming();
   if(mode==='cloud'&&api.people){if(unsubPeople)unsubPeople();unsubPeople=api.people(list=>{S.people=list.map(d=>d.id);S.prof={};
-      for(const d of list)S.prof[d.id]=cleanProf(d);
+      for(const d of list)S.prof[d.id]=cleanProf(d);saveProfCache();
       stHTML='';headHTML='';listHTML='';renderStatus();sched('list','msgs');if(!$('#pp').hidden)renderPeople();if(!$('#set').hidden)renderSet();if(!$('#adm').hidden)renderAdmin()});if(!S.readOnly)api.touch(S.me).catch(()=>{})}
+  if(mode==='cloud'){try{const pc=LS.get('profC:'+S.me,null);if(pc&&typeof pc==='object'){for(const [k,v] of Object.entries(pc))if(!S.prof[k])S.prof[k]=cleanProf(v);S.people=S.people&&S.people.length?S.people:Object.keys(pc)}
+    const cc=LS.get('chatsC:'+S.me,null);if(Array.isArray(cc)&&cc.length&&!S.chats.length){S.chats=cc.filter(visible);S.loaded=true;listHTML='';renderList()}}catch(e){}}
   const t=setTimeout(()=>{if(!S.loaded)note('Не удаётся связаться с хранилищем — проверьте сеть.')},10000);
   let first=true;
   unsubChats=api.chats(chatsCb=(list,cache)=>{
     if(!cache){S.loaded=true;clearTimeout(t);note('')}
     list=list.filter(visible);S.chats=list;try{pingCheck(list,cache)}catch(e){}
+    if(!cache&&S.mode==='cloud')saveChatsCache(list);
     if(S.cur&&!cache&&!list.some(c=>c.id===S.cur)){const gone=S.cur;setTimeout(()=>{if(S.cur===gone&&!S.chats.some(c=>c.id===gone)){closeChat();toast('Этот чат удалили.')}},1800)}
     sched('list');if(S.cur){sched('head');applyMarks()}
     {const jm=/^#(?:join|chat)=(.+)$/.exec(location.hash||'');if(jm&&!cache){const jid=decodeURIComponent(jm[1]);if(list.some(c=>c.id===jid)){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}first=false;openChat(jid)}}}
+    if(first&&!cache&&!S.cur&&!location.hash){const lo=LS.get('lastOpen',null);if(lo&&lo.id&&Date.now()-lo.at<3*3600e3&&list.some(c=>c.id===lo.id)){first=false;openChat(lo.id)}}
     if(first&&list.length&&!S.cur&&matchMedia('(min-width:721px)').matches){const l=LS.get('last',null);const c=list.find(x=>x.id===l)||list[0];first=false;openChat(c.id)}
   },()=>{clearTimeout(t);S.loaded=true;renderList();note('Связь с хранилищем потеряна. Обновите страницу.')})}
 async function start(){

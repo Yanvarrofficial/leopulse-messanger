@@ -20,6 +20,8 @@
   const auth = firebase.auth();
   const fs = firebase.firestore();
   try { fs.settings({ ignoreUndefinedProperties: true, merge: true }); } catch (e) {}
+  // локальная копия базы в браузере: после перезагрузки страницы чаты и сообщения появляются сразу, без ожидания сети
+  try { fs.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
   const FP = firebase.firestore.FieldPath;
   const USE_STORAGE = !!C.useStorage && !!firebase.storage;
   const LOGIN_DOMAIN = 'users.leopulse.app';
