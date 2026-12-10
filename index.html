@@ -701,6 +701,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .brnt{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-height:1.4}
 .brs{grid-template-columns:repeat(5,minmax(0,1fr))}.brs button{font-size:14px;font-weight:600}
 .pushb{display:flex;align-items:center;gap:10px;margin:6px 10px 8px;padding:10px 8px 10px 14px;border-radius:18px;background:var(--hov)}.pushb>span{font-size:22px}.pushb div{flex:1;min-width:0}.pushb b{display:block;font-size:15px}.pushb small{color:var(--mute);font-size:12.5px}.pushb .btn{height:36px;padding:0 14px;font-size:14px}
+.fres{display:flex;align-items:center;gap:10px}.fres .ai{flex:1}.btn.sm,.ghost.sm{height:34px;padding:0 12px;font-size:14px;border-radius:17px}.fq .av.sv{font-size:18px}
 #toast{pointer-events:none;position:fixed;left:50%;top:16px;transform:translateX(-50%);color:var(--ink);padding:10px 18px;border-radius:22px;font-size:14px;font-weight:500;width:max-content;max-width:min(440px,92vw);z-index:70;text-align:center;animation:drop .3s var(--ease)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-12px)}}
 #note{position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;font-size:13px;padding:6px 14px;text-align:center;z-index:65}#note:empty{display:none}
@@ -994,6 +995,9 @@ function cloud(db){
     async ensureChat(id,d){const r=db.doc('chats/'+id),x=await r.get();if(!x.exists){await r.set({vis:'m',...d});emitMod({k:'chats'})}},
     async ensureDM(id,mem){const r=db.doc('chats/'+id),x=await r.get();if(!x.exists){const now=Date.now();await r.set({vis:'m',type:'dm',members:mem,name:'',createdBy:S.me,createdAt:now,lastAt:now,lastText:'',lastBy:''})}return true},
     people:cb=>db.collection('people').limit(500).onSnapshot(s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),()=>{}),
+    peopleSub(cb){this._pcb=cb;this._pw=this._pw||new Map();this._pd=this._pd||new Map();return()=>{for(const u of this._pw.values())u();this._pw.clear()}},
+    peopleWatch(ids){const W=this._pw||(this._pw=new Map()),D=this._pd||(this._pd=new Map());let t=0;const emit=()=>{clearTimeout(t);t=setTimeout(()=>this._pcb&&this._pcb([...D.values()]),60)};
+      for(const id of ids)if(!W.has(id)&&/^[A-Za-z0-9_-]{1,128}$/.test(id))W.set(id,db.doc('people/'+id).onSnapshot(x=>{if(x.exists)D.set(id,{...x.data(),id});else D.delete(id);emit()},()=>{}));},
     async touch(id){const r=db.doc('people/'+id),x=await r.get();if(!x.exists)await r.set({seen:Date.now()});else if(Date.now()-(Number(x.data().seen)||0)>6*3600e3)await r.update({seen:Date.now()})},
     admin:cb=>db.doc('admin/config').onSnapshot(s=>cb(s.exists?s.data():{}),()=>{}),
     async setAdmin(p){const r=db.doc('admin/config'),x=await r.get();if(x.exists)await r.update(p);else await r.set(p);try{const y=await r.get();if(y.exists)applyAdmCfg(y.data())}catch(e){}emitMod({k:'adm'})},
@@ -1209,7 +1213,7 @@ function patch(items,animate){
 function renderMsgs(){
   if(!S.cur)return;
   const sh=msgsEl.scrollHeight,top=msgsEl.scrollTop,stick=S.stick||nearBottom(),grew=S.grow;S.stick=false;S.grow=false;
-  const nowT=Date.now();sweepExpired(S.msgs);
+  const nowT=Date.now();sweepExpired(S.msgs);if(S.msgs.length!==S._psN){S._psN=S.msgs.length;peopleSync()}
   const items=S.msgs.filter(m=>(S.isOwner||!banned(m.author))&&!(m.exp&&m.exp<=nowT)&&!(Number(m.at)>nowT+2000&&m.author!==S.me)&&topicOk(m)).concat(S.pend.filter(p=>p.cid===S.cur)),out=[],cc=S.chats.find(x=>x.id===S.cur),g0=isGroup(cc);
   if(g0!==GRP){GRP=g0;rows.clear();col.textContent=''}
   if(!items.length)out.push({k:'x',h:`<div class="pill c">${S.msgsLoaded?'Здесь пока пусто — напишите что-нибудь или отправьте стикер':'Загрузка…'}</div>`});
@@ -1462,11 +1466,16 @@ $('#compose').onclick=e=>{e.stopPropagation();const m=$('#cmenu');$('#cmAI').hid
 function renderContacts(){
   const q=$('#cq').value.trim().toLowerCase();
   if(S.mode!=='cloud'){$('#cList').innerHTML='<p class="empty">Контакты появятся, когда мессенджер подключён к общему хранилищу и в нём есть другие люди.</p>';return}
-  const ids=[...new Set([...S.people,...knownIds()])].filter(i=>i&&typeof i==='string'&&i!==S.me&&i!=='system'&&!banned(i));resolve(ids);
+  const ids=isAdminViewer()&&S.mode!=='cloud'?[...new Set([...S.people,...knownIds()])].filter(i=>i&&typeof i==='string'&&i!==S.me&&i!=='system'&&!banned(i)):myPeople();resolve(ids);
   const un=i=>((S.prof[i]||{}).uname||'').toLowerCase();const l=ids.filter(i=>!q||nm(i).toLowerCase().includes(q)||un(i).includes(q.replace(/^@/,''))).sort((a,b)=>(online(b)-online(a))||nm(a).localeCompare(nm(b),'ru'));
-  $('#cList').innerHTML=l.length?l.map(i=>`<button class="arow" data-dm="${esc(i)}">${ava(nm(i),i)}<span class="ai"><b>${esc(nm(i))}</b><small${online(i)?' class="on"':''}>${online(i)?'в сети':'был(а) недавно'}${un(i)?' · @'+esc(un(i)):''}</small></span></button>`).join(''):`<p class="empty">${q?'Никого не нашлось':'Пока никого. Когда друзья откроют мессенджер, они появятся здесь.'}</p>`}
-$('#cq').addEventListener('input',renderContacts);
-$('#cList').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(b)openProfile(b.dataset.dm)});
+  const qq=q.replace(/^@/,''),canFind=/^[a-z0-9_]{3,24}$/.test(qq)&&!l.some(i=>un(i)===qq);
+  const findRow=canFind?(findRes&&un(findRes)===qq?`<div class="arow fres">${ava(nm(findRes),findRes)}<span class="ai"><b>${esc(nm(findRes))}</b><small>@${esc(un(findRes))}</small></span>${CONTACTS.has(findRes)?'':`<button class="btn sm" data-add="${esc(findRes)}">Добавить</button>`}<button class="ghost sm" data-dmgo="${esc(findRes)}">Написать</button></div>`
+    :S.findNo===qq?`<p class="empty">Пользователь @${esc(qq)} не найден</p>`:`<button class="arow fq" data-find="${esc(qq)}"><span class="av sv">🔍</span><span class="ai"><b>Найти @${esc(qq)}</b><small>Поиск по точному имени пользователя</small></span></button>`):'';
+  $('#cList').innerHTML=findRow+(l.length?l.map(i=>`<button class="arow" data-dm="${esc(i)}">${ava(nm(i),i)}<span class="ai"><b>${esc(nm(i))}</b><small${online(i)?' class="on"':''}>${online(i)?'в сети':'был(а) недавно'}${un(i)?' · @'+esc(un(i)):''}</small></span></button>`).join(''):canFind?'':`<p class="empty">${q?'Никого не нашлось. Чтобы найти человека, введите его имя пользователя целиком, например @masha.':'Контактов пока нет. Введите в поиске имя пользователя друга (например @masha), чтобы найти и добавить его.'}</p>`)}
+$('#cq').addEventListener('input',()=>{S.findNo='';renderContacts()});
+$('#cList').addEventListener('click',async e=>{const f=e.target.closest('[data-find]');if(f){f.disabled=true;const id=await findUser(f.dataset.find);if(id){findRes=id;peopleSync()}else S.findNo=f.dataset.find;renderContacts();return}
+  const a=e.target.closest('[data-add]');if(a){await addContact(a.dataset.add);return}const g=e.target.closest('[data-dmgo]');if(g){if(!CONTACTS.has(g.dataset.dmgo))await addContact(g.dataset.dmgo);setTab('chats');openDM(g.dataset.dmgo);return}
+  const b=e.target.closest('[data-dm]');if(b)openProfile(b.dataset.dm)});
 function headProfile(){const c=S.chats.find(x=>x.id===S.cur)||S.chatMap[S.cur];if(!c)return;if(!isDM(c)){openChatInfo(c);return}if(isDM(c)){const u=peerOf(c)||(Array.isArray(c.members)?String(c.members.find(x=>x!==S.me)||''):'');if(u)openProfile(u);else toast('Профиль недоступен')}}
 let hiDown=null;
 document.addEventListener('pointerdown',e=>{hiDown=e.target.closest('#hi')?{x:e.clientX,y:e.clientY,t:performance.now()}:null},true);
@@ -1757,7 +1766,7 @@ function onMod(d){if(!d||typeof d!=='object'||S.mode!=='cloud')return;
 let stHTML='';
 function renderStories(){
   const box=$('#stories');if(S.mode!=='cloud'){box.hidden=true;return}
-  const ids=[...new Set([...S.people,...knownIds()])].filter(i=>i&&typeof i==='string'&&i!==S.me&&i!=='system'&&!banned(i));
+  const ids=S.mode==='cloud'?myPeople():[...new Set([...S.people,...knownIds()])].filter(i=>i&&typeof i==='string'&&i!==S.me&&i!=='system'&&!banned(i));
   resolve(ids);ids.sort((a,b)=>(online(b)-online(a))||nm(a).localeCompare(nm(b),'ru'));
   const h=`<button class="st add" data-act="dm"><span class="rg"><span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="sn">Написать</span></button>`+
     ids.slice(0,40).map(i=>`<button class="st${online(i)?' on':''}" data-dm="${esc(i)}"><span class="rg">${ava(nm(i),i)}</span><span class="sn">${esc(nm(i).split(' ')[0])}</span></button>`).join('');
@@ -1771,12 +1780,12 @@ function openPeople(){
   setTimeout(()=>$('#ppq').focus(),30)}
 function renderPeople(){
   const q=$('#ppq').value.trim().toLowerCase();
-  const ids=[...new Set([...S.people,...S.ppHits,...knownIds()])].filter(i=>i&&typeof i==='string'&&i!==S.me&&i!=='system'&&!banned(i));resolve(ids);
+  const ids=S.mode==='cloud'?myPeople():[...new Set([...S.people,...S.ppHits,...knownIds()])].filter(i=>i&&typeof i==='string'&&i!==S.me&&i!=='system'&&!banned(i));resolve(ids);
   const list=ids.filter(i=>!q||nm(i).toLowerCase().includes(q)).sort((a,b)=>(online(b)-online(a))||nm(a).localeCompare(nm(b),'ru'));
   $('#ppl').innerHTML=list.length?list.map(i=>`<button data-dm="${esc(i)}">${ava(nm(i),i)}<span><b>${esc(nm(i))}</b><small${online(i)?' class="on"':''}>${online(i)?'в сети':'был(а) недавно'}</small></span></button>`).join(''):
-    `<p class="empty">${q?'Никого не нашлось':'Пока здесь никого нет. Когда друзья откроют мессенджер, они появятся в этом списке.'}</p>`}
+    `<p class="empty">${q?'Никого не нашлось':'Контактов пока нет. Найдите друга по имени пользователя во вкладке «Контакты».'}</p>`}
 async function openDM(uid){
-  closeMenus();$('#pp').hidden=true;if(S.mode!=='cloud'||!uid||uid===S.me||uid==='system')return;
+  closeMenus();$('#pp').hidden=true;if(S.mode!=='cloud'||!uid||uid===S.me||uid==='system')return;if(!CONTACTS.has(uid)){CONTACTS.add(uid);contactsSave()}
   const id=dmId(S.me,uid);
   if(!S.chats.some(c=>c.id===id)){if(S.readOnly){toast('Только чтение — писать нельзя.');return}if(!may('dm')){deny('dm');return}
     if(await w(api.ensureDM(id,[S.me,uid]))===null)return;
@@ -1815,7 +1824,7 @@ function openProfile(uid){if(!uid||uid==='system')return;closeMenus();const p=S.
     p.link?`<div><a href="${esc(p.link)}" target="_blank" rel="noopener"><b>${esc(p.link.replace(/^https:\/\//,''))}</b></a><small>Ссылка</small></div>`:''].join('');
   const callOk=!me&&S.mode==='cloud'&&api&&api.calls&&may('calls');
   $('#prfB').innerHTML=`${ava(nm(uid),uid)}<h2>${esc(nm(uid))}</h2><div class="pst${on||me?' on':''}">${me?'это вы':on?'в сети':'был(а) недавно'}</div>${p.pron?`<span class="pron">${esc(p.pron)}</span>`:''}
-    <div class="pacts">${me?`<button data-pa="edit">${IC.name}Изменить</button>`:`<button data-pa="msg" data-u="${esc(uid)}">${IC.msg}Написать</button>${callOk?`<button data-pa="call" data-u="${esc(uid)}">${I.phone}Звонок</button><button data-pa="video" data-u="${esc(uid)}">${I.vcam}Видео</button>`:''}`}</div>
+    <div class="pacts">${me?`<button data-pa="edit">${IC.name}Изменить</button>`:`<button data-pa="msg" data-u="${esc(uid)}">${IC.msg}Написать</button>${S.mode==='cloud'?`<button data-pa="${CONTACTS.has(uid)?'unc':'addc'}" data-u="${esc(uid)}">${CONTACTS.has(uid)?'✓ В контактах':'＋ В контакты'}</button>`:''}${callOk?`<button data-pa="call" data-u="${esc(uid)}">${I.phone}Звонок</button><button data-pa="video" data-u="${esc(uid)}">${I.vcam}Видео</button>`:''}`}</div>
     ${info?`<div class="pinfo">${info}</div>`:(me?'<p class="about" style="margin:0 0 14px">Профиль пока пустой. Нажмите «Изменить», чтобы рассказать о себе.</p>':'')}
     <div class="bs"><button type="button" class="ghost" data-pa="close">Закрыть</button></div>`;
   prfAt=performance.now();$('#prf').hidden=false}
@@ -1825,6 +1834,7 @@ $('#prf').addEventListener('click',async e=>{if(performance.now()-prfAt<450)retu
   if(!b)return;const k=b.dataset.pa,u=b.dataset.u;$('#prf').hidden=true;
   if(k==='edit'){if(canProfile())openPE()}
   if(k==='msg'){setTab('chats');openDM(u)}
+  if(k==='addc')addContact(u);if(k==='unc'){if(await ask({title:'Удалить из контактов?',text:nm(u)+' пропадёт из списка контактов. Переписка останется.',ok:'Удалить',danger:true}))delContact(u)}
   if(k==='call'||k==='video'){setTab('chats');await openDM(u);setTimeout(()=>startCall(k==='video'),350)}});
 let peYear=false;
 function openPE(){const p=S.prof[S.me]||{};$('#peName').value=p.name||'';$('#peU').value=p.uname||'';$('#peP').value=p.pron||'';$('#peBio').value=p.bio||'';
@@ -1846,6 +1856,8 @@ $('#pef').addEventListener('submit',async e=>{e.preventDefault();if(!peUcheck())
   const bd=$('#peB').value;const p={name:$('#peName').value.trim().slice(0,40),uname:$('#peU').value.trim().replace(/^@/,''),pron:$('#peP').value.trim().slice(0,24),bio:$('#peBio').value.trim().slice(0,140),
     bday:/^\d{4}-\d{2}-\d{2}$/.test(bd)?(peYear?'--'+bd.slice(5):bd):'',city:$('#peC').value.trim().slice(0,40),link};
   const fr=fraud(p.bio+' '+p.link);if(fr.filter(k=>k!=='gos').length){toast('В «О себе» есть фразы, похожие на мошеннические. Измените текст.');return}
+  if(window.leoUname&&p.uname&&p.uname.toLowerCase()!==String((S.prof[S.me]||{}).uname||'').toLowerCase()){try{await window.leoUname.claim(p.uname.toLowerCase(),String((S.prof[S.me]||{}).uname||'').toLowerCase())}catch(x){toast(String(x&&x.message||x)==='taken'?'Имя @'+p.uname+' уже занято':'Не удалось сохранить имя пользователя');return}}
+  p.uname=p.uname.toLowerCase();
   $('#peOk').disabled=true;const ok=await saveProfile(p);$('#peOk').disabled=false;if(ok){$('#pe').hidden=true;toast('Профиль сохранён')}});
 $('#pPhoto').onclick=()=>{if(canProfile())$('#pfile').click()};
 $('#pfile').addEventListener('change',e=>{setPhoto(e.target.files[0]);e.target.value=''});
@@ -2032,7 +2044,7 @@ function openForward(ms){ms=ms.filter(Boolean);if(!ms.length)return;
 
 /* ---------- @mentions ---------- */
 let menKey='',menMap=new Map();
-function peopleIds(){return [...new Set([...(S.people||[]),...knownIds(),...Object.keys(S.prof||{})])].filter(x=>x&&x!=='system'&&x!=='me'||(S.mode==='local'&&x==='me'))}
+function peopleIds(){if(S.mode==='cloud')return [...new Set([...myPeople(),...S.msgs.map(m=>m.author)])].filter(x=>x&&x!=='system'&&x!=='leo-ai'&&x!==S.me);return [...new Set([...(S.people||[]),...knownIds(),...Object.keys(S.prof||{})])].filter(x=>x&&x!=='system'&&x!=='me'||(S.mode==='local'&&x==='me'))}
 const handleOf=u=>{const p=S.prof[u]||{};return p.uname||String(nm(u)).trim().replace(/\s+/g,'_').replace(/[^\p{L}\p{N}_]/gu,'')}
 function menIndex(){const ids=peopleIds(),k=ids.length+':'+Object.values(S.prof).map(p=>(p.uname||'')+(p.name||'')).join('|').length;if(k===menKey)return menMap;menKey=k;menMap=new Map();
   for(const u of ids){const p=S.prof[u]||{};if(p.uname)menMap.set(p.uname.toLowerCase(),u);const h=handleOf(u).toLowerCase();if(h.length>=2&&!menMap.has(h))menMap.set(h,u)}return menMap}
@@ -2411,6 +2423,27 @@ function saveChatsCache(list){clearTimeout(ccT);ccT=setTimeout(()=>{try{const ke
   LS.set('chatsC:'+S.me,list.slice(0,80).map(c=>{const o={id:c.id};for(const k of keep)if(c[k]!==undefined)o[k]=c[k];return o}))}catch(e){}},1500)}
 function saveProfCache(){clearTimeout(pcT);pcT=setTimeout(()=>{try{const o={};let size=0;for(const [k,p] of Object.entries(S.prof)){if(k==='me')continue;const q={...p};if(q.photo&&q.photo.length>24000)delete q.photo;size+=JSON.stringify(q).length;if(size>900000)break;o[k]=q}LS.set('profC:'+S.me,o)}catch(e){}},2000)}
 
+
+/* ---------- контакты: видно только тех, кого добавил сам или с кем переписываешься ---------- */
+let CONTACTS=new Set();
+function contactsLoad(){CONTACTS=new Set((LS.get('contacts:'+S.me,[])||[]).filter(x=>typeof x==='string'));
+  if(window.leoContacts)window.leoContacts.load().then(l=>{if(Array.isArray(l)){l.forEach(x=>CONTACTS.add(x));LS.set('contacts:'+S.me,[...CONTACTS]);peopleSync();renderContacts();renderStories()}}).catch(()=>{})}
+async function contactsSave(){LS.set('contacts:'+S.me,[...CONTACTS].slice(-500));if(window.leoContacts)try{await window.leoContacts.save([...CONTACTS].slice(-500))}catch(e){}}
+const dmPeers=()=>S.chats.filter(isDM).map(peerOf).filter(Boolean);
+const isAdminViewer=()=>S.mode!=='cloud'||S.isOwner||isAdm(S.me);
+function myPeople(){const base=[...CONTACTS,...dmPeers()];return [...new Set(base)].filter(i=>i&&typeof i==='string'&&i!==S.me&&i!=='system'&&i!=='leo-ai'&&!banned(i))}
+async function addContact(u){if(!u||u===S.me)return;CONTACTS.add(u);await contactsSave();peopleSync();renderContacts();renderStories();toast(nm(u)+' добавлен(а) в контакты')}
+async function delContact(u){CONTACTS.delete(u);await contactsSave();renderContacts();renderStories();toast('Удалено из контактов')}
+async function findUser(q){q=String(q||'').trim().replace(/^@/,'').toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(q))return null;
+  if(window.leoFind){try{const r=await window.leoFind(q);if(r&&r.id){S.prof[r.id]=cleanProf(r);return r.id}}catch(e){}return null}
+  for(const [id,p] of Object.entries(S.prof))if(id!==S.me&&String(p.uname||'').toLowerCase()===q)return id;return null}
+let findRes=null;
+/* who else's profile we need to see: contacts, DM peers, authors in open chats, group admins, call peer */
+function wantedPeople(){const w=new Set([S.me,...myPeople()]);for(const m of S.msgs)if(m.author&&m.author!=='system'&&m.author!=='leo-ai')w.add(m.author);if(Array.isArray(S.lastMsgs))for(const m of S.lastMsgs)w.add(m.author);
+  for(const c of S.chats){if(c.lastBy)w.add(c.lastBy);if(c.createdBy)w.add(c.createdBy);(Array.isArray(c.admins)?c.admins:[]).forEach(x=>w.add(x));pinsOf(c).forEach(x=>w.add(x.a))}
+  if(CALL.st&&CALL.st.peer)w.add(CALL.st.peer);if(findRes)w.add(findRes);['system','leo-ai','',undefined,null].forEach(x=>w.delete(x));return [...w].slice(0,300)}
+let psT=0;function peopleSync(){clearTimeout(psT);psT=setTimeout(()=>{if(S.mode==='cloud'&&api&&api.peopleWatch&&!isAdminViewer())api.peopleWatch(wantedPeople());if(S.room&&S.room.watch)S.room.watch(wantedPeople())},120)}
+
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
 const SET=Object.assign({theme:'auto',scheme:'purple',style:'glass',wp:'auto',fs:16,anim:true,enter:true},LS.get('set',{}));
@@ -2491,7 +2524,8 @@ async function go(mode,impl){
   admKey='';if(mode==='cloud'&&api.admin){unsubAdm=api.admin(applyAdmCfg)}
   applyAdminUI();
   watchIncoming();
-  if(mode==='cloud'&&api.people){if(unsubPeople)unsubPeople();unsubPeople=api.people(list=>{S.people=list.map(d=>d.id);S.prof={};
+  if(mode==='cloud')contactsLoad();
+  if(mode==='cloud'&&api.people){if(unsubPeople)unsubPeople();unsubPeople=(window.LEO_SITE&&!S.isOwner&&api.peopleWatch?api.peopleSub:api.people).call(api,list=>{S.people=list.map(d=>d.id);if(!window.LEO_SITE||S.isOwner)S.prof={};
       for(const d of list)S.prof[d.id]=cleanProf(d);saveProfCache();
       stHTML='';headHTML='';listHTML='';renderStatus();sched('list','msgs');if(!$('#pp').hidden)renderPeople();if(!$('#set').hidden)renderSet();if(!$('#adm').hidden)renderAdmin()});if(!S.readOnly)api.touch(S.me).catch(()=>{})}
   if(mode==='cloud'){try{const pc=LS.get('profC:'+S.me,null);if(pc&&typeof pc==='object'){for(const [k,v] of Object.entries(pc))if(!S.prof[k])S.prof[k]=cleanProf(v);S.people=S.people&&S.people.length?S.people:Object.keys(pc)}
@@ -2500,7 +2534,7 @@ async function go(mode,impl){
   let first=true;
   unsubChats=api.chats(chatsCb=(list,cache)=>{
     if(!cache){S.loaded=true;clearTimeout(t);note('')}
-    list=list.filter(visible);S.chats=list;try{pingCheck(list,cache)}catch(e){}
+    list=list.filter(visible);S.chats=list;try{pingCheck(list,cache)}catch(e){}peopleSync();
     if(!cache&&S.mode==='cloud')saveChatsCache(list);
     if(S.cur&&!cache&&!list.some(c=>c.id===S.cur)){const gone=S.cur;setTimeout(()=>{if(S.cur===gone&&!S.chats.some(c=>c.id===gone)){closeChat();toast('Этот чат удалили.')}},1800)}
     sched('list');if(S.cur){sched('head');applyMarks()}

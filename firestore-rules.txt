@@ -14,12 +14,25 @@ service cloud.firestore {
     function chatOk(c) { return c.vis == 'all' || me() in c.members; }
 
     match /people/{uid} {
-      allow read: if signed();
+      allow get: if signed();
+      allow list: if admin();
       allow write: if signed() && (uid == me() || admin());
     }
     match /presence/{uid} {
-      allow read: if signed();
+      allow get: if signed();
+      allow list: if admin();
       allow write: if signed() && uid == me();
+    }
+    // имя пользователя → uid; найти можно только по точному имени, список закрыт
+    match /unames/{name} {
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed() && request.resource.data.uid == me() && name.matches('^[a-z0-9_]{3,24}$');
+      allow delete: if signed() && resource.data.uid == me();
+    }
+    // личный список контактов, виден только владельцу
+    match /contacts/{uid} {
+      allow read, write: if signed() && uid == me();
     }
     match /admin/{doc} {
       allow read: if signed();

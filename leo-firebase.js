@@ -82,7 +82,7 @@
     },
     async search(q) {
       q = String(q || '').trim().toLowerCase(); if (!q) return [];
-      const s = await fs.collection('people').limit(500).get();
+      let s; try { s = await fs.collection('people').limit(500).get(); } catch (e) { return []; }
       return s.docs.filter(d => { const x = d.data(); return String(x.name || '').toLowerCase().includes(q) || String(x.uname || '').toLowerCase().includes(q); })
         .slice(0, 20).map(d => ({ id: d.id, name: d.data().name || '' }));
     },
@@ -161,17 +161,38 @@
     addEventListener('pagehide', () => { ref.set({ chat: null, typing: false, updatedAt: 0 }).catch(() => {}); });
     const emitPeers = () => { if (!peersCb) return; const now = Date.now();
       peersCb({ peers: list.filter(p => now - p.updatedAt < 70000) }); };
-    fs.collection('presence').onSnapshot(s => {
-      list = s.docs.map(d => { const x = d.data(); return { by: d.id, peer: d.id, kind: 'viewer', isMe: d.id === me, presence: { chat: x.chat || null, typing: !!x.typing }, updatedAt: Number(x.updatedAt) || 0 }; });
-      emitPeers();
-    }, () => {});
+    const W = new Map(), P = new Map();
+    const watch = ids => { for (const id of ids || []) { if (W.has(id) || !/^[A-Za-z0-9_-]{1,128}$/.test(id)) continue;
+      W.set(id, fs.doc('presence/' + id).onSnapshot(x => { const d = x.exists ? x.data() : null;
+        if (d) P.set(id, { by: id, peer: id, kind: 'viewer', isMe: id === me, presence: { chat: d.chat || null, typing: !!d.typing }, updatedAt: Number(d.updatedAt) || 0 }); else P.delete(id);
+        list = [...P.values()]; emitPeers(); }, () => {})); } };
+    watch([me]);
     setInterval(emitPeers, 15000);
     return {
       presence: async o => { cur = { chat: o && o.chat || null, typing: !!(o && o.typing) }; await beat(); },
       onPeers: (cb) => { peersCb = cb; emitPeers(); },
-      emit: async () => {}, on: () => {}, connected: () => true,
+      emit: async () => {}, on: () => {}, connected: () => true, watch,
     };
   }
+
+  /* ---------- поиск по имени пользователя и личные контакты ---------- */
+  window.leoFind = async uname => {
+    const x = await fs.doc('unames/' + String(uname).toLowerCase()).get(); if (!x.exists) return null;
+    const id = x.data().uid; const p = await fs.doc('people/' + id).get(); return p.exists ? { ...p.data(), id } : null;
+  };
+  window.leoUname = {
+    async claim(nu, old) {
+      nu = String(nu || '').toLowerCase(); if (!/^[a-z0-9_]{3,24}$/.test(nu)) throw new Error('bad');
+      const ref = fs.doc('unames/' + nu), x = await ref.get();
+      if (x.exists && x.data().uid !== uid()) throw new Error('taken');
+      if (!x.exists) await ref.set({ uid: uid(), at: Date.now() });
+      if (old && old !== nu) { try { const o = await fs.doc('unames/' + old).get(); if (o.exists && o.data().uid === uid()) await o.ref.delete(); } catch (e) {} }
+    },
+  };
+  window.leoContacts = {
+    async load() { const x = await fs.doc('contacts/' + uid()).get(); return x.exists ? (x.data().ids || []) : []; },
+    async save(ids) { await fs.doc('contacts/' + uid()).set({ ids: (ids || []).slice(-500) }); },
+  };
 
   /* ---------- sign-in ---------- */
   let ready, readyRes; ready = new Promise(r => readyRes = r);
@@ -274,6 +295,8 @@
     else if (!cur.name && u.displayName) add.name = String(u.displayName).slice(0, 40);
     if (!x || !x.exists || Object.keys(add).length) await ref.set({ ...cur, ...add, seen: Date.now() });
     if (isOwner()) { try { await fs.doc('admin/config').set({ owner: u.uid }, { merge: true }); } catch (e) {} }
+    const un = String((add.uname || cur.uname || '')).toLowerCase();
+    if (un) { try { await window.leoUname.claim(un); } catch (e) {} }
   }
 
 
