@@ -410,6 +410,9 @@
       const r = { secure: !!window.isSecureContext, sw: 'serviceWorker' in navigator, notif: 'Notification' in window, fcm: !!firebase.messaging, vapid: !!C.vapidKey, url: !!PUSH_URL(),
         perm: 'Notification' in window ? Notification.permission : 'none', key: !!localStorage.getItem('golub:pushKey'), reg: false, active: false, token: '', tokenErr: '', saved: false,
         standalone: matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://'), ua: navigator.userAgent };
+      try { const cu = auth.currentUser, tr = await cu.getIdTokenResult(); r.acct = { email: cu.email || '', prov: (tr.claims.firebase || {}).sign_in_provider || '', verified: !!cu.emailVerified, claim: !!tr.claims.email_verified, legacy: legacy(cu) };
+        if (r.acct.prov === 'password' && !r.acct.legacy && r.acct.verified && !r.acct.claim) { await cu.getIdToken(true); r.acct.claim = true; r.acct.refreshed = true; } } catch (e) {}
+      try { await fs.doc('people/' + uid()).update({ seen: Date.now() }); r.db = true; } catch (e) { r.db = false; r.dbErr = String(e && (e.code || e.message) || e); }
       try { const g = await navigator.serviceWorker.getRegistration(); r.reg = !!g; r.active = !!(g && g.active); r.scope = g ? g.scope : ''; } catch (e) {}
       if (r.perm === 'granted' && pushOK()) { try { await saveToken(); r.saved = true; r.token = 'ok'; } catch (e) { r.tokenErr = String(e && (e.code || e.message) || e).slice(0, 200); } }
       return r; },
@@ -435,8 +438,16 @@
     enter(u);
   });
   let entering = false;
+  const legacy = u => /@users\.leopulse\.app$/i.test(String(u && u.email || ''));
+  const isPass = u => !!u && (u.providerData || []).some(p => p && p.providerId === 'password');
   async function enter(u) {
     if (entering || started) return; entering = true;
+    // правила базы смотрят на «почта подтверждена» в токене: сверяем и при надобности обновляем токен
+    if (isPass(u) && !legacy(u)) {
+      try { await u.reload(); } catch (e) {} const cu = auth.currentUser || u;
+      if (!cu.emailVerified) { entering = false; whenBody(() => showVerify(cu, false)); return; }
+      try { const tr = await cu.getIdTokenResult(); if (!tr.claims.email_verified) await cu.getIdToken(true); } catch (e) {}
+    }
     try { await ensureProfile(u); } catch (e) {
       if (e && e.code === 'leo/uname-taken') { const p = document.getElementById('leoE'); if (p) { p.textContent = 'Логин @' + e.uname + ' уже занят — выберите другой'; p.classList.remove('ok'); } ['leoGo', 'leoG', 'leoFg'].forEach(i => { const b = document.getElementById(i); if (b) b.disabled = false; }); entering = false; return; }
       console.warn('profile', e); }
