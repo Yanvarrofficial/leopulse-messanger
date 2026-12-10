@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-g6ZbzC98hoJCx3qZsP6GdrMbBVQvjZ6naUmDEd1Pa7g=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-IaKP3nE9oMNdlyYob4vU0GO6YuHc0PGtG0hBClHGc84=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2789,11 +2789,16 @@ function walletStart(){if(W.unsub){W.unsub();W.unsub=null}W.ready=false;
   W.d=LS.get('wallet:'+S.me,null);W.ready=true;if(!W.d)walletInit();else walletDaily();renderDropSoft()}
 async function walletWrite(full,patch){if(walletCloud()){if(W.d===null)await api.wallet.create(full);else await api.wallet.upd(patch)}
   else{W.d=full;LS.set('wallet:'+S.me,full);renderDropSoft()}}
-async function walletInit(){if(W.busy)return;W.busy=true;const d={coins:DAILY,day:dayNo(),n:0,inv:{}};
-  try{await walletWrite(d,d);if(!walletCloud())W.d=d;dropToast(DAILY,'Добро пожаловать в Лео дроп!')}catch(e){console.warn('wallet',e)}W.busy=false}
-async function walletDaily(){const d=W.d;if(!d||W.busy||!(Number(d.day)<dayNo()))return;W.busy=true;
-  const nd={...d,coins:(Number(d.coins)||0)+DAILY,day:dayNo()};
-  try{await walletWrite(nd,{coins:nd.coins,day:nd.day});dropToast(DAILY,'Ежедневный бонус')}catch(e){console.warn('daily',e)}W.busy=false}
+/* день считается по Москве и проверяется по часам сервера: если дата на телефоне сбита, пробуем соседние дни */
+const dayTry=()=>[dayNo(),dayNo()-1,dayNo()+1];
+async function walletInit(){if(W.busy)return;W.busy=true;let err=null;
+  for(const day of dayTry()){const d={coins:DAILY,day,n:0,inv:{}};try{await walletWrite(d,d);if(!walletCloud())W.d=d;dropToast(DAILY,'Добро пожаловать в Лео дроп!');err=null;break}catch(e){err=e;if(!walletCloud())break}}
+  if(err){console.warn('wallet',err);toast('Не удалось создать кошелёк: '+String(err.code||err.message||err).slice(0,60)+'. Проверьте дату и время на телефоне.')}W.busy=false}
+let dailyFail=0;
+async function walletDaily(){const d=W.d;if(!d||W.busy||!(Number(d.day)<dayNo())||Date.now()-dailyFail<10*60e3)return;W.busy=true;let ok=false;
+  for(const day of dayTry().filter(x=>x>Number(d.day))){const nd={...d,coins:(Number(d.coins)||0)+DAILY,day};
+    try{await walletWrite(nd,{coins:nd.coins,day});dropToast(DAILY,'Ежедневный бонус');ok=true;break}catch(e){console.warn('daily',e);if(!walletCloud())break}}
+  if(!ok)dailyFail=Date.now();W.busy=false}
 function dropToast(n,t){toast(`+${coinFmt(n)} койнов · ${t}`);const b=$('#tbDrop');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
 function pickItem(cs){const tot=cs.items.reduce((a,x)=>a+x[1],0);let r=(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296)*tot;for(const [id,w] of cs.items){if((r-=w)<0)return id}return cs.items[0][0]}
 async function openCase(cs){const d=W.d;if(!d||W.spin)return;const coins=Number(d.coins)||0;
@@ -3028,12 +3033,17 @@ function clkTap(e){e.preventDefault();const now=Date.now();if(!W.d)return;
 function clkFloat(t,e,bad){const fx=$('#clkFx');if(!fx)return;const s=document.createElement('span');s.className='clkf'+(bad?' bad':'');s.textContent=t;
   const r=fx.getBoundingClientRect();s.style.left=((e.clientX||r.left+r.width/2)-r.left)+'px';s.style.top=((e.clientY||r.top+r.height/2)-r.top)+'px';fx.appendChild(s);setTimeout(()=>s.remove(),900)}
 async function clkFlush(){clearTimeout(CLK.flushT);const d=W.d;if(!d||!CLK.k||CLK.busy)return;CLK.busy=true;
-  const k=CLK.k,tot=(Number(d.coins)||0)*10+(Number(d.cd)||0)+k,ce=Math.max(0,clkEnergy());
-  const nd={...d,coins:Math.floor(tot/10),cd:tot%10,ce,ck:k,ct:Date.now()},sentAt=Date.now();
-  const ts=walletCloud()&&window.firebase&&firebase.firestore&&firebase.firestore.FieldValue?firebase.firestore.FieldValue.serverTimestamp():Date.now();
-  try{await walletWrite(nd,{coins:nd.coins,cd:nd.cd,ce,ck:k,ct:ts});CLK.k-=k;CLK.sent+=k;
-    if(walletCloud())setTimeout(()=>{const t=ctMs(W.d);if(t)CLK.off=Math.round(t-(sentAt+Date.now())/2)},1500)}
-  catch(e){CLK.k=0;toast('Клики не засчитались: '+String(e&&(e.code||e.message)||e).slice(0,60))}
+  const k=CLK.k,tot=(Number(d.coins)||0)*10+(Number(d.cd)||0)+k,ce0=Math.max(0,clkEnergy()),sentAt=Date.now();
+  const ts=()=>walletCloud()&&window.firebase&&firebase.firestore&&firebase.firestore.FieldValue?firebase.firestore.FieldValue.serverTimestamp():Date.now();
+  /* энергию сервер считает по своим часам; если часы телефона спешат, пробуем с меньшей энергией */
+  let ok=false,err=null;
+  for(const ce of [ce0,Math.max(0,ce0-25),0]){
+    const nd={...d,coins:Math.floor(tot/10),cd:tot%10,ce,ck:k,ct:Date.now()};
+    try{await walletWrite(nd,{coins:nd.coins,cd:nd.cd,ce,ck:k,ct:ts()});ok=true;break}
+    catch(e){err=e;if(!/permission/i.test(String(e&&(e.code||e.message)||e)))break}
+    if(ce===0)break}
+  if(ok){CLK.k-=k;CLK.sent+=k;if(walletCloud())setTimeout(()=>{const t=ctMs(W.d);if(t)CLK.off=Math.round(t-(sentAt+Date.now())/2)},1500)}
+  else{CLK.k=0;toast(/permission/i.test(String(err&&(err.code||err.message)||err))?'Клики не засчитались: слишком быстро или кончилась энергия. Подождите немного.':'Клики не засчитались: '+String(err&&(err.code||err.message)||err).slice(0,60))}
   CLK.busy=false;clkUI();renderDropSoft2()}
 function renderDropSoft2(){if(TAB==='drop'&&FUN.game!=='clicker')renderDropSoft()}
 setInterval(()=>{if(TAB==='drop'&&FUN.game==='clicker')clkUI()},1000);
