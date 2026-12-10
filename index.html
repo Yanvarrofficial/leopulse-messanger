@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-wzairU5dJYbqjRhW0Ep4wBmNUhsEGW/of3u7Hfx62tg=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-6hbx8JDvXIMzqOcpWp14z8RhOzgXTb3Q0t8zbbHURJQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -287,6 +287,29 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .gfh{margin:4px 2px;font-size:12px;color:var(--mute);font-weight:600}.gfh:empty{display:none}.gfh.c{text-align:center;padding:12px 6px;font-weight:500}.gfh.sm{padding:4px;font-size:11px}
 .gfm{position:relative;border-radius:16px;overflow:hidden;max-width:100%;background:var(--hov)}.gfm video,.gfm img{width:100%;height:100%;object-fit:cover;display:block}.gfb{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;background:rgb(0 0 0/.45);color:#fff;border-radius:6px;padding:1px 5px;pointer-events:none}
 .pdl{display:grid;gap:6px;margin:4px 0}.pdr{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--hov)}.pdr b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--mute)}.pdr.ok b{background:#2fbf5b}.pdr.bad b{background:var(--red)}.pdr span{flex:1;font-size:14.5px}.pdr small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.pdr.bad small{color:var(--ink)}
+.coin{display:inline-grid;place-items:center;width:1.15em;height:1.15em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c542 45%,#c8901a);color:#7a4d00;font-size:.72em;font-weight:900;margin-right:.3em;vertical-align:-.12em;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.5),0 1px 2px rgb(0 0 0/.25)}
+.npx{display:inline-block;font-size:.68em;font-weight:800;letter-spacing:.04em;padding:1px 5px;border-radius:6px;margin-right:5px;vertical-align:.12em;color:#fff;background:linear-gradient(135deg,#3a3f47,#7c838e);line-height:1.35}
+.dcoins{display:flex;align-items:center;font-weight:800;font-size:18px;background:var(--side);padding:6px 12px;border-radius:18px}
+.dme{margin:6px 14px 12px;padding:14px 16px;border-radius:18px;background:var(--side);display:grid;gap:2px}.dmen{font-size:20px;font-weight:700}.dme small{color:var(--mute)}
+.ddaily{display:flex;gap:12px;align-items:center;margin:0 14px 12px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,#f5c542 22%,var(--side)),var(--side))}.ddi{font-size:28px}.ddaily b{display:block}.ddaily small{color:var(--mute);font-size:12.5px}
+.dcases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px}
+.dcase{position:relative;overflow:hidden;border-radius:20px;padding:14px 12px 12px;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;color:#fff;background:var(--cg);text-align:left;box-shadow:0 6px 18px rgb(0 0 0/.18);transition:transform .15s}.dcase:active{transform:scale(.97)}
+.dcase .dci{position:absolute;right:10px;top:8px;font-size:44px;filter:drop-shadow(0 4px 6px rgb(0 0 0/.3))}.dcase b{font-size:16px;text-shadow:0 1px 3px rgb(0 0 0/.35)}.dpr{display:flex;align-items:center;background:rgb(0 0 0/.35);border-radius:12px;padding:3px 9px;font-weight:800}
+.dsoon{text-align:center;color:var(--mute);font-size:13px;margin:10px 0 14px}
+.dinv{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.dit{display:grid;justify-items:center;gap:3px;width:84px;padding:8px 4px;border-radius:14px;background:var(--hov);position:relative;color:var(--ink)}.dit small{font-size:11.5px}.dit.on{box-shadow:0 0 0 2.5px var(--acc)}.dit i{font-style:normal;font-size:10px;color:var(--acc);font-weight:700}
+.dart{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--panel)}.dart.k{background:radial-gradient(circle,#fff3b0,#f5c542 70%);color:#5b3a00;font-size:13px}.dart.k .coin{font-size:22px;margin:0}.dart.k b{font-size:12px;margin-top:-6px}
+.dart.c{background:color-mix(in srgb,var(--nc) 18%,var(--panel))}.dart.c i{display:none}.dart.c b{color:var(--nc);font-size:22px;font-weight:900}
+.dart.p{background:linear-gradient(135deg,#2b2f36,#6b7280)}.dart.p .npx{margin:0;font-size:10.5px;padding:1px 3px;background:rgb(255 255 255/.15);max-width:52px;overflow:hidden}
+.dch{display:flex;align-items:center;gap:10px;color:#fff;background:var(--cg);border-radius:16px;padding:14px;margin-bottom:8px}.dch span{font-size:32px}.dch b{font-size:19px}
+.dlist{display:grid;gap:6px;max-height:44vh;overflow:auto}.dli{display:flex;align-items:center;gap:10px;padding:6px;border-radius:14px;background:var(--hov);border-left:4px solid var(--rc)}.dli .dart{width:44px;height:44px}.dli small{display:block;color:var(--mute);font-size:12px}
+.r-com{--rc:#9aa1ab}.r-rare{--rc:#3a8df0}.r-epic{--rc:#a55cf0}.r-leg{--rc:#f5b400}
+.dspin{z-index:120;background:rgb(0 0 0/.7)}.dsp{width:min(560px,100%);color:#fff;text-align:center}.dsp h3{margin:0 0 14px;font-size:20px}
+.rl{position:relative;overflow:hidden;height:124px;border-radius:18px;background:rgb(255 255 255/.08);box-shadow:inset 0 0 0 1px rgb(255 255 255/.12)}
+.rlt{display:flex;gap:0;height:100%;align-items:center;will-change:transform}.rli{flex:0 0 112px;height:112px;display:grid;place-items:center;border-bottom:4px solid var(--rc);background:linear-gradient(180deg,transparent 40%,color-mix(in srgb,var(--rc) 30%,transparent));box-sizing:border-box}
+.rli .dart{width:76px;height:76px}.rlm{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#f5c542;box-shadow:0 0 10px #f5c542}
+.dres{min-height:200px;display:grid;justify-items:center;gap:6px;margin-top:16px}.dres:empty{min-height:0}.drw{animation:pin .4s var(--ease);padding:10px;border-radius:22px;background:color-mix(in srgb,var(--rc) 35%,transparent);box-shadow:0 0 40px var(--rc)}.drw .dart{width:96px;height:96px}
+.dres b{font-size:20px}.dres .rt{color:var(--rc);font-weight:800;filter:brightness(1.35)}.dres p{margin:0;opacity:.8}.dbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}.dbtn .btn{min-width:120px}.dsp .kwb{background:rgb(255 255 255/.15)!important;color:#fff!important;width:auto}
+#tbDrop.pop{animation:pin .5s var(--ease)}
 </style>
 <main class="main" id="main">
   <div class="pill glass" id="wel">Выберите, кому хотели бы написать</div>
@@ -960,7 +983,7 @@ const may=p=>S.mode!=='cloud'||isAdm(S.me)||S.isOwner||uperm(S.me,p);
 const deny=p=>{toast('Администратор запретил вам '+UPN[p]+'.');return true};
 const limited=id=>UPERMS.some(([k])=>!uperm(id,k));
 const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
-function cleanProf(d){d=d||{};const link=str(d.link,200);return{seen:Number(d.seen)||0,name:str(d.name,40),photo:okPhoto(d.photo),bio:str(d.bio,140),pron:str(d.pron,24),uname:/^[A-Za-z0-9_]{3,24}$/.test(d.uname||'')?d.uname:'',bday:/^(\d{4}-|--)\d{2}-\d{2}$/.test(d.bday||'')?d.bday:'',city:str(d.city,40),link:/^https:\/\/[^\s<>"']+$/.test(link)?link:'',st:typeof d.st==='string'&&STE.includes(d.st)?d.st:'',dnd:d.dnd===true,priv:{seen:d.priv&&d.priv.seen==='none'?'none':'all',photo:d.priv&&d.priv.photo==='none'?'none':'all'}}}
+function cleanProf(d){d=d||{};const link=str(d.link,200);return{seen:Number(d.seen)||0,name:str(d.name,40),photo:okPhoto(d.photo),bio:str(d.bio,140),pron:str(d.pron,24),uname:/^[A-Za-z0-9_]{3,24}$/.test(d.uname||'')?d.uname:'',bday:/^(\d{4}-|--)\d{2}-\d{2}$/.test(d.bday||'')?d.bday:'',city:str(d.city,40),link:/^https:\/\/[^\s<>"']+$/.test(link)?link:'',st:typeof d.st==='string'&&STE.includes(d.st)?d.st:'',dnd:d.dnd===true,nc:typeof d.nc==='string'&&/^[a-z]{2,12}$/.test(d.nc)?d.nc:'',pfx:typeof d.pfx==='string'&&/^[A-Z]{2,12}$/.test(d.pfx)?d.pfx:'',priv:{seen:d.priv&&d.priv.seen==='none'?'none':'all',photo:d.priv&&d.priv.photo==='none'?'none':'all'}}}
 function nm(id){if(id==='system')return 'Leopulse';if(id==='leo-ai')return 'Лео ИИ';const pf=S.prof[id];if(pf&&pf.name)return pf.name;if(id===S.me)return S.mode==='cloud'?(S.names[id]||'Вы'):'Вы';return S.names[id]||'Участник'}
 const msrc=m=>{const v=String(m.media||'');if(/^[A-Za-z0-9_-]{8,64}$/.test(v))return '/_blob/'+v;if(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v))return v;return ''};
 const kindLabel=m=>({poll:'📊 '+String(m.q||'Опрос').slice(0,80),photo:'Фото',video:m.round?'Кружочек':'Видео',sticker:'Стикер',gif:'GIF',voice:'Голосовое сообщение',call:m.video?'Видеозвонок':'Звонок'})[m.kind]||'';
@@ -991,8 +1014,9 @@ function cloud(db){
       const m=new Map();[...x.docs,...y.docs].forEach(d=>m.set(d.id,{...d.data(),id:d.id}));return [...m.values()].sort((p,q)=>(Number(q.lastAt)||0)-(Number(p.lastAt)||0))}
       const s=await db.collection('chats').orderBy('lastAt','desc').limit(200).get();return s.docs.map(d=>({...d.data(),id:d.id}))},
     async delChat(id){const s=await db.collection(M(id)).limit(1000).get();const ds=s.docs;
-      for(let i=0;i<ds.length;i+=10)await Promise.all(ds.slice(i,i+10).map(d=>{const md=d.data().media;if(md&&S.assets)S.assets.delete(String(md)).catch(()=>{});return db.doc(M(id)+'/'+d.id).delete()}));
-      await db.doc('chats/'+id).delete()},
+      if(window.LEO_SITE)await db.doc('chats/'+id).delete();
+      for(let i=0;i<ds.length;i+=10)await Promise.all(ds.slice(i,i+10).map(d=>{const md=d.data().media;if(md&&S.assets)S.assets.delete(String(md)).catch(()=>{});return db.doc(M(id)+'/'+d.id).delete().catch(()=>{})}));
+      if(!window.LEO_SITE)await db.doc('chats/'+id).delete()},
     async addMsg(cid,d,id){await (id?db.collection(M(cid)).doc(id):db.collection(M(cid)).doc()).set(d);emitMod({k:'msg',chat:cid})},
     calls:{
       async create(id,d){await db.doc('calls/'+id).set(d);emitMod({k:'call',id,to:d.to})},
@@ -1029,7 +1053,8 @@ function cloud(db){
     async purgeUser(uid,onp){const cs=await db.collection('chats').limit(500).get();let n=0;
       for(const c of cs.docs){const s=await db.collection(M(c.id)).where('author','==',uid).limit(1000).get();const ds=s.docs;
         for(let i=0;i<ds.length;i+=10){await Promise.all(ds.slice(i,i+10).map(d=>db.doc(M(c.id)+'/'+d.id).delete()));n+=Math.min(10,ds.length-i);onp&&onp(n)}}emitMod({k:'purge'});return n},
-    async saveProfile(p){const r=db.doc('people/'+S.me),x=await r.get(),b={...(x.exists?x.data():{}),...p,seen:Date.now()};await r.set(b)}
+    async saveProfile(p){const r=db.doc('people/'+S.me),x=await r.get(),b={...(x.exists?x.data():{}),...p,seen:Date.now()};await r.set(b)},
+    wallet:window.LEO_SITE?{watch:cb=>db.doc('wallets/'+S.me).onSnapshot(s=>cb(s.exists?s.data():null),()=>cb(undefined)),async create(d){await db.doc('wallets/'+S.me).set(d)},async upd(d){await db.doc('wallets/'+S.me).update(d)}}:null
   }}
 function local(){
   const st=LS.get('local',{chats:{},msgs:{}}),subs=new Set();
@@ -1098,7 +1123,7 @@ function renderList(){
     const na=S.chats.filter(c=>ARCH.has(c.id)).length;
     const head=F==='arch'?`<button class="chat archrow" data-archback>${'<span class="av sv">'+FI.arch+'</span>'}<span class="ct"><span class="cr"><b>← Архив</b></span><span class="cr"><span class="pv">Нажмите, чтобы вернуться ко всем чатам</span></span></span></button>`:(na&&!q&&F==='all')?`<button class="chat archrow" data-archopen><span class="av sv">${FI.arch}</span><span class="ct"><span class="cr"><b>Архив</b></span><span class="cr"><span class="pv">${na} ${plural(na,['чат','чата','чатов'])}</span></span></span></button>`:'';
     h=head+(!list.length?`<p class="empty">${q?'Чаты не найдены':F==='dm'?'Личных чатов пока нет. Нажмите на карандаш, чтобы написать кому-нибудь.':F==='ch'?'Каналов пока нет. Создайте его через карандаш вверху.':F==='arch'?'Архив пуст':'Здесь пока пусто'}</p>`:list.map(c=>{const un=unreadOf(c),mu=CMUTE.has(c.id);if(!mu)tot+=un;const mt=c.id!==S.cur&&c.ment&&Number(c.ment[S.me])>readTs(c);
-    return `<button class="chat${mu?' mut':''}" data-id="${esc(c.id)}">${chatAva(c)}<span class="ct"><span class="cr"><b>${esc(cname(c))}${isDM(c)?stOf(peerOf(c)):''}${mu?'<i class="mi2">'+FI.bellx+'</i>':''}</b><time>${esc(fmtShort(c.lastAt))}</time></span><span class="cr"><span class="pv">${preview(c)}</span>${mt?'<span class="badge at">@</span>':''}${un?`<span class="badge">${un>98?'99+':un}</span>`:''}</span></span></button>`}).join(''))+(q?gsHTML():'')}
+    return `<button class="chat${mu?' mut':''}" data-id="${esc(c.id)}">${chatAva(c)}<span class="ct"><span class="cr"><b>${isDM(c)?nmH(peerOf(c),cname(c)):esc(cname(c))}${isDM(c)?stOf(peerOf(c)):''}${mu?'<i class="mi2">'+FI.bellx+'</i>':''}</b><time>${esc(fmtShort(c.lastAt))}</time></span><span class="cr"><span class="pv">${preview(c)}</span>${mt?'<span class="badge at">@</span>':''}${un?`<span class="badge">${un>98?'99+':un}</span>`:''}</span></span></button>`}).join(''))+(q?gsHTML():'')}
   {const F=S.folder;const pb=F!=='arch'&&!q&&window.leoPush&&window.leoPush.supported()&&window.leoPush.state()==='ask'&&!LS.get('pushAsk',0)?`<div class="pushb glass"><span>🔔</span><div><b>Включите уведомления</b><small>Чтобы не пропускать сообщения и звонки</small></div><button class="btn" data-pushon>Включить</button><button class="pbx" data-pushno aria-label="Не сейчас">${FI.x}</button></div>`:'';h=pb+h}
   if(h!==listHTML){listHTML=h;listEl.innerHTML=h}
   for(const b of listEl.children)if(b.dataset&&b.dataset.id)b.classList.toggle('on',b.dataset.id===S.cur);
@@ -1123,7 +1148,7 @@ function renderHead(){
     sub=esc((n?`${n} ${plural(n,['участник','участника','участников'])}`:'нет сообщений')+(o?`, ${o} в сети`:''))}
   const cb=!(S.mode==='cloud'&&isDM(c)&&api&&api.calls&&may('calls'));$('#acBtn').hidden=cb;$('#vcBtn').hidden=cb;
   const tt=Number(c.ttl)||0;if(tt)sub+=' · ⏱ '+ttlName(tt);
-  const h=`${chatAva(c)}<div class="t"><b>${esc(cname(c))}${isDM(c)?stOf(peerOf(c)):''}${CMUTE.has(c.id)?'<i class="mi2">'+FI.bellx+'</i>':''}${isSaved(c)||isAI(c)?'':PULSE(pulseLvl())}</b><small${on?' class="on"':''}>${sub}</small></div>`;
+  const h=`${chatAva(c)}<div class="t"><b>${isDM(c)?nmH(peerOf(c),cname(c)):esc(cname(c))}${isDM(c)?stOf(peerOf(c)):''}${CMUTE.has(c.id)?'<i class="mi2">'+FI.bellx+'</i>':''}${isSaved(c)||isAI(c)?'':PULSE(pulseLvl())}</b><small${on?' class="on"':''}>${sub}</small></div>`;
   if(h!==headHTML){headHTML=h;$('#hi').innerHTML=h}}
 const nearBottom=()=>msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<160;
 function dims(m){let w=Math.max(1,Number(m.w)||320),h=Math.max(1,Number(m.h)||240);const k=Math.min(1,340/w,380/h);return [Math.max(150,Math.round(w*k)),`${Math.round(w)}/${Math.round(h)}`]}
@@ -1197,7 +1222,7 @@ function msgHTML(m,first,last){
   const mine=m.author===S.me,kind=m.kind||'text',txt=String(m.text||''),big=kind==='text'?emojiOnly(txt):0;
   const bare=kind==='sticker'||kind==='gif'||!!big||(kind==='video'&&!!m.round),media=kind==='photo'||kind==='video',pend=m._pend||m._p;
   const fut=m.sched&&Number(m.at)>Date.now();const meta=`${m.exp?'⏱ ':''}${fut?'⏰ ':''}${m.edited?'изм. ':''}${esc(fut?new Date(Number(m.at)).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):hm(new Date(Number(m.at)||0)))}${mine?(pend||fut?I.clk:I.ck):''}`;
-  const name=!mine&&first&&!bare&&S.mode==='cloud'&&GRP?`<b class="who" data-dm="${esc(m.author)}" style="color:${ncol(m.author)};cursor:pointer">${esc(nm(m.author))}${isAdm(m.author)?'<span class="tag">админ</span>':''}</b>`:'';
+  const name=!mine&&first&&!bare&&S.mode==='cloud'&&GRP?`<b class="who" data-dm="${esc(m.author)}" style="color:${cosOf(m.author).nc?NCOL[cosOf(m.author).nc][1]:ncol(m.author)};cursor:pointer">${cosOf(m.author).pfx?`<span class="npx">${esc(PFX[cosOf(m.author).pfx])}</span>`:''}${esc(nm(m.author))}${isAdm(m.author)?'<span class="tag">админ</span>':''}</b>`:'';
   const r=m.replyTo,q=r?`<button class="q" data-jump="${esc(r.id)}" style="--qc:${mine?'var(--outa)':ncol(r.author)}"><b>${esc(nm(r.author))}</b><span>${esc(stripFmt(r.text,true).slice(0,140))}</span></button>`:'';
   const fw=m.fwd&&m.fwd.u&&!bare?`<div class="fwd">${FI.fwd}<span>Переслано от <b data-dm="${esc(m.fwd.u)}">${esc(nm(m.fwd.u))}</b></span></div>`:'';
   const rx=reactHTML(m),spc=`<span class="spc">${meta}</span>`;
@@ -1493,7 +1518,7 @@ let TAB='chats';
 function setTab(t,dir){if(t==='adm'&&!adminUI())t='chats';TAB=t;closeMenus();
   document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   placeTrack(0,true);
-  if(t==='people')renderContacts();if(t==='set')renderSet();if(t==='adm')renderAdmin()}
+  if(t==='people')renderContacts();if(t==='drop'){dropHTML='';renderDrop()}if(t==='set')renderSet();if(t==='adm')renderAdmin()}
 function placeTrack(dx,anim){const o=tabOrder(),i=Math.max(0,o.indexOf(TAB)),n=o.length,tr=$('#track'),ind=$('#tind'),pw=sideEl.clientWidth||innerWidth;
   tr.classList.toggle('drag',!anim);ind.classList.toggle('drag',!anim);
   tr.style.transform=`translate3d(${-i*pw+dx}px,0,0)`;
@@ -1510,7 +1535,7 @@ function renderContacts(){
   const qq=q.replace(/^@/,''),canFind=/^[a-z0-9_]{3,24}$/.test(qq)&&!l.some(i=>un(i)===qq);
   const findRow=canFind?(findRes&&un(findRes)===qq?`<div class="arow fres">${ava(nm(findRes),findRes)}<span class="ai"><b>${esc(nm(findRes))}</b><small>@${esc(un(findRes))}</small></span>${CONTACTS.has(findRes)?'':`<button class="btn sm" data-add="${esc(findRes)}">Добавить</button>`}<button class="ghost sm" data-dmgo="${esc(findRes)}">Написать</button></div>`
     :S.findNo===qq?`<p class="empty">Пользователь @${esc(qq)} не найден</p>`:`<button class="arow fq" data-find="${esc(qq)}"><span class="av sv">🔍</span><span class="ai"><b>Найти @${esc(qq)}</b><small>Поиск по точному имени пользователя</small></span></button>`):'';
-  $('#cList').innerHTML=findRow+(l.length?l.map(i=>`<button class="arow" data-dm="${esc(i)}">${avaS(nm(i),i)}<span class="ai"><b>${esc(nm(i))}${stOf(i)}</b><small${online(i)?' class="on"':''}>${seenText(i)}${un(i)?' · @'+esc(un(i)):''}</small></span></button>`).join(''):canFind?'':`<p class="empty">${q?'Никого не нашлось. Чтобы найти человека, введите его имя пользователя целиком, например @masha.':'Контактов пока нет. Введите в поиске имя пользователя друга (например @masha), чтобы найти и добавить его.'}</p>`)}
+  $('#cList').innerHTML=findRow+(l.length?l.map(i=>`<button class="arow" data-dm="${esc(i)}">${avaS(nm(i),i)}<span class="ai"><b>${nmH(i)}${stOf(i)}</b><small${online(i)?' class="on"':''}>${seenText(i)}${un(i)?' · @'+esc(un(i)):''}</small></span></button>`).join(''):canFind?'':`<p class="empty">${q?'Никого не нашлось. Чтобы найти человека, введите его имя пользователя целиком, например @masha.':'Контактов пока нет. Введите в поиске имя пользователя друга (например @masha), чтобы найти и добавить его.'}</p>`)}
 $('#cq').addEventListener('input',()=>{S.findNo='';renderContacts()});
 $('#cList').addEventListener('click',async e=>{const f=e.target.closest('[data-find]');if(f){f.disabled=true;const id=await findUser(f.dataset.find);if(id){findRes=id;peopleSync()}else S.findNo=f.dataset.find;renderContacts();return}
   const a=e.target.closest('[data-add]');if(a){await addContact(a.dataset.add);return}const g=e.target.closest('[data-dmgo]');if(g){if(!CONTACTS.has(g.dataset.dmgo))await addContact(g.dataset.dmgo);setTab('chats');openDM(g.dataset.dmgo);return}
@@ -1561,7 +1586,7 @@ function openCtx(row,x,y){
   if(m.kind==='poll'&&!m.anon)it.push(['voters','Кто проголосовал',FI.users]);if(m.kind==='poll'&&!m.closed&&(mine||chatAdm(c0)))it.push(['pclose','Завершить опрос',FI.poll]);
   if(mine&&m.sched&&Number(m.at)>Date.now())it.push(['now','Отправить сейчас',FI.now]);
   if(mine&&t&&!S.readOnly&&(m.kind||'text')==='text')it.push(['edit','Изменить',I.edit]);
-  if(!mine&&m.author!=='system'&&S.mode==='cloud')it.push(['report','Пожаловаться',FI.flag]);if((mine||S.isOwner||chatAdm(c0))&&!S.readOnly)it.push(['del','Удалить',I.del]);
+  if(!mine&&m.author!=='system'&&S.mode==='cloud')it.push(['report','Пожаловаться',FI.flag]);if(canDel(m,c0)&&!S.readOnly)it.push(['del',mine?'Удалить':'Удалить у всех',I.del]);
   if(!it.length&&S.readOnly)return;
   ctx.innerHTML=(S.readOnly?'':`<div class="rbar glass">${RX.map((e,i)=>`<button data-r="${e}" class="${e===my?'my':''}" style="animation-delay:${i*25}ms" aria-label="Реакция ${e}">${e}</button>`).join('')}</div>`)+
     (it.length?`<div class="lst glass">${it.map(([k,l,i])=>`<button class="mi${k==='del'?' red':''}" data-c="${k}">${i}${l}</button>`).join('')}</div>`:'');
@@ -1598,7 +1623,8 @@ ctx.addEventListener('click',async e=>{
   if(k==='reply'){S.edit=null;S.reply={id:m.id,author:m.author,text:summary(m)};renderComp();ta().focus()}
   if(k==='copy'){try{await navigator.clipboard.writeText(t);toast('Текст скопирован')}catch(x){toast('Не удалось скопировать')}}
   if(k==='edit'){S.reply=null;S.edit={id:m.id,text:t};ta().value=t;grow();renderComp();ta().focus()}
-  if(k==='del'){if(await ask({title:'Удалить сообщение?',text:'Оно исчезнет у всех участников.',ok:'Удалить',danger:true})){
+  if(k==='del'){if(!canDel(m,curChat())){toast('Чужие сообщения может удалять только администратор');return}
+    if(await ask({title:'Удалить сообщение?',text:m.author===S.me?'Оно исчезнет у всех участников.':'Сообщение '+nm(m.author)+' исчезнет у всех участников.',ok:'Удалить',danger:true})){
     const ok=await w(api.delMsg(S.cur,m.id));if(ok!==null&&m.media&&S.mode==='cloud'&&S.assets&&m.author===S.me)S.assets.delete(String(m.media)).catch(()=>{})}}});
 
 
@@ -1649,7 +1675,7 @@ function swEnd(){if(!sw)return;const {row,dx,on}=sw;sw=null;const b=row.querySel
 /* page swipes (phones): chat → list, list → last chat or next tab */
 const sideEl=document.querySelector('.side');let G=null;
 const mobile=()=>matchMedia('(max-width:720px)').matches;
-const tabOrder=()=>['chats','people','set'].concat(adminUI()?['adm']:[]);
+const tabOrder=()=>['chats','people','drop','set'].concat(adminUI()?['adm']:[]);
 const busy=()=>['#gs','#lock','#prf','#pe','#call','#ov','#pv','#pp','#ap','#hello','#banned','#lb'].some(id=>!$(id).hidden)||!ctx.hidden||!$('#panel').hidden||!$('#menu').hidden||!$('#cmenu').hidden;
 document.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'||!mobile()||busy())return;
@@ -1862,7 +1888,7 @@ function openProfile(uid){if(!uid||uid==='system')return;closeMenus();const p=S.
     p.bday?`<div><b>${esc(bdayText(p.bday))}</b><small>День рождения</small></div>`:'',p.city?`<div><b>${esc(p.city)}</b><small>Город</small></div>`:'',
     p.link?`<div><a href="${esc(p.link)}" target="_blank" rel="noopener"><b>${esc(p.link.replace(/^https:\/\//,''))}</b></a><small>Ссылка</small></div>`:''].join('');
   const callOk=!me&&S.mode==='cloud'&&api&&api.calls&&may('calls');
-  $('#prfB').innerHTML=`${ava(nm(uid),uid)}<h2>${esc(nm(uid))}</h2><div class="pst${on||me?' on':''}">${me?'это вы':seenText(uid)}</div>${p.pron?`<span class="pron">${esc(p.pron)}</span>`:''}
+  $('#prfB').innerHTML=`${ava(nm(uid),uid)}<h2>${nmH(uid)}</h2><div class="pst${on||me?' on':''}">${me?'это вы':seenText(uid)}</div>${p.pron?`<span class="pron">${esc(p.pron)}</span>`:''}
     <div class="pacts">${me?`<button data-pa="edit">${IC.name}Изменить</button>`:`<button data-pa="msg" data-u="${esc(uid)}">${IC.msg}Написать</button>${S.mode==='cloud'?`<button data-pa="${CONTACTS.has(uid)?'unc':'addc'}" data-u="${esc(uid)}">${CONTACTS.has(uid)?'✓ В контактах':'＋ В контакты'}</button>`:''}${callOk?`<button data-pa="call" data-u="${esc(uid)}">${I.phone}Звонок</button><button data-pa="video" data-u="${esc(uid)}">${I.vcam}Видео</button>`:''}`}</div>
     ${info?`<div class="pinfo">${info}</div>`:(me?'<p class="about" style="margin:0 0 14px">Профиль пока пустой. Нажмите «Изменить», чтобы рассказать о себе.</p>':'')}
     <div class="bs"><button type="button" class="ghost" data-pa="close">Закрыть</button></div>`;
@@ -2028,6 +2054,11 @@ const aiOn=()=>!!(window.LEO_CONFIG&&window.LEO_CONFIG.aiUrl&&window.leoAuth&&S.
 const curChat=()=>S.chats.find(x=>x.id===S.cur);
 const savedId=()=>'saved-'+h53('s|'+S.me);
 function chatAdm(c,u=S.me){if(!c)return false;if(S.mode==='local')return true;if(u===S.me&&(S.isOwner||isAdm(S.me)))return true;return c.createdBy===u||(Array.isArray(c.admins)&&c.admins.includes(u))}
+/* кто может удалить сообщение: автор; владелец и админы с правом «Удалять сообщения» — любое;
+   создатель и админы группы или канала — любое в своём чате; в личке чужие сообщения удалить нельзя */
+function canDel(m,c){if(!m||m.author==='system'&&!S.isOwner)return false;if(S.mode==='local'||m.author===S.me)return true;
+  if(S.isOwner||canA('delete'))return true;if(!c)return false;if(isAI(c))return true;
+  if(isDM(c)||isSaved(c))return false;return c.createdBy===S.me||(Array.isArray(c.admins)&&c.admins.includes(S.me))}
 function canPost(c){if(!c)return true;if(isChan(c))return chatAdm(c);if(isGroup(c)&&c.adminsOnly)return chatAdm(c);return true}
 const canPin=c=>!!c&&(isDM(c)||isSaved(c)||chatAdm(c)||(isGroup(c)&&!c.adminsOnly));
 const lsSet=k=>new Set(Array.isArray(LS.get(k,[]))?LS.get(k,[]):[]);
@@ -2207,7 +2238,7 @@ function openTTL(){const c=curChat();if(!c)return;if(!isDM(c)&&!isSaved(c)&&!cha
       if(s<60){toast('Минимум — 1 минута');return}if(s>365*86400){toast('Максимум — 365 дней');return}}
     else s=Number(a.slice(2))||0;sheetClose();c.ttl=s;renderHead();await w(api.updChat(c.id,{ttl:s}));toast(s?'Сообщения будут удаляться через '+ttlName(s):'Автоудаление выключено')})}
 const expDone=new Set();
-function sweepExpired(list){const now=Date.now(),c=curChat();for(const m of list){if(m.exp&&m.exp<=now&&m.id&&!expDone.has(m.id)&&(m.author===S.me||m.burn||chatAdm(c)||S.mode==='local')){expDone.add(m.id);w(api.delMsg(S.cur,m.id),true)}}}
+function sweepExpired(list){const now=Date.now(),c=curChat();for(const m of list){if(m.exp&&m.exp<=now&&m.id&&!expDone.has(m.id)&&(S.mode!=='cloud'||!!c)){expDone.add(m.id);w(api.delMsg(S.cur,m.id),true)}}}
 setInterval(()=>{if(S.cur&&S.msgs.some(m=>(m.exp&&m.exp<=Date.now())||(m.sched&&m.at<=Date.now()+1000&&m.at>Date.now()-25000)))sched('msgs')},10000);
 
 /* ---------- channels, groups, roles, topics ---------- */
@@ -2648,6 +2679,11 @@ async function openPushDiag(){const P=window.leoPush;
       /permission/.test(d.dbErr||'')?'База отклонила запись ('+esc(d.dbErr)+'). Проверьте, что в Firestore → Rules вставлены последние правила, и обновите страницу через пару минут.':'Ошибка базы: '+esc(d.dbErr||'?');
     r.push(row(d.db!==false,'Доступ к базе',(a.email?esc(a.email)+' · '+esc(pv)+(a.prov==='password'&&!a.legacy?(a.verified?' · почта подтверждена':' · почта не подтверждена'):''):'')+(why?'<br>'+why:'')))}
   r.push(row(d.active,'Служебный модуль (service worker)',d.active?'':'Не запущен. Обновите страницу; если не поможет — загрузите на GitHub sw.js.'));
+  if(d.cron!==undefined){const c=d.cron,ago=c&&c.at?Math.round((Date.now()-Number(c.at))/1000):-1,fresh=ago>=0&&ago<180;
+    const sub=!c?'Ещё ни разу не запускалась. В Cloudflare: воркер → Settings → Triggers → Cron Triggers → Add → «* * * * *». Без этого уведомления без VPN не приходят.':
+      !fresh?'Последний запуск '+(ago<3600?Math.round(ago/60)+' мин':Math.round(ago/3600)+' ч')+' назад — расписание остановилось. Проверьте Cron Trigger «* * * * *» в настройках воркера.':
+      c.err?'Запускается, но с ошибкой: '+esc(String(c.err).slice(0,200)):'Работает: последний запуск '+ago+' с назад'+(Number(c.sent)?', отправлено '+Number(c.sent):'');
+    r.push(row(!!(fresh&&!c.err),'Рассылка раз в минуту (без VPN)',sub))}
   const pOk=d.perm==='granted';
   r.push(row(pOk?true:d.perm==='denied'?false:null,'Разрешение на уведомления',pOk?'':d.perm==='denied'?(and?(d.standalone?'Запрещено. Android: Настройки → Приложения → Leopulse → Уведомления → включить.':'Запрещено. Chrome: ⋮ → Настройки → Настройки сайтов → Уведомления → разрешите сайт yanvarrofficial.github.io.'):'Запрещено. Разрешите уведомления для сайта в настройках браузера.'):'Ещё не выдано — нажмите «Включить» ниже.'));
   if(pOk)r.push(row(d.saved,'Устройство зарегистрировано',d.saved?'':d.db===false&&/permission-denied/.test(d.tokenErr||'')?'Не сохранилось: нет доступа к базе (см. пункт выше).':'Не удалось получить токен: '+esc(d.tokenErr||'?')+(/(messaging\/|token-subscribe|permission-blocked|permission-default)/i.test(d.tokenErr||'')?'. Проверьте vapidKey в firebase-config.js (Firebase → Project settings → Cloud Messaging → Web Push certificates).':'')));
@@ -2660,6 +2696,7 @@ async function openPushDiag(){const P=window.leoPush;
     if(a==='on'){await pushToggle();openPushDiag();return}
     if(a==='test'){if(pdBusy)return;pdBusy=true;const t=$('#pdT');let n=5;const tick=()=>{if(t)t.innerHTML=row(null,'Тест через '+n+' с…','Сверните приложение')};tick();
       await new Promise(res=>{const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);res()}else tick()},1000)});
+      {const t1=$('#pdT');if(t1)t1.innerHTML=row(null,'Отправляем…','Ждём ответа воркера (до 15 секунд)')}
       let j;try{j=await P.test()}catch(e){j={ok:false,step:'worker',error:String(e&&e.message||e)}}pdBusy=false;
       const t2=$('#pdT');if(!t2)return;t2.innerHTML=pushTestHTML(j,row);
       if(j&&j.ok&&!document.hidden)toast('Отправлено ✅ Если приложение было открыто, системное уведомление могло не показаться')}})}
@@ -2682,6 +2719,104 @@ function pushTestHTML(j,row){j=j||{};const e=String(j.error||'');
   if(/PERMISSION_DENIED|403/.test(tx)||er.status===403)return row(false,'Нет прав на отправку','У сервисного аккаунта из FIREBASE_SA нет прав. Возьмите ключ именно «firebase-adminsdk» из Project settings → Service accounts.');
   if(er.dead)return row(false,'Устройство устарело','Выключите и снова включите уведомления, потом повторите проверку.');
   return row(false,'Отправка не удалась',esc(('Код '+(er.status||'?')+'. '+tx).slice(0,220)))}
+
+/* ================= Лео дроп: койны, кейсы, косметика ================= */
+const NCOL={red:['Красный','#e5383b'],orange:['Оранжевый','#f77f00'],yellow:['Жёлтый','#e0a800'],green:['Зелёный','#2fbf5b'],cyan:['Голубой','#00a8c6'],blue:['Синий','#3a6df0'],violet:['Фиолетовый','#9b4dea']};
+const PFX={VIP:'VIP',PRO:'PRO',BOSS:'BOSS',MVP:'MVP',KING:'KING',LEGEND:'LEGEND',GOD:'GOD',LEO:'⚡LEO'};
+/* id предмета: k:<койны>, c:<цвет>, p:<префикс>. Состав кейсов продублирован в правилах базы (firestore.rules) */
+const CASES=[
+  {id:'color',name:'Цветной кейс',price:100,dup:50,icon:'🎨',grad:'linear-gradient(135deg,#ff5f6d,#ffc371 30%,#47e0a0 55%,#4facfe 78%,#a66cff)',
+   items:[['k:50',24],['k:150',6],['c:red',12],['c:orange',12],['c:yellow',12],['c:green',11],['c:cyan',9],['c:blue',8],['c:violet',6]]},
+  {id:'prefix',name:'Кейс префиксов',price:140,dup:70,icon:'🏷️',grad:'linear-gradient(135deg,#2b2f36,#6b7280 55%,#c9ced6)',
+   items:[['k:70',24],['k:250',6],['p:VIP',14],['p:PRO',14],['p:BOSS',12],['p:MVP',10],['p:KING',8],['p:LEGEND',7],['p:GOD',3],['p:LEO',2]]}];
+const DAILY=300,MSK=3*3600e3;
+const dayNo=(t=Date.now())=>Math.floor((t+MSK)/86400e3);
+const coinFmt=n=>Number(n||0).toLocaleString('ru-RU');
+const COIN='<span class="coin" aria-hidden="true">L</span>';
+function rarity(cs,id){const it=cs.items.find(x=>x[0]===id),tot=cs.items.reduce((a,x)=>a+x[1],0),p=it?it[1]/tot:0;return p>=.1?['com','Обычный']:p>=.07?['rare','Редкий']:p>=.04?['epic','Эпический']:['leg','Легендарный']}
+function itemLabel(id){const [t,v]=String(id).split(':');if(t==='k')return coinFmt(v)+' койнов';if(t==='c')return (NCOL[v]||[v])[0]+' цвет имени';if(t==='p')return 'Префикс '+(PFX[v]||v);return id}
+function itemArt(id){const [t,v]=String(id).split(':');
+  if(t==='k')return `<span class="dart k">${COIN}<b>${coinFmt(v)}</b></span>`;
+  if(t==='c')return `<span class="dart c" style="--nc:${(NCOL[v]||['','#888'])[1]}"><i></i><b>Аа</b></span>`;
+  if(t==='p')return `<span class="dart p"><span class="npx">${esc(PFX[v]||v)}</span></span>`;return ''}
+/* как имя выглядит у других: префикс + цвет */
+function cosOf(u){const p=S.prof[u]||{};return {nc:NCOL[p.nc]?p.nc:'',pfx:PFX[p.pfx]?p.pfx:''}}
+function nmH(u,name){const c=cosOf(u),n=esc(name==null?nm(u):name);return (c.pfx?`<span class="npx">${esc(PFX[c.pfx])}</span>`:'')+(c.nc?`<span style="color:${NCOL[c.nc][1]}">${n}</span>`:n)}
+/* кошелёк: на сайте — в базе (правила проверяют цену и выигрыш), в остальных режимах — на устройстве */
+const W={d:null,ready:false,unsub:null,busy:false,spin:false};
+const walletCloud=()=>!!(window.LEO_SITE&&S.mode==='cloud'&&api&&api.wallet);
+function walletStart(){if(W.unsub){W.unsub();W.unsub=null}W.ready=false;
+  if(walletCloud()){W.unsub=api.wallet.watch(d=>{W.d=d;W.ready=d!==undefined;if(d===null)walletInit();else walletDaily();renderDropSoft()});return}
+  W.d=LS.get('wallet:'+S.me,null);W.ready=true;if(!W.d)walletInit();else walletDaily();renderDropSoft()}
+async function walletWrite(full,patch){if(walletCloud()){if(W.d===null)await api.wallet.create(full);else await api.wallet.upd(patch)}
+  else{W.d=full;LS.set('wallet:'+S.me,full);renderDropSoft()}}
+async function walletInit(){if(W.busy)return;W.busy=true;const d={coins:DAILY,day:dayNo(),n:0,inv:{}};
+  try{await walletWrite(d,d);if(!walletCloud())W.d=d;dropToast(DAILY,'Добро пожаловать в Лео дроп!')}catch(e){console.warn('wallet',e)}W.busy=false}
+async function walletDaily(){const d=W.d;if(!d||W.busy||!(Number(d.day)<dayNo()))return;W.busy=true;
+  const nd={...d,coins:(Number(d.coins)||0)+DAILY,day:dayNo()};
+  try{await walletWrite(nd,{coins:nd.coins,day:nd.day});dropToast(DAILY,'Ежедневный бонус')}catch(e){console.warn('daily',e)}W.busy=false}
+function dropToast(n,t){toast(`+${coinFmt(n)} койнов · ${t}`);const b=$('#tbDrop');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+function pickItem(cs){const tot=cs.items.reduce((a,x)=>a+x[1],0);let r=(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296)*tot;for(const [id,w] of cs.items){if((r-=w)<0)return id}return cs.items[0][0]}
+async function openCase(cs){const d=W.d;if(!d||W.spin)return;const coins=Number(d.coins)||0;
+  if(coins<cs.price){toast(`Не хватает ${coinFmt(cs.price-coins)} койнов. Каждый день дают ${DAILY}.`);return}
+  const prize=pickItem(cs),isK=prize.startsWith('k:'),inv={...(d.inv||{})},dup=!isK&&!!inv[prize];
+  const gain=isK?Number(prize.slice(2)):dup?cs.dup:0,n=(Number(d.n)||0)+1;if(!isK&&!dup)inv[prize]=true;
+  const nd={...d,coins:coins-cs.price+gain,n,inv,last:{c:cs.id,p:prize,n}};
+  const patch={coins:nd.coins,n,last:nd.last};if(!isK&&!dup)patch.inv={[prize]:true};
+  W.spin=true;spinShow(cs,prize);
+  try{await walletWrite(nd,patch)}catch(e){W.spin=false;spinAbort();toast('Не получилось открыть кейс: '+(String(e&&(e.code||e.message)||e)).slice(0,80));return}
+  W.pending={cs,prize,dup,gain}}
+/* рулетка */
+function spinShow(cs,prize){const N=44,at=36,pool=cs.items.flatMap(([id,w])=>Array(Math.max(1,Math.round(w/2))).fill(id));
+  const strip=Array.from({length:N},(_,i)=>i===at?prize:pool[(crypto.getRandomValues(new Uint32Array(1))[0])%pool.length]);
+  const ov=$('#dspin');ov.innerHTML=`<div class="dsp"><h3>${esc(cs.icon+' '+cs.name)}</h3><div class="rl"><div class="rlt" id="rlt">${strip.map(id=>`<div class="rli r-${rarity(cs,id)[0]}">${itemArt(id)}</div>`).join('')}</div><i class="rlm"></i></div><div class="dres" id="dres"></div></div>`;
+  ov.hidden=false;const t=$('#rlt');const iw=112,ow=ov.querySelector('.rl').clientWidth,off=at*iw-ow/2+iw/2+Math.round((Math.random()-.5)*(iw*.7));
+  t.style.transform='translateX(0)';requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transition='transform 5.2s cubic-bezier(.12,.68,.06,1)';t.style.transform=`translateX(${-off}px)`}));
+  let tick=0,last=-1;const tk=()=>{if(!W.spin)return;const m=new DOMMatrix(getComputedStyle(t).transform).m41,idx=Math.floor((-m+ow/2)/iw);if(idx!==last){last=idx;try{if(SET.snd!==false){const ac=tctx();beepAt(1400,ac.currentTime,.035,.035)}}catch(e){}}tick=requestAnimationFrame(tk)};tick=requestAnimationFrame(tk);
+  setTimeout(()=>{cancelAnimationFrame(tick);spinDone()},5400)}
+function spinDone(){const P=W.pending;W.spin=false;if(!P){spinAbort();return}W.pending=null;const r=rarity(P.cs,P.prize);
+  const isK=P.prize.startsWith('k:'),[t,v]=P.prize.split(':'),eq=!isK&&!P.dup;
+  $('#dres').innerHTML=`<div class="drw r-${r[0]}">${itemArt(P.prize)}</div><b>${esc(itemLabel(P.prize))}</b><small class="rt r-${r[0]}">${r[1]}</small>
+    ${P.dup?`<p>Такое уже есть — вернули ${coinFmt(P.gain)} койнов</p>`:isK?'<p>Койны зачислены</p>':''}
+    <div class="dbtn">${eq?`<button type="button" class="btn" data-dq="${esc(P.prize)}">Надеть</button>`:''}<button type="button" class="btn kwb" data-dq="again">Ещё раз · ${P.cs.price}</button><button type="button" class="btn kwb" data-dq="close">Готово</button></div>`;
+  $('#dres').dataset.cs=P.cs.id;try{if(r[0]==='leg'||r[0]==='epic')zapAt&&zapAt()}catch(e){}renderDropSoft()}
+function spinAbort(){$('#dspin').hidden=true}
+async function equip(id){const [t,v]=String(id||'').split(':');const p={};
+  if(t==='c')p.nc=(S.prof[S.me]||{}).nc===v?'':v;else if(t==='p')p.pfx=(S.prof[S.me]||{}).pfx===v?'':v;else return;
+  if(await saveProfile(p))toast(Object.values(p)[0]?'Надето ✓':'Снято');renderDrop()}
+/* экран */
+let dropHTML='';
+function renderDropSoft(){if(TAB==='drop')renderDrop()}
+function renderDrop(){const el=$('#dropB');if(!el)return;const d=W.d,me=S.prof[S.me]||{};
+  $('#dCoins').innerHTML=`${COIN}${d?coinFmt(d.coins):'…'}`;
+  if(!d){const h='<p class="empty">Загружаем кошелёк…</p>';if(h!==dropHTML)el.innerHTML=dropHTML=h;return}
+  const next=(dayNo()+1)*86400e3-MSK-Date.now(),hh=Math.floor(next/3600e3),mm=Math.floor(next%3600e3/60e3);
+  const inv=Object.keys(d.inv||{}).filter(k=>d.inv[k]),cs=inv.filter(x=>x.startsWith('c:')),ps=inv.filter(x=>x.startsWith('p:'));
+  const h=`<div class="dme"><span class="dmen">${nmH(S.me)}</span><small>Так вас видят в чатах</small></div>
+    <div class="ddaily"><span class="ddi">🎁</span><span><b>Ежедневно ${DAILY} койнов</b><small>${Number(d.day)>=dayNo()?`Сегодня уже получены · следующие через ${hh} ч ${mm} мин`:'Начисляем…'}</small></span></div>
+    <div class="dcases">${CASES.map(c=>`<button type="button" class="dcase" data-case="${c.id}" style="--cg:${c.grad}"><span class="dci">${c.icon}</span><b>${esc(c.name)}</b><span class="dpr">${COIN}${c.price}</span></button>`).join('')}</div>
+    <p class="dsoon">Скоро будут новые кейсы</p>
+    <div class="sec"><h3>Мои вещи</h3>${inv.length?`${cs.length?`<div class="dinv">${cs.map(id=>{const v=id.slice(2),on=me.nc===v;return `<button type="button" class="dit${on?' on':''}" data-eq="${esc(id)}">${itemArt(id)}<small>${esc(NCOL[v]?NCOL[v][0]:v)}</small>${on?'<i>надето</i>':''}</button>`}).join('')}</div>`:''}
+      ${ps.length?`<div class="dinv">${ps.map(id=>{const v=id.slice(2),on=me.pfx===v;return `<button type="button" class="dit${on?' on':''}" data-eq="${esc(id)}">${itemArt(id)}<small>${esc(PFX[v]||v)}</small>${on?'<i>надето</i>':''}</button>`}).join('')}</div>`:''}<p class="mute sm">Нажмите, чтобы надеть или снять.</p>`
+      :'<p class="mute sm">Пока пусто. Откройте кейс — выпавшие цвета и префиксы появятся здесь.</p>'}</div>
+    ${walletCloud()?'':'<p class="mute sm" style="margin:0 18px">В этом режиме койны хранятся только на этом устройстве.</p>'}`;
+  if(h!==dropHTML)el.innerHTML=dropHTML=h}
+function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const tot=cs.items.reduce((a,x)=>a+x[1],0),coins=W.d?Number(W.d.coins)||0:0;
+  sheet(`<div class="dch" style="--cg:${cs.grad}"><span>${cs.icon}</span><b>${esc(cs.name)}</b></div>
+    <p class="mute sm">Что может выпасть. Если вещь уже есть — вернём ${cs.dup} койнов.</p>
+    <div class="dlist">${cs.items.slice().sort((a,b)=>a[1]-b[1]).map(([it,w])=>{const r=rarity(cs,it);return `<div class="dli r-${r[0]}">${itemArt(it)}<span><b>${esc(itemLabel(it))}</b><small>${r[1]} · ${(w/tot*100).toFixed(w/tot<.1?1:0)}%</small></span></div>`}).join('')}</div>
+    <button type="button" class="btn" data-a="go" style="width:100%;margin-top:12px"${coins<cs.price?' disabled':''}>Открыть за ${COIN}${cs.price}</button>${coins<cs.price?`<p class="mute sm" style="text-align:center;margin-top:6px">Не хватает ${coinFmt(cs.price-coins)} койнов</p>`:''}`,
+  a=>{if(a==='go'){sheetClose();openCase(cs)}})}
+{const pg=document.createElement('section');pg.className='page';pg.id='drop';pg.innerHTML=`<div class="vh"><h2>Лео дроп</h2><span class="dcoins" id="dCoins">${COIN}…</span></div><div class="sbody" id="dropB"></div>`;
+  const pp=$('#vPeople');pp.parentNode.insertBefore(pg,pp.nextSibling);
+  const b=document.createElement('button');b.dataset.tab='drop';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 6h18v3H3zM12 6v14"/><path d="M12 6c-1.5-3-5-3-5-.5S10 6 12 6zM12 6c1.5-3 5-3 5-.5S14 6 12 6z"/></svg>Лео дроп<span class="tb" id="tbDrop"></span>';
+  const pb=document.querySelector('#tabbar [data-tab=people]');pb.parentNode.insertBefore(b,pb.nextSibling);
+  const sp=document.createElement('div');sp.className='ov dspin';sp.id='dspin';sp.hidden=true;document.body.appendChild(sp);
+  pg.addEventListener('click',e=>{const c=e.target.closest('[data-case]');if(c){openCaseSheet(c.dataset.case);return}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq)});
+  sp.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;
+    if(k==='close'){spinAbort();return}if(k==='again'){const cs=CASES.find(c=>c.id===$('#dres').dataset.cs);spinAbort();if(cs)setTimeout(()=>openCase(cs),120);return}
+    equip(k);spinAbort()});
+  setInterval(()=>{if(W.d&&Number(W.d.day)<dayNo())walletDaily();if(TAB==='drop'&&!W.spin){dropHTML='';renderDrop()}},60e3)}
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
@@ -2770,7 +2905,7 @@ async function go(mode,impl){
   if(mode==='cloud'){try{const pc=LS.get('profC:'+S.me,null);if(pc&&typeof pc==='object'){for(const [k,v] of Object.entries(pc))if(!S.prof[k])S.prof[k]=cleanProf(v);S.people=S.people&&S.people.length?S.people:Object.keys(pc)}
     const cc=LS.get('chatsC:'+S.me,null);if(Array.isArray(cc)&&cc.length&&!S.chats.length){S.chats=cc.filter(visible);S.loaded=true;listHTML='';renderList()}}catch(e){}}
   const t=setTimeout(()=>{if(!S.loaded)note('Не удаётся связаться с хранилищем — проверьте сеть.')},10000);
-  let first=true;
+  let first=true;try{walletStart()}catch(e){}
   unsubChats=api.chats(chatsCb=(list,cache)=>{
     if(!cache){S.loaded=true;clearTimeout(t);note('')}
     list=list.filter(visible);S.chats=list;try{pingCheck(list,cache)}catch(e){}peopleSync();
