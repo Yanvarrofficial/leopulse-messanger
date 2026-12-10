@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-1vgPnLYtSpnPiIg6fPg0avDT7xN69Jcre1/oM8ylQjo=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-LPutlY2m6h+XSK0VhfdIJGdI8NIaci6g3Wx3w9Z9d6o=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1031,7 +1031,7 @@ const may=p=>S.mode!=='cloud'||isAdm(S.me)||S.isOwner||uperm(S.me,p);
 const deny=p=>{toast('Администратор запретил вам '+UPN[p]+'.');return true};
 const limited=id=>UPERMS.some(([k])=>!uperm(id,k));
 const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
-function cleanProf(d){d=d||{};const link=str(d.link,200);return{seen:Number(d.seen)||0,name:str(d.name,40),photo:okPhoto(d.photo),bio:str(d.bio,140),pron:str(d.pron,24),uname:/^[A-Za-z0-9_]{3,24}$/.test(d.uname||'')?d.uname:'',bday:/^(\d{4}-|--)\d{2}-\d{2}$/.test(d.bday||'')?d.bday:'',city:str(d.city,40),link:/^https:\/\/[^\s<>"']+$/.test(link)?link:'',st:typeof d.st==='string'&&STE.includes(d.st)?d.st:'',dnd:d.dnd===true,nc:typeof d.nc==='string'&&/^[a-z]{2,12}$/.test(d.nc)?d.nc:'',pfx:typeof d.pfx==='string'&&/^[A-Z]{2,12}$/.test(d.pfx)?d.pfx:'',priv:{seen:d.priv&&d.priv.seen==='none'?'none':'all',photo:d.priv&&d.priv.photo==='none'?'none':'all'}}}
+function cleanProf(d){d=d||{};const link=str(d.link,200);return{seen:Number(d.seen)||0,name:str(d.name,40),photo:okPhoto(d.photo),bio:str(d.bio,140),pron:str(d.pron,24),uname:/^[A-Za-z0-9_]{3,24}$/.test(d.uname||'')?d.uname:'',bday:/^(\d{4}-|--)\d{2}-\d{2}$/.test(d.bday||'')?d.bday:'',city:str(d.city,40),link:/^https:\/\/[^\s<>"']+$/.test(link)?link:'',st:typeof d.st==='string'&&STE.includes(d.st)?d.st:'',dnd:d.dnd===true,guest:d.guest===true,nc:typeof d.nc==='string'&&/^[a-z]{2,12}$/.test(d.nc)?d.nc:'',pfx:typeof d.pfx==='string'&&/^[A-Z]{2,12}$/.test(d.pfx)?d.pfx:'',priv:{seen:d.priv&&d.priv.seen==='none'?'none':'all',photo:d.priv&&d.priv.photo==='none'?'none':'all'}}}
 function nm(id){if(id==='system')return 'Leopulse';if(id==='leo-ai')return 'Лео ИИ';const pf=S.prof[id];if(pf&&pf.name)return pf.name;if(id===S.me)return S.mode==='cloud'?(S.names[id]||'Вы'):'Вы';return S.names[id]||'Участник'}
 const msrc=m=>{const v=String(m.media||'');if(/^[A-Za-z0-9_-]{8,64}$/.test(v))return '/_blob/'+v;if(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v))return v;return ''};
 const kindLabel=m=>({poll:'📊 '+String(m.q||'Опрос').slice(0,80),photo:'Фото',video:m.round?'Кружочек':'Видео',sticker:'Стикер',gif:'GIF',voice:'Голосовое сообщение',call:m.video?'Видеозвонок':'Звонок'})[m.kind]||'';
@@ -1863,7 +1863,7 @@ $('#acBtn').onclick=()=>startCall(false);$('#vcBtn').onclick=()=>startCall(true)
    The signal carries no authority: receivers only re-fetch what storage says. */
 let admKey='';
 function applyAdmCfg(d){d=d||{};const k=JSON.stringify([d.owner,d.users,d.admins,d.words]);if(k===admKey)return;admKey=k;
-  S.adm={owner:typeof d.owner==='string'?d.owner:'',users:d.users&&typeof d.users==='object'?d.users:{},admins:d.admins&&typeof d.admins==='object'?d.admins:{},words:Array.isArray(d.words)?d.words:[]};setFRW();
+  S.adm={owner:typeof d.owner==='string'?d.owner:'',users:d.users&&typeof d.users==='object'?d.users:{},admins:d.admins&&typeof d.admins==='object'?d.admins:{},words:Array.isArray(d.words)?d.words:[]};setFRW();try{checkKick()}catch(e){}
   if(S.isOwner&&!S.readOnly&&S.adm.owner!==S.me&&!adminClaim){adminClaim=true;api.setAdmin({owner:S.me}).catch(()=>{})}
   applyBan();applyAdminUI();if(muted(S.me)||banned(S.me)){try{ta().blur()}catch(e){}stopTyping();$('#panel').hidden=true}
   rows.clear();col.textContent='';stHTML='';listHTML='';sched('list','msgs');if(!$('#adm').hidden)renderAdmin()}
@@ -1925,7 +1925,7 @@ async function saveProfile(p){
   if(S.mode==='local'){const cur={...(S.prof.me||{}),...p};S.prof.me=cur;if(!LS.set('lprof',cur)){toast('Память браузера заполнена.');return false}stHTML='';headHTML='';listHTML='';renderStatus();sched('list','msgs');renderSet();return true}
   const prev=S.prof[S.me]||{};S.prof[S.me]={...prev,...p};stHTML='';headHTML='';listHTML='';renderStatus();sched('list','msgs');renderSet();
   const ok=await w(api.saveProfile(p));if(ok===null){S.prof[S.me]=prev;renderStatus();sched('list','msgs');renderSet();return false}return true}
-async function editName(){if(!canProfile())return;
+async function editName(){if(!canProfile()||guestNo('менять имя'))return;
   const v=await ask({title:'Ваше имя',text:'Так вас будут видеть все в мессенджере. Оставьте пустым, чтобы вернуть имя из аккаунта Claude.',input:true,value:(S.prof[S.me]||{}).name||'',ok:'Сохранить',ph:'Имя',allowEmpty:true});
   if(v===null||v===undefined)return;const name=String(v===true?'':v).trim().slice(0,40);if(await saveProfile({name}))toast(name?'Имя обновлено':'Вернули имя из аккаунта')}
 async function avatarData(f){
@@ -1960,7 +1960,7 @@ $('#prf').addEventListener('click',async e=>{if(performance.now()-prfAt<450)retu
   if(k==='addc')addContact(u);if(k==='unc'){if(await ask({title:'Удалить из контактов?',text:nm(u)+' пропадёт из списка контактов. Переписка останется.',ok:'Удалить',danger:true}))delContact(u)}
   if(k==='call'||k==='video'){setTab('chats');await openDM(u);setTimeout(()=>startCall(k==='video'),350)}});
 let peYear=false;
-function openPE(){const p=S.prof[S.me]||{};$('#peName').value=p.name||'';$('#peU').value=p.uname||'';$('#peP').value=p.pron||'';$('#peBio').value=p.bio||'';
+function openPE(){const p=S.prof[S.me]||{};$('#peName').value=p.name||'';$('#peName').readOnly=isGuest();$('#peName').title=isGuest()?'Гостям нельзя менять имя':'';$('#peU').value=p.uname||'';$('#peP').value=p.pron||'';$('#peBio').value=p.bio||'';
   const b=p.bday||'';peYear=b.startsWith('--');$('#peB').value=b?(peYear?'2000'+b.slice(1):b):'';$('#peY').setAttribute('aria-checked',peYear);
   $('#peC').value=p.city||'';$('#peL').value=p.link||'';$('#peAv').innerHTML=ava(nm(S.me),S.me);peCount();peChips();peUcheck();$('#pe').hidden=false;setTimeout(()=>$('#peName').focus(),40)}
 function peCount(){$('#peBc').textContent=$('#peBio').value.length+'/140'}
@@ -1976,7 +1976,7 @@ $('#peAv').onclick=()=>{if(canProfile())$('#pfile').click()};
 $('#peX').onclick=()=>{$('#pe').hidden=true};$('#pe').addEventListener('click',e=>{if(e.target.id==='pe')$('#pe').hidden=true});
 $('#pef').addEventListener('submit',async e=>{e.preventDefault();if(!peUcheck()){$('#peU').focus();return}
   const link=$('#peL').value.trim();if(link&&!/^https:\/\/[^\s<>"']+$/.test(link)){toast('Ссылка должна начинаться с https://');$('#peL').focus();return}
-  const bd=$('#peB').value;const p={name:$('#peName').value.trim().slice(0,40),uname:$('#peU').value.trim().replace(/^@/,''),pron:$('#peP').value.trim().slice(0,24),bio:$('#peBio').value.trim().slice(0,140),
+  const bd=$('#peB').value;const p={name:isGuest()?String((S.prof[S.me]||{}).name||''):$('#peName').value.trim().slice(0,40),uname:$('#peU').value.trim().replace(/^@/,''),pron:$('#peP').value.trim().slice(0,24),bio:$('#peBio').value.trim().slice(0,140),
     bday:/^\d{4}-\d{2}-\d{2}$/.test(bd)?(peYear?'--'+bd.slice(5):bd):'',city:$('#peC').value.trim().slice(0,40),link};
   const fr=fraud(p.bio+' '+p.link);if(fr.filter(k=>k!=='gos').length){toast('В «О себе» есть фразы, похожие на мошеннические. Измените текст.');return}
   if(window.leoUname&&p.uname&&p.uname.toLowerCase()!==String((S.prof[S.me]||{}).uname||'').toLowerCase()){try{await window.leoUname.claim(p.uname.toLowerCase(),String((S.prof[S.me]||{}).uname||'').toLowerCase())}catch(x){toast(String(x&&x.message||x)==='taken'?'Имя @'+p.uname+' уже занято':'Не удалось сохранить имя пользователя');return}}
@@ -2026,7 +2026,7 @@ function renderAdmin(){
       (!l.length?`<p class="empty">${S.susDone?'Подозрительных сообщений не найдено.':'Сюда автоматически приходят подозрительные сообщения: просьбы кодов, паролей, данных карты, переводов, а также отправленные коды и номера карт. Кнопка выше ещё раз просматривает последние 300 сообщений каждого чата.'}</p>`:
        l.map(x=>`<button class="arow" data-r="${esc(x.id)}">${S.handled[x.id]?'':'<i class="rnew" aria-label="Новое"></i>'}${ava(nm(x.author),x.author)}<span class="ai"><b>${esc(nm(x.author))}</b><small>${esc(chatLabel(x.chat))} · ${esc(fmtShort(x.at))}${x.cats.map(k=>`<span class="chip f">${esc(FRL[k]||k)}</span>`).join('')}${S.handled[x.id]?'<span class="chip">решено</span>':''}</small><span class="snip">${esc(x.text.slice(0,120))}</span></span></button>`).join(''))}
   else if(S.aTab==='ppl'){const l=ppl.filter(i=>!q||nm(i).toLowerCase().includes(q)).sort((a,b)=>(a===S.me?-1:b===S.me?1:0)||(banned(b)-banned(a))||(online(b)-online(a))||nm(a).localeCompare(nm(b),'ru'));
-    h=l.length?l.map(i=>`<button class="arow" data-u="${esc(i)}">${ava(nm(i),i)}<span class="ai"><b>${esc(nm(i))}${i===S.me?' (вы)':''}</b><small>${seenText(i)}${pStatus(i)}</small></span></button>`).join(''):'<p class="empty">Никого не нашлось</p>'}
+    h=l.length?l.map(i=>`<button class="arow" data-u="${esc(i)}">${ava(nm(i),i)}<span class="ai"><b>${esc(nm(i))}${i===S.me?' (вы)':''}${(S.prof[i]||{}).guest?'<span class="chip">гость</span>':''}</b><small>${seenText(i)}${pStatus(i)}</small></span></button>`).join(''):'<p class="empty">Никого не нашлось</p>'}
   else{const l=grp.filter(c=>!q||cname(c).toLowerCase().includes(q));
     h=l.length?l.map(c=>`<button class="arow" data-g="${esc(c.id)}">${ava(cname(c),c.id)}<span class="ai"><b>${esc(cname(c))}</b><small>${esc(c.lastText?'последнее: '+fmtShort(c.lastAt):'нет сообщений')}</small></span></button>`).join(''):'<p class="empty">Групп нет</p>'}
   $('#aList').innerHTML=noEd+h;adminBadge()}
@@ -2040,7 +2040,7 @@ function openPerson(uid){S.apU={u:uid};const me=uid===S.me,pf=S.prof[uid]||{},b=
   if(!prot){
     if(me||canA('profile'))h+=SR('name',IC.name,'Изменить имя',pf.name?'Сейчас: '+esc(pf.name):'Сейчас имя из аккаунта Claude')+SR('photo',IC.photo,'Поставить фото')+(pf.photo?SR('unphoto',IC.del,'Удалить фото','',true):'');
     if(!me&&canA('mute'))h+=SR('uperms',IC.shield,'Права пользователя',limited(uid)?'Ограничено: '+UPERMS.filter(([k])=>!uperm(uid,k)).map(([k])=>UPN[k]).join(', '):'Писать, смотреть, медиа, звонки…')+SR('mute',IC.mute,m?'Разрешить писать':'Запретить писать',m?'':'Сможет читать, но не писать');
-    if(!me&&canA('ban'))h+=SR('ban',IC.ban,b?'Разблокировать':'Заблокировать',b?'':'Увидит экран блокировки, его сообщения скроются',!b);
+    if(!me&&canA('ban'))h+=SR('ban',IC.ban,b?'Разблокировать':'Заблокировать',b?'':'Увидит экран блокировки, его сообщения скроются',!b)+SR('kick',IC.clear,'Выкинуть из аккаунта',pf.guest?'Гость потеряет аккаунт и войдёт заново':'Придётся войти заново',true);
     if(!me&&canA('delete'))h+=SR('purge',IC.del,'Удалить все его сообщения','Во всех чатах, без возврата',true);
     if(!me&&S.isOwner)h+=isAdm(uid)?SR('perms',IC.shield,'Права администратора','Что ему можно делать')+SR('rmadm',IC.shield,'Снять с админов','',true):SR('mkadm',IC.shield,'Сделать администратором','Получит доступ к админ-панели')}
   $('#apA').innerHTML=h;$('#ap').hidden=false}
@@ -2077,6 +2077,8 @@ async function adminAct(k){const x=S.apU||{},u=x.u,g=x.g;$('#ap').hidden=true;
   if(k==='unphoto'){if(u===S.me){await saveProfile({photo:''});return}if(await wa(api.saveProfileFor(u,{photo:''}))!==null)toast('Фото удалено');return}
   if(k==='mute'){const m=muted(u);let reason='';if(!m){const v=await ask({title:'Запретить писать?',text:nm(u)+' сможет читать, но не сможет отправлять сообщения. Причину увидит только он (можно оставить пустой).',input:true,ok:'Запретить',danger:true,ph:'Причина',allowEmpty:true});if(v===null||v===undefined)return;reason=String(v===true?'':v).slice(0,200)}
     if(await wa(api.setAdmin({users:{[u]:{mute:!m,perms:{write:m},reason:m?'':reason,at:Date.now()}}}))!==null)toast(m?'Снова может писать':'Запрет установлен');return}
+  if(k==='kick'){if(!await ask({title:'Выкинуть '+nm(u)+' из аккаунта?',text:(S.prof[u]||{}).guest?'Это гостевой аккаунт: после выхода он пропадёт, человеку придётся зарегистрироваться заново.':'Его выкинет со всех устройств, нужно будет войти заново.',ok:'Выкинуть',danger:true}))return;
+    if(await wa(api.setAdmin({users:{[u]:{kick:Date.now(),at:Date.now()}}}))!==null)toast('Готово: '+nm(u)+' выйдет из аккаунта');return}
   if(k==='ban'){const b=banned(u);let reason='';if(!b){const v=await ask({title:'Заблокировать '+nm(u)+'?',text:'Он увидит экран блокировки, его сообщения скроются у всех. Причину увидит только он.',input:true,ok:'Заблокировать',danger:true,ph:'Причина',allowEmpty:true});if(v===null||v===undefined)return;reason=String(v===true?'':v).slice(0,200)}
     if(await wa(api.setAdmin({users:{[u]:{ban:!b,mute:false,reason:b?'':reason,at:Date.now()}}}))!==null)toast(b?'Разблокирован':'Заблокирован');return}
   if(k==='purge'){if(!await ask({title:'Удалить все сообщения '+nm(u)+'?',text:'Сообщения пропадут во всех чатах у всех участников. Это нельзя отменить.',ok:'Удалить',danger:true}))return;
@@ -2118,6 +2120,11 @@ function chatAdm(c,u=S.me){if(!c)return false;if(S.mode==='local')return true;if
 function canDel(m,c){if(!m||m.author==='system'&&!S.isOwner)return false;if(S.mode==='local'||m.author===S.me)return true;
   if(S.isOwner||canA('delete'))return true;if(!c)return false;if(isAI(c))return true;
   if(isDM(c)||isSaved(c))return false;return c.createdBy===S.me||(Array.isArray(c.admins)&&c.admins.includes(S.me))}
+/* гостевой аккаунт (без почты): ограничения */
+const isGuest=()=>!!(window.leoAuth&&window.leoAuth.guest&&window.leoAuth.guest());
+function guestNo(what){if(!isGuest())return false;toast('Гостевой аккаунт: нельзя '+what+'. Зарегистрируйтесь с почтой, чтобы снять ограничения.');return true}
+function checkKick(){const k=Number(((S.adm.users||{})[S.me]||{}).kick)||0;if(!k||!window.leoAuth||!window.leoAuth.signedAt)return;const at=window.leoAuth.signedAt();
+  if(at&&k>at){toast('Администратор вышел из вашего аккаунта. Войдите заново.');setTimeout(async()=>{try{await window.leoAuth.signOut()}catch(e){}location.reload()},1500)}}
 function canPost(c){if(!c)return true;if(isChan(c))return chatAdm(c);if(isGroup(c)&&c.adminsOnly)return chatAdm(c);return true}
 const canPin=c=>!!c&&(isDM(c)||isSaved(c)||chatAdm(c)||(isGroup(c)&&!c.adminsOnly));
 const lsSet=k=>new Set(Array.isArray(LS.get(k,[]))?LS.get(k,[]):[]);
@@ -2301,7 +2308,7 @@ function sweepExpired(list){const now=Date.now(),c=curChat();for(const m of list
 setInterval(()=>{if(S.cur&&S.msgs.some(m=>(m.exp&&m.exp<=Date.now())||(m.sched&&m.at<=Date.now()+1000&&m.at>Date.now()-25000)))sched('msgs')},10000);
 
 /* ---------- channels, groups, roles, topics ---------- */
-async function newChannel(){closeMenus();if(S.readOnly||!api)return;if(!may('groups')){deny('groups');return}
+async function newChannel(){closeMenus();if(S.readOnly||!api||guestNo('создавать каналы'))return;if(!may('groups')){deny('groups');return}
   const name=await ask({title:'Новый канал',text:'Писать в канал сможете только вы и назначенные администраторы, остальные — читать и ставить реакции.',input:true,ph:'Название канала',ok:'Создать'});
   if(!name)return;const now=Date.now();const id=await w(api.addChat({type:'channel',name:name.slice(0,60),createdBy:S.me,admins:[],createdAt:now,lastAt:now,lastText:'',lastBy:''}));if(id)openChat(id)}
 function inviteLink(id){let base=location.href.split('#')[0];if(!/^https?:/.test(base))base='';return base?base+'#join='+encodeURIComponent(id):''}
@@ -2950,8 +2957,8 @@ function tradesHTML(){if(!trOn())return '<p class="mute sm">Обмен веща�
       <div class="dbtn"><span class="mute sm">ждём ответа</span><button type="button" class="btn kwb" data-dx="can:${esc(t.id)}">Отменить</button></div></div>`).join('')}
     ${!inc.length&&!out.length?'<p class="mute sm">Открытых обменов нет.</p>':''}`}
 const NT={peer:null,pw:null,gi:[],wi:[],gc:0,wc:0};
-async function newTrade(){const v=await ask({title:'Обмен с кем?',text:'Впишите @имя пользователя.',input:true,ok:'Дальше',ph:'@username'});if(!v||v===true)return;
-  const uid=await findUser(String(v));if(!uid){toast('Пользователь не найден');return}if(uid===S.me){toast('С собой меняться нельзя');return}
+async function newTrade(){if(guestNo('меняться'))return;const v=await ask({title:'Обмен с кем?',text:'Впишите @имя пользователя.',input:true,ok:'Дальше',ph:'@username'});if(!v||v===true)return;
+  const uid=await findUser(String(v));if(!uid){toast('Пользователь не найден');return}if(uid===S.me){toast('С собой меняться нельзя');return}if((S.prof[uid]||{}).guest){toast('Это гостевой аккаунт — с ним меняться нельзя');return}
   let pw=null;try{pw=await api.wallet.get(uid)}catch(e){}if(!pw){toast(nm(uid)+' ещё не заходил в Лео дроп');return}
   Object.assign(NT,{peer:uid,pw,gi:[],wi:[],gc:0,wc:0});drawTrade()}
 function drawTrade(){const mine=invOf(W.d),theirs=invOf(NT.pw),my=Number(W.d.coins)||0,th=Number(NT.pw.coins)||0;
@@ -2973,7 +2980,7 @@ function drawTrade(){const mine=invOf(W.d),theirs=invOf(NT.pw),my=Number(W.d.coi
     if(await w(api.wallet.trades.create(id,t))!==null){sheetClose();toast('Предложение отправлено');try{window.leoPush&&window.leoPush.notify({chat:'',kind:'msg',text:'🤝 Предложение обмена в Лео дроп'})}catch(e){}}},'Отмена')}
 async function tradeAct(k,id){const t=TR.list.find(x=>x.id===id);if(!t)return;
   if(k==='dec'||k==='can'){if(await w(api.wallet.trades.setState(id,k==='dec'?'declined':'cancelled'))!==null)toast(k==='dec'?'Обмен отклонён':'Обмен отменён');return}
-  if(k!=='acc')return;const me=W.d;let them=null;try{them=await api.wallet.get(t.from)}catch(e){}
+  if(k!=='acc')return;if(guestNo('меняться'))return;const me=W.d;let them=null;try{them=await api.wallet.get(t.from)}catch(e){}
   const has=(d,l)=>(l||[]).every(x=>(d.inv||{})[x]),lacks=(d,l)=>(l||[]).every(x=>!(d.inv||{})[x]);
   if(!me||!them||!has(them,t.gi)||!has(me,t.wi)||(Number(them.coins)||0)<t.gc||(Number(me.coins)||0)<t.wc){toast('Обмен уже невозможен: у кого-то нет этих вещей или койнов');return}
   if(!lacks(me,t.gi)||!lacks(them,t.wi)){toast('У одного из вас уже есть вещь из обмена');return}
@@ -3253,7 +3260,7 @@ function renderSet(){
   document.querySelectorAll('#sWp button').forEach(b=>b.classList.toggle('on',b.dataset.v===SET.wp));
   $('#sFs').value=SET.fs;if(!document.documentElement.style.getPropertyValue('--fs')&&SET.fs===16){}$('#sFsO').textContent=SET.fs+' пт';
   {const my=S.prof[S.me]||{};$('#sStE').textContent=my.st||'';$('#sStV').textContent=my.st?'Показывается рядом с именем':'Не выбран';$('#sDnd').setAttribute('aria-checked',String(!!my.dnd));$('#sPin').setAttribute('aria-checked',String(!!LS.get('pin','')))}
-  if(window.leoAuth)$('#sAccE').textContent=window.leoAuth.label()||'';try{renderPushSet()}catch(e){}
+  if(window.leoAuth){$('#sAccE').textContent=window.leoAuth.label()||'';const gu=isGuest();$('#sOut').hidden=gu;if(gu)$('#sAccE').textContent='Гостевой аккаунт (без почты). Нельзя менять имя, создавать каналы, меняться в Лео дропе, ставить код-пароль и выходить из аккаунта.'}try{renderPushSet()}catch(e){}
   {const v=$('#sVer');if(v)v.textContent='Версия 10.12 · ИИ: '+(aiOn()?'подключён':window.LEO_CONFIG&&window.LEO_CONFIG.aiUrl?'есть адрес, ждём входа':'нет адреса в firebase-config.js')}
   $('#sAnim').setAttribute('aria-checked',SET.anim);$('#sEnter').setAttribute('aria-checked',SET.enter);
   const n=S.mode==='cloud'?nm(S.me):'Вы';
@@ -3294,11 +3301,11 @@ $('#sTour').onclick=()=>openTour();
 $('#sSt').onclick=()=>{if(canProfile())openStatus()};
 $('#sDnd').onclick=async()=>{if(!canProfile())return;const v=!(S.prof[S.me]||{}).dnd;if(await saveProfile({dnd:v}))toast(v?'Режим «Не беспокоить» включён':'Режим «Не беспокоить» выключен')};
 $('#sPriv').onclick=()=>{if(canProfile())openPrivacy()};
-$('#sPin').onclick=()=>{if(LS.get('pin',''))lockShow('off');else lockShow('set')};
+$('#sPin').onclick=()=>{if(LS.get('pin',''))lockShow('off');else if(!guestNo('ставить код-пароль'))lockShow('set')};
 $('#sSaved').onclick=()=>openSaved();
 $('#sPush').onclick=()=>pushToggle();$('#sPd').onclick=()=>openPushDiag();
 $('#sSnd').onclick=()=>{SET.snd=SET.snd===false;applySet();renderPushSet();if(SET.snd!==false)pingTone()};
-if(window.leoAuth){$('#sAcc').hidden=false;$('#sAccE').textContent=window.leoAuth.label()||'';$('#sOut').onclick=async()=>{if(await ask({title:'Выйти из аккаунта?',ok:'Выйти',danger:true})){await window.leoAuth.signOut();location.reload()}}}
+if(window.leoAuth){$('#sAcc').hidden=false;$('#sAccE').textContent=window.leoAuth.label()||'';if(isGuest()){$('#sOut').hidden=true;$('#sAccE').textContent='Гостевой аккаунт (без почты). Нельзя менять имя, создавать каналы, меняться в Лео дропе, ставить код-пароль и выходить из аккаунта.'}$('#sOut').onclick=async()=>{if(guestNo('выходить из аккаунта'))return;if(await ask({title:'Выйти из аккаунта?',ok:'Выйти',danger:true})){await window.leoAuth.signOut();location.reload()}}}
 applySet();
 if(FIRST||!LS.get('tour',0)){setTimeout(openTour,350)}
 

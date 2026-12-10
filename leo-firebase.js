@@ -210,7 +210,9 @@
     },
   };
   window.leoAuth = {
-    label: () => { const u = auth.currentUser; if (!u) return ''; const e = u.email || ''; return e.endsWith('@' + LOGIN_DOMAIN) ? 'Логин: ' + e.split('@')[0] : e; },
+    guest: () => !!(auth.currentUser && auth.currentUser.isAnonymous),
+    signedAt: () => { const u = auth.currentUser; const t = u && u.metadata && Date.parse(u.metadata.lastSignInTime || u.metadata.creationTime || ''); return t || 0; },
+    label: () => { const u = auth.currentUser; if (!u) return ''; if (u.isAnonymous) return 'Гостевой аккаунт (без почты)'; const e = u.email || ''; return e.endsWith('@' + LOGIN_DOMAIN) ? 'Логин: ' + e.split('@')[0] : e; },
     token: () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.reject(new Error('Нужно войти')),
     signOut: async () => { try { await fs.doc('presence/' + uid()).set({ chat: null, typing: false, updatedAt: 0 }); } catch (e) {} await auth.signOut(); },
   };
@@ -232,7 +234,7 @@
   .leo-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eef0f2;padding:4px;border-radius:14px;margin-bottom:12px}.leo-tabs button{height:38px;border:0;border-radius:10px;background:none;font-weight:500;font-size:14.5px;font-family:inherit;color:inherit;cursor:pointer}.leo-tabs button.on{background:#fff;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0/.1)}
   .leo-auth input{width:100%;height:48px;border:0;border-radius:14px;background:#eef0f2;color:#16181c;font-size:16px;font-family:inherit;padding:0 14px;margin:0 0 10px;box-sizing:border-box}
   .leo-go{width:100%;height:50px;border:0;border-radius:25px;background:linear-gradient(140deg,#4b525c,#2b2f36);color:#fff;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;margin-top:4px}.leo-go[disabled],.leo-g[disabled]{opacity:.6}
-  .leo-err{min-height:20px;color:#e5383b;font-size:14px;margin:8px 0 0}.leo-err.ok{color:#2f9e55}.leo-fg{border:0;background:none;color:inherit;opacity:.65;font:inherit;font-size:14px;margin-top:10px;cursor:pointer;text-decoration:underline}.leo-hint{font-size:12.5px;opacity:.6;margin:2px 0 10px;text-align:left}
+  .leo-err{min-height:20px;color:#e5383b;font-size:14px;margin:8px 0 0}.leo-err.ok{color:#2f9e55}.leo-guest{display:block;width:100%;margin-top:14px;height:44px;border-radius:22px;border:1.5px dashed currentColor;background:none;color:inherit;opacity:.75;font:inherit;font-weight:600;cursor:pointer}#leoGF{margin-top:12px}.leo-fg{border:0;background:none;color:inherit;opacity:.65;font:inherit;font-size:14px;margin-top:10px;cursor:pointer;text-decoration:underline}.leo-hint{font-size:12.5px;opacity:.6;margin:2px 0 10px;text-align:left}
   .leo-loading{opacity:.35}`;
   const LOGO = `<svg class="leo-logo" viewBox="0 0 64 64"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa1ab"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="112" y2="68"><stop offset="0" stop-color="#3a3f47"/><stop offset=".55" stop-color="#7c838e"/><stop offset="1" stop-color="#c9ced6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#tg)"/><g transform="translate(3 13) scale(.49)" fill="url(#lg)"><path d="M30 37 C19 38 10 33 6 23" stroke="url(#lg)" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M38 46 L26 54 L15 54M44 49 L38 61 L28 64M82 44 L95 52 L105 51M76 46 L84 58 L94 61" stroke="url(#lg)" stroke-width="8.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="59" cy="38" rx="29" ry="13"/><circle cx="39" cy="40" r="13.5"/><circle cx="81" cy="35" r="13.5"/><path d="M85 29 C89 22 93 19 98 18 L102 31 L89 41z"/><circle cx="98" cy="26" r="11"/><ellipse cx="107" cy="30" rx="6.5" ry="5.2"/><circle cx="92.5" cy="16" r="4.6"/><circle cx="101" cy="24" r="2" fill="#fff"/><path d="M26 6 20 17h5l-3 10L33 13h-5l3-7z" fill="#fff" stroke="#3a3f47" stroke-width="1.6"/><path d="M110 8 104 19h5l-3 10L117 15h-5l3-7z" fill="#fff" stroke="#3a3f47" stroke-width="1.6"/></g></svg>`;
   const GIC = '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -299,7 +301,13 @@
         <input id="leoP" type="password" placeholder="Пароль" autocomplete="current-password" minlength="6" required>
         <input id="leoP2" type="password" placeholder="Повторите пароль" autocomplete="new-password" hidden>
         <button class="leo-go" id="leoGo">Войти</button>
-      </form><button type="button" class="leo-fg" id="leoFg">Забыли пароль?</button><p class="leo-err" id="leoE" role="alert"></p></div>`;
+      </form><button type="button" class="leo-fg" id="leoFg">Забыли пароль?</button>
+      <button type="button" class="leo-guest" id="leoGu">Войти без почты</button>
+      <form id="leoGF" hidden><p class="leo-hint">Гостевой аккаунт: без почты и пароля. Нельзя менять имя, создавать каналы, меняться в Лео дропе, ставить код-пароль и выходить из аккаунта — выйдете, и аккаунт пропадёт.</p>
+        <input id="leoGN" placeholder="Ваше имя (потом не поменять)" maxlength="40" autocomplete="off">
+        <input id="leoGL" placeholder="Логин, например leo_2026" maxlength="24" autocapitalize="off" spellcheck="false" autocomplete="off">
+        <button class="leo-go" id="leoGGo">Войти как гость</button></form>
+      <p class="leo-err" id="leoE" role="alert"></p></div>`;
     document.body.appendChild(el);
     let mode = 'in';
     const $ = s => el.querySelector(s), err = (t, ok) => { $('#leoE').textContent = t || ''; $('#leoE').classList.toggle('ok', !!ok); }, busy = b => { $('#leoGo').disabled = b; $('#leoG').disabled = b; $('#leoFg').disabled = b; };
@@ -330,6 +338,21 @@
       catch (x) { if (x && x.code === 'auth/user-not-found') err('Если аккаунт с этой почтой есть, мы отправили письмо со ссылкой для нового пароля. Проверьте и папку «Спам».', true); else err(ERR[x && x.code] || 'Не удалось отправить письмо: ' + (x && x.message || x)); }
       busy(false);
     };
+    $('#leoGu').onclick = () => { const f = $('#leoGF'); f.hidden = !f.hidden; err(''); if (!f.hidden) $('#leoGN').focus(); };
+    $('#leoGF').addEventListener('submit', async e => {
+      e.preventDefault(); err('');
+      const name = $('#leoGN').value.trim(), login = $('#leoGL').value.trim().toLowerCase().replace(/^@/, '');
+      if (!name) { err('Напишите имя'); return; }
+      if (!/^[a-z0-9_]{3,24}$/.test(login)) { err('Логин: латиница, цифры и _, от 3 до 24 символов'); return; }
+      busy(true); $('#leoGGo').disabled = true; regBusy = true;
+      try {
+        const cr = await auth.signInAnonymously(), u = cr.user;
+        let taken = false; try { const x = await fs.doc('unames/' + login).get(); taken = x.exists && x.data().uid !== u.uid; } catch (x) {}
+        if (taken) { try { await u.delete(); } catch (x) { try { await auth.signOut(); } catch (y) {} } regBusy = false; err('Логин @' + login + ' уже занят — выберите другой'); busy(false); $('#leoGGo').disabled = false; return; }
+        try { localStorage.setItem('golub:pendReg', JSON.stringify({ uid: u.uid, name: name.slice(0, 40), uname: login })); } catch (x) {}
+        regBusy = false; enter(u);
+      } catch (x) { regBusy = false; err(x && x.code === 'auth/operation-not-allowed' ? 'Вход без почты выключен. Владельцу: Firebase → Authentication → Sign-in method → Anonymous → Enable' : ERR[x && x.code] || 'Ошибка: ' + (x && x.message || x)); busy(false); $('#leoGGo').disabled = false; }
+    });
     $('#leoF').addEventListener('submit', async e => {
       e.preventDefault(); err('');
       const raw = $('#leoL').value.trim(), pass = $('#leoP').value;
@@ -380,6 +403,7 @@
       catch (e) { if (String(e && e.message) === 'taken') { try { await u.delete(); } catch (x) {} const er = new Error('taken'); er.code = 'leo/uname-taken'; er.uname = nw.uname; throw er; } }
       add.name = nw.name; add.uname = nw.uname; }
     else if (!cur.name && u.displayName) add.name = String(u.displayName).slice(0, 40);
+    if (u.isAnonymous && cur.guest !== true) add.guest = true;
     if (!x || !x.exists || Object.keys(add).length) await ref.set({ ...cur, ...add, seen: Date.now() });
     if (isOwner()) { try { await fs.doc('admin/config').set({ owner: u.uid }, { merge: true }); } catch (e) {} }
     const un = String((add.uname || cur.uname || '')).toLowerCase();
