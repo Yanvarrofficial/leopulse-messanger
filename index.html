@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-Jiy4t5LdW/xJI2FYV+qS1Gzn6+t64Jylx2geaT8rueA=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-rhUMALogOqYcSPhRd01AVKE5FnQJeZHV3tyE82SSMPQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -290,6 +290,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .coin{display:inline-grid;place-items:center;width:1.15em;height:1.15em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c542 45%,#c8901a);color:#7a4d00;font-size:.72em;font-weight:900;margin-right:.3em;vertical-align:-.12em;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.5),0 1px 2px rgb(0 0 0/.25)}
 .npx{display:inline-block;font-size:.68em;font-weight:800;letter-spacing:.04em;padding:1px 5px;border-radius:6px;margin-right:5px;vertical-align:.12em;color:#fff;background:linear-gradient(135deg,#3a3f47,#7c838e);line-height:1.35}
 .dcoins{display:flex;align-items:center;font-weight:800;font-size:18px;background:var(--side);padding:6px 12px;border-radius:18px}
+.dmerow{display:flex;gap:10px;margin:6px 14px 12px;align-items:stretch}.dmerow .dme{margin:0;flex:1;min-width:0}.dclk{flex:none;width:92px;border-radius:18px;background:linear-gradient(135deg,#f7c948,#f59f00);color:#3a2600;display:grid;place-items:center;align-content:center;gap:0;padding:8px;font:inherit;border:0}.dclk span{font-size:26px}.dclk b{font-size:14px}.dclk small{font-size:11px;opacity:.8}
+.clkshop{display:grid;gap:8px}.clkup{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--side)}.clkup span{flex:1;min-width:0;display:grid}.clkup small{color:var(--mute)}.clkup .btn{padding:8px 12px;white-space:nowrap}
 .dme{margin:6px 14px 12px;padding:14px 16px;border-radius:18px;background:var(--side);display:grid;gap:2px}.dmen{font-size:20px;font-weight:700}.dme small{color:var(--mute)}
 .ddaily{display:flex;gap:12px;align-items:center;margin:0 14px 12px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,#f5c542 22%,var(--side)),var(--side))}.ddi{font-size:28px}.ddaily b{display:block}.ddaily small{color:var(--mute);font-size:12.5px}
 .dcases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px}
@@ -2903,7 +2905,7 @@ function renderLeoDrop(el){const d=W.d,me=S.prof[S.me]||{};
   if(!d){const h='<p class="empty">Загружаем кошелёк…</p>';if(h!==dropHTML)el.innerHTML=dropHTML=h;return}
   const next=(dayNo()+1)*86400e3-MSK-Date.now(),hh=Math.floor(next/3600e3),mm=Math.floor(next%3600e3/60e3);
   const inv=Object.keys(d.inv||{}).filter(k=>d.inv[k]),cs=inv.filter(x=>x.startsWith('c:')),ps=inv.filter(x=>x.startsWith('p:'));
-  const h=`<div class="dme"><span class="dmen">${nmH(S.me)}</span><small>Так вас видят в чатах</small></div>
+  const h=`<div class="dmerow"><div class="dme"><span class="dmen">${nmH(S.me)}</span><small>Так вас видят в чатах</small></div><button type="button" class="dclk" data-game="clicker"><span>🪙</span><b>Кликер</b><small>бесплатно</small></button></div>
     <div class="ddaily"><span class="ddi">🎁</span><span><b>Ежедневно ${DAILY} койнов</b><small>${Number(d.day)>=dayNo()?`Сегодня уже получены · следующие через ${hh} ч ${mm} мин`:'Начисляем…'}</small></span></div>
     <div class="dcases">${CASES.map(c=>`<button type="button" class="dcase" data-case="${c.id}" style="--cg:${c.grad}"><span class="dci">${c.icon}</span><b>${esc(c.name)}</b><span class="dpr">${COIN}${c.price}</span></button>`).join('')}</div>
     <div class="dacts"><button type="button" class="dact" data-dx="up"><span>⬆️</span><b>Апгрейд</b><small>Обменяй вещь на более редкую</small></button><button type="button" class="dact" data-dx="new"><span>🤝</span><b>Обмен</b><small>Меняйся вещами и койнами</small></button></div>
@@ -2926,7 +2928,7 @@ function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const
   const b=document.createElement('button');b.dataset.tab='drop';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 6h18v3H3zM12 6v14"/><path d="M12 6c-1.5-3-5-3-5-.5S10 6 12 6zM12 6c1.5-3 5-3 5-.5S14 6 12 6z"/></svg>Веселье<span class="tb" id="tbDrop"></span>';
   const pb=document.querySelector('#tabbar [data-tab=people]');pb.parentNode.insertBefore(b,pb.nextSibling);
   const sp=document.createElement('div');sp.className='ov dspin';sp.id='dspin';sp.hidden=true;document.body.appendChild(sp);
-  pg.addEventListener('click',e=>{const fs=e.target.closest('[data-fs]');if(fs){funSub(fs.dataset.fs);return}const so=e.target.closest('[data-sho]');if(so){shOpt(so.dataset.sho);return}const sn=e.target.closest('[data-shn]');if(sn){netAct(sn.dataset.shn);return}const sj=e.target.closest('[data-shj]');if(sj){netJoin(sj.dataset.shj);return}const gab=e.target.closest('[data-ga]');if(gab){gaAct(gab.dataset.ga);return}const lcb=e.target.closest('[data-lc]');if(lcb){lcAct(lcb.dataset.lc);return}const gd=e.target.closest('[data-gjd]');if(gd){gjPick(Number(gd.dataset.gjd));return}const gl=e.target.closest('[data-gjl]');if(gl){gjOpen(Number(gl.dataset.gjl));return}const gm=e.target.closest('[data-game]');if(gm){if(!gm.dataset.game)clkFlush();FUN.game=gm.dataset.game||null;dropHTML='';renderDrop();return}
+  pg.addEventListener('click',e=>{const fs=e.target.closest('[data-fs]');if(fs){funSub(fs.dataset.fs);return}const so=e.target.closest('[data-sho]');if(so){shOpt(so.dataset.sho);return}const sn=e.target.closest('[data-shn]');if(sn){netAct(sn.dataset.shn);return}const sj=e.target.closest('[data-shj]');if(sj){netJoin(sj.dataset.shj);return}const gab=e.target.closest('[data-ga]');if(gab){gaAct(gab.dataset.ga);return}const cu=e.target.closest('[data-clku]');if(cu){clkBuy(cu.dataset.clku);return}const lcb=e.target.closest('[data-lc]');if(lcb){lcAct(lcb.dataset.lc);return}const gd=e.target.closest('[data-gjd]');if(gd){gjPick(Number(gd.dataset.gjd));return}const gl=e.target.closest('[data-gjl]');if(gl){gjOpen(Number(gl.dataset.gjl));return}const gm=e.target.closest('[data-game]');if(gm){if(!gm.dataset.game)clkFlush();FUN.game=gm.dataset.game||null;dropHTML='';renderDrop();return}
     const x=e.target.closest('[data-dx]');if(x){const k=x.dataset.dx;if(k==='up'){openUpgrade();return}if(k==='new'){if(!trOn()){toast('Обмен работает на сайте Leopulse');return}newTrade();return}const [a,id]=k.split(':');tradeAct(a,id);return}
     const c=e.target.closest('[data-case]');if(c){openCaseSheet(c.dataset.case);return}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq)});
   sp.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;
@@ -3064,12 +3066,12 @@ const FUN={sub:LS.get('funSub','drop')==='games'?'games':'drop',game:null};
 function renderDrop(){const el=$('#dropB');if(!el)return;
   document.querySelectorAll('#fseg [data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs===FUN.sub));{const l=$('#gaLock'),t=gamesOk()?'':' 🔒';if(l&&l.textContent!==t)l.textContent=t}
   $('#dCoins').innerHTML=`${COIN}${W.d?coinFmt(W.d.coins):'…'}`;
-  if(FUN.sub==='games')return gamesOk()?renderGames(el):renderGamesLock(el);renderLeoDrop(el)}
-function funSub(s){FUN.sub=s;LS.set('funSub',s);if(s!=='games')clkFlush();dropHTML='';renderDrop();const b=$('#dropB');if(b)b.scrollTop=0}
+  if(FUN.sub==='games')return gamesOk()?renderGames(el):renderGamesLock(el);if(FUN.game==='clicker')return renderClicker(el);renderLeoDrop(el)}
+function funSub(s){FUN.sub=s;LS.set('funSub',s);if(FUN.game==='clicker'||s==='games'&&FUN.game==null)FUN.game=null;if(s!=='games')clkFlush();dropHTML='';renderDrop();const b=$('#dropB');if(b)b.scrollTop=0}
 
 /* ---------- Игры ---------- */
-const GAMES=[{id:'craft',icon:'⛏️',name:'Лео Крафт',sub:'Выживание и творчество · Ад и Край · по сети'},{id:'strike',icon:'🔫',name:'Лео Страйк',sub:'3D-шутер · с ботами, скоро по сети'},{id:'gj',icon:'🟨',name:'Geometry Jump',sub:'4 уровня · куб, корабль, шар, паук, волна'},{id:'clicker',icon:'🪙',name:'Кликер койнов',sub:'0,1 койна за клик · энергия восстанавливается'}];
-function renderGames(el){if(FUN.game==='clicker')return renderClicker(el);if(FUN.game==='strike'){const h=shLobbyHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='gj'){const h=gjLevelsHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='craft'){const h=lcHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}
+const GAMES=[{id:'craft',icon:'⛏️',name:'Лео Крафт',sub:'Выживание и творчество · Ад и Край · по сети'},{id:'strike',icon:'🔫',name:'Лео Страйк',sub:'3D-шутер · с ботами, скоро по сети'},{id:'gj',icon:'🟨',name:'Geometry Jump',sub:'4 уровня · куб, корабль, шар, паук, волна'}];
+function renderGames(el){if(FUN.game==='clicker')FUN.game=null;if(FUN.game==='strike'){const h=shLobbyHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='gj'){const h=gjLevelsHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='craft'){const h=lcHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}
   const h=`${gaBadge()}<div class="glist">${GAMES.map(g=>`<button type="button" class="gcard" data-game="${g.id}"><span class="gci">${g.icon}</span><span><b>${esc(g.name)}</b><small>${esc(g.sub)}</small></span><i>›</i></button>`).join('')}</div>
     <p class="dsoon">Скоро будут новые игры</p>`;
   if(h!==dropHTML)el.innerHTML=dropHTML=h}
@@ -3081,28 +3083,54 @@ const ctMs=d=>{const t=d&&d.ct;if(!t)return 0;if(typeof t==='number')return t;if
 function clkEnergy(){const d=W.d;if(!d)return 0;const ct=ctMs(d),base=d.ce==null?CLK.max:Number(d.ce);
   const now=Date.now()+CLK.off,el=ct?Math.max(0,now-ct-2000):1e12;return Math.max(0,Math.min(CLK.max,base+Math.floor(el/CLK.regen))-CLK.k)}
 function clkDust(){const d=W.d;return (Number(d&&d.cd)||0)+CLK.k}
-function renderClicker(el){const d=W.d;
-  const h=`<button type="button" class="gback" data-game="">‹ Все игры</button>
+const CLU={cl:[200,300,450,675,1013,1519,2278,3417,5126,7689],cs:[150,300,600,1200,2400,4800,9600,19200,38400,76800]};
+const clkLv=k=>Number(W.d&&W.d[k])||0;
+const clkRate=()=>{const l=clkLv('cl');return l?5*l:1};// десятые койна за клик
+const clkGap=()=>500-40*clkLv('cs');
+const coCost=()=>Math.round(500*Math.pow(2,clkLv('co')));
+const otMs=d=>{const t=d&&d.ot;if(!t)return 0;if(typeof t==='number')return t;if(typeof t.toMillis==='function')return t.toMillis();if(t.seconds!=null)return t.seconds*1000+Math.floor((t.nanoseconds||0)/1e6);return 0};
+function offPending(){const d=W.d,co=clkLv('co'),ot=otMs(d);if(!co||!ot)return 0;const el=Math.min(864e5,Math.max(0,Date.now()+CLK.off-ot-60000));return co*Math.floor(el/60000)}
+const f1=v=>(v/10).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
+function renderClicker(el){const d=W.d,cl=clkLv('cl'),cs=clkLv('cs'),co=clkLv('co'),coins=Number(d&&d.coins)||0;
+  const up=(k,ic,name,now,next,cost,max)=>`<div class="clkup"><b style="font-size:22px">${ic}</b><span><b>${name} · ур. ${k==='co'?co:k==='cl'?cl:cs}${max?' / 10':''}</b><small>${now}${next?' → '+next:''}</small></span>${cost==null?'<small>максимум</small>':`<button type="button" class="btn${coins<cost?' kwb':''}" data-clku="${k}">${COIN}${cost}</button>`}</div>`;
+  const h=`<button type="button" class="gback" data-game="">‹ Лео дроп</button>
     <div class="clk"><div class="clkbal"><span>Заработано в кликере сейчас</span><b id="clkGain">+0,0</b></div>
       <button type="button" class="clkb" id="clkB" aria-label="Нажать">${COIN}</button>
       <div class="clkfx" id="clkFx"></div>
       <div class="clken"><div class="clkbar"><i id="clkBar"></i></div><span id="clkEn"></span></div>
-      <p class="mute sm">Каждый клик — 0,1 койна. Нажимать можно не чаще раза в полсекунды. Энергия: ${CLK.max}, +1 каждые ${CLK.regen/1000} секунд. Набранное зачисляется на баланс сразу, как наберётся целый койн.</p></div>`;
+      <p class="mute sm">Клик — ${f1(clkRate())} койна, не чаще раза в ${clkGap()} мс. Энергия: ${CLK.max}, +1 каждые ${CLK.regen/1000} секунд.</p></div>
+    ${co?`<div class="sec"><h3>💤 Оффлайн заработок</h3><div class="clkup"><span><b id="offV">+0,0</b><small>${f1(co)} койна в минуту, копится до 24 часов</small></span><button type="button" class="btn" data-clku="claim">Забрать</button></div></div>`:''}
+    <div class="sec"><h3>🛒 Магазин прокачки</h3><div class="clkshop">
+      ${up('cl','🪙','Койнов за клик',f1(clkRate()),cl<10?f1(5*(cl+1)):'',cl<10?CLU.cl[cl]:null,1)}
+      ${up('cs','⚡','Скорость клика',clkGap()+' мс',cs<10?(500-40*(cs+1))+' мс':'',cs<10?CLU.cs[cs]:null,1)}
+      ${up('co','💤','Оффлайн заработок',co?f1(co)+' в минуту':'нет',f1(co+1)+' в минуту',coCost(),0)}
+    </div></div>`;
   if(h!==dropHTML){el.innerHTML=dropHTML=h;$('#clkB').addEventListener('pointerdown',clkTap)}clkUI()}
-function clkUI(){if(!$('#clkEn'))return;const e=clkEnergy(),d=W.d;if(d)$('#dCoins').innerHTML=`${COIN}${coinFmt(d.coins)}`;
+async function clkBuy(k){const d0=W.d;if(!d0)return;
+  // сначала отправляем клики, чтобы не спорить с ними за баланс
+  await clkFlush();for(let i=0;i<20&&CLK.busy;i++)await new Promise(r=>setTimeout(r,150));
+  const ts=()=>walletCloud()&&window.firebase&&firebase.firestore&&firebase.firestore.FieldValue?firebase.firestore.FieldValue.serverTimestamp():Date.now();
+  if(k==='claim'){const g=offPending();if(!g){toast('Пока ничего не накопилось');return}const d=W.d,tot=(Number(d.coins)||0)*10+(Number(d.cd)||0)+g;const nd={...d,coins:Math.floor(tot/10),cd:tot%10,ot:Date.now()};
+    try{await walletWrite(nd,{coins:nd.coins,cd:nd.cd,ot:ts()});toast('💤 +'+f1(g)+' койнов')}catch(e){console.warn(e);toast('Не удалось забрать')}return}
+  const d=W.d,coins=Number(d.coins)||0,lv=clkLv(k),cost=k==='cl'?CLU.cl[lv]:k==='cs'?CLU.cs[lv]:coCost();if(cost==null){toast('Уже максимальный уровень');return}
+  if(coins<cost){toast('Не хватает '+Math.ceil(cost-coins)+' койнов');return}
+  if(k==='co'&&offPending()>0)await clkBuy('claim');
+  const D=W.d,nd={...D,coins:(Number(D.coins)||0)-cost,[k]:lv+1},patch={coins:nd.coins,[k]:lv+1};if(k==='co'){nd.ot=Date.now();patch.ot=ts()}
+  try{await walletWrite(nd,patch);toast('Прокачано: уровень '+(lv+1));dropHTML='';renderDrop()}catch(e){console.warn(e);toast('Не удалось купить')}}
+function clkUI(){if(!$('#clkEn'))return;const e=clkEnergy(),d=W.d;{const o=$('#offV');if(o)o.textContent='+'+f1(offPending())}if(d)$('#dCoins').innerHTML=`${COIN}${coinFmt(d.coins)}`;
   $('#clkEn').textContent=d?`Энергия ${e} / ${CLK.max}${e<CLK.max?` · +1 через ${Math.ceil((CLK.regen-((Date.now()+CLK.off-ctMs(d)-2000)%CLK.regen+CLK.regen)%CLK.regen)/1000)} с`:''}`:'Загружаем…';
   $('#clkBar').style.width=(e/CLK.max*100)+'%';$('#clkB').classList.toggle('empty',e<=0);
-  $('#clkGain').textContent='+'+((CLK.sent+CLK.k)/10).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})}
+  $('#clkGain').textContent='+'+f1(CLK.sent+CLK.k*clkRate())}
 function clkTap(e){e.preventDefault();const now=Date.now();if(!W.d)return;
-  if(now-CLK.last<CLK.gap){clkFloat('Не так быстро',e,true);return}
+  if(now-CLK.last<clkGap()){clkFloat('Не так быстро',e,true);return}
   if(clkEnergy()<=0){clkFloat('Нет энергии',e,true);return}
-  CLK.last=now;CLK.k++;clkFloat('+0,1',e);const b=$('#clkB');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
+  CLK.last=now;CLK.k++;clkFloat('+'+f1(clkRate()),e);const b=$('#clkB');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
   try{if(SET.snd!==false){const ac=tctx();beepAt(900+Math.random()*200,ac.currentTime,.03,.025)}}catch(x){}
   clkUI();clearTimeout(CLK.flushT);if(CLK.k>=20)clkFlush();else CLK.flushT=setTimeout(clkFlush,2500)}
 function clkFloat(t,e,bad){const fx=$('#clkFx');if(!fx)return;const s=document.createElement('span');s.className='clkf'+(bad?' bad':'');s.textContent=t;
   const r=fx.getBoundingClientRect();s.style.left=((e.clientX||r.left+r.width/2)-r.left)+'px';s.style.top=((e.clientY||r.top+r.height/2)-r.top)+'px';fx.appendChild(s);setTimeout(()=>s.remove(),900)}
 async function clkFlush(){clearTimeout(CLK.flushT);const d=W.d;if(!d||!CLK.k||CLK.busy)return;CLK.busy=true;
-  const k=CLK.k,tot=(Number(d.coins)||0)*10+(Number(d.cd)||0)+k,ce0=Math.max(0,clkEnergy()),sentAt=Date.now();
+  const k=CLK.k,tot=(Number(d.coins)||0)*10+(Number(d.cd)||0)+k*clkRate(),ce0=Math.max(0,clkEnergy()),sentAt=Date.now();
   const ts=()=>walletCloud()&&window.firebase&&firebase.firestore&&firebase.firestore.FieldValue?firebase.firestore.FieldValue.serverTimestamp():Date.now();
   /* энергию сервер считает по своим часам; если часы телефона спешат, пробуем с меньшей энергией */
   let ok=false,err=null;
@@ -3111,7 +3139,7 @@ async function clkFlush(){clearTimeout(CLK.flushT);const d=W.d;if(!d||!CLK.k||CL
     try{await walletWrite(nd,{coins:nd.coins,cd:nd.cd,ce,ck:k,ct:ts()});ok=true;break}
     catch(e){err=e;if(!/permission/i.test(String(e&&(e.code||e.message)||e)))break}
     if(ce===0)break}
-  if(ok){CLK.k-=k;CLK.sent+=k;if(walletCloud())setTimeout(()=>{const t=ctMs(W.d);if(t)CLK.off=Math.round(t-(sentAt+Date.now())/2)},1500)}
+  if(ok){const rr=clkRate();CLK.k-=k;CLK.sent+=k*rr;if(walletCloud())setTimeout(()=>{const t=ctMs(W.d);if(t)CLK.off=Math.round(t-(sentAt+Date.now())/2)},1500)}
   else{CLK.k=0;toast(/permission/i.test(String(err&&(err.code||err.message)||err))?'Клики не засчитались: слишком быстро или кончилась энергия. Подождите немного.':'Клики не засчитались: '+String(err&&(err.code||err.message)||err).slice(0,60))}
   CLK.busy=false;clkUI();renderDropSoft2()}
 function renderDropSoft2(){if(TAB==='drop'&&FUN.game!=='clicker')renderDropSoft()}
@@ -4952,7 +4980,7 @@ const gamesOk=()=>adminUI()||gaUntil()>Date.now();
 const gaText=t=>t>=GA_FOREVER?'навсегда':'до '+new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 function gaBadge(){if(adminUI())return '';const t=gaUntil();return t>Date.now()?`<p class="mute sm" style="margin:0 18px 8px">🔓 Доступ к играм ${gaText(t)}</p>`:''}
 function renderGamesLock(el){const coins=Math.floor(Number(W.d&&W.d.coins)||0);
-  const h=`<div class="sec" style="text-align:center"><div style="font-size:46px">🔒</div><h3 style="margin:6px 0">Игры закрыты</h3><p class="mute sm">Лео Крафт, Лео Страйк, Geometry Jump и кликер откроются после покупки доступа. Лео дроп и батлы работают без него.</p></div>
+  const h=`<div class="sec" style="text-align:center"><div style="font-size:46px">🔒</div><h3 style="margin:6px 0">Игры закрыты</h3><p class="mute sm">Лео Крафт, Лео Страйк и Geometry Jump откроются после покупки доступа. Лео дроп, кликер и батлы работают без него.</p></div>
   <div class="sec"><h3>За койны · у вас ${COIN}${coins}</h3>${GA_PLANS.map(([k,n,,pr])=>`<button type="button" class="arow" data-ga="buy:${k}"${coins<pr?' style="opacity:.55"':''}><span class="ai"><b>${n}</b><small>${coins<pr?'не хватает '+(pr-coins)+' койнов':'нажмите, чтобы купить'}</small></span><b style="white-space:nowrap">${COIN}${pr}</b></button>`).join('')}</div>
   <div class="sec"><h3>За реальные деньги</h3><button type="button" class="btn" data-ga="donate" style="width:100%">💳 Купить доступ</button><p class="mute sm" style="margin-top:6px">Доступ также может выдать администратор.</p></div>`;
   if(h!==dropHTML)el.innerHTML=dropHTML=h}
