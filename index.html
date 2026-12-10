@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-Y+dHyU2MwNH+EQTjY7hMDnwr/eB0nbjEszctiAXxwgY=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-wzairU5dJYbqjRhW0Ep4wBmNUhsEGW/of3u7Hfx62tg=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1367,7 +1367,7 @@ async function post(m,cid=S.cur){
   const rc=reportCats(m);
   if(await w(api.addMsg(cid,m,mid))!==null||S.mode==='local'){if(rc.length)queueReport({id:mid,chat:cid,author:S.me,text:String(m.text||'').slice(0,300),cats:rc,at:m.at});if(m.sched&&m.at>Date.now()){schedPreview(cid,m,mid);return}
     {const ac=S.chats.find(x=>x.id===cid);if(isAI(ac)&&m.author===S.me&&(m.kind||'text')==='text'&&!m.burn)setTimeout(()=>askAI(cid),50)}
-    try{pushNotify(cid,m)}catch(e){}
+    try{pushNotify(cid,m,mid)}catch(e){}
     const up={lastAt:m.at,lastText:summary(m),lastBy:S.me};if(Array.isArray(m.men)&&m.men.length)up.ment=Object.fromEntries(m.men.map(u=>[u,m.at]));await w(api.updChat(cid,up),true)}}
 async function send(){
   const t=ta(),text=t.value.trim();if(!text||!S.cur||S.readOnly)return;const cid=S.cur;
@@ -1724,7 +1724,7 @@ async function startCall(video){
   st.stream=m.stream||null;st.noMedia=!m.stream;st.mErr=m.err||'';if(m.err==='novideo'){st.cam=false;toast('Камера недоступна — звоним только голосом')}let offer=null;
   if(window.RTCPeerConnection){try{st.pc=mkPC(st,'a','b');if(st.stream)st.stream.getTracks().forEach(t=>st.pc.addTrack(t,st.stream));else{st.pc.addTransceiver('audio',{direction:'recvonly'});if(video)st.pc.addTransceiver('video',{direction:'recvonly'})}const o=await st.pc.createOffer();await st.pc.setLocalDescription(o);offer={type:o.type,sdp:o.sdp}}catch(e){st.pc=null}}
   if(await w(api.calls.create(id,{from:S.me,to:st.peer,chat:c.id,video:!!video,state:'ringing',offer,at:Date.now()}))===null){closeCall();return}
-  st.unsub.push(api.calls.watch(id,d=>onCallDoc(st,d)));if(window.leoPush)window.leoPush.notify({chat:c.id,kind:'call',video:!!video});
+  st.unsub.push(api.calls.watch(id,d=>onCallDoc(st,d)));if(window.leoPush)window.leoPush.notify({chat:c.id,kind:'call',call:id,video:!!video});
   st.timeout=setTimeout(()=>{if(CALL.st===st&&st.phase==='calling')endCall('missed')},45000);showCall()}
 async function onCallDoc(st,d){if(CALL.st!==st||!d)return;if(d.reo||d.rea)onReneg(st,d);
   if(st.out&&d.answer&&st.pc&&!st.pc.currentRemoteDescription){try{await st.pc.setRemoteDescription(d.answer);st.flushC()}catch(e){}}
@@ -2402,9 +2402,9 @@ function pingCheck(list,cache){if(cache)return;const quiet=SET.snd===false||(S.p
     if(c.id===S.cur&&!document.hidden)continue;pingTone()}
   pingInit=true}
 /* ---------- push-уведомления (на своём сайте) ---------- */
-function pushNotify(cid,m){if(!window.leoPush||S.mode!=='cloud')return;const c=S.chats.find(x=>x.id===cid);if(!c||isSaved(c)||isAI(c))return;
-  if(m.kind==='call'){if(m.status==='ok')return;window.leoPush.notify({chat:cid,kind:'msg',text:(m.video?'📹':'📞')+' Пропущенный звонок'});return}
-  if(m.sched&&Number(m.at)>Date.now())return;window.leoPush.notify({chat:cid,kind:'msg',text:summary(m).slice(0,140),men:Array.isArray(m.men)?m.men:[]})}
+function pushNotify(cid,m,mid){if(!window.leoPush||S.mode!=='cloud')return;const c=S.chats.find(x=>x.id===cid);if(!c||isSaved(c)||isAI(c))return;
+  if(m.kind==='call'){if(m.status==='ok')return;window.leoPush.notify({chat:cid,kind:'msg',mid,text:(m.video?'📹':'📞')+' Пропущенный звонок'});return}
+  if(m.sched&&Number(m.at)>Date.now())return;window.leoPush.notify({chat:cid,kind:'msg',mid,text:summary(m).slice(0,140),men:Array.isArray(m.men)?m.men:[]})}
 function renderPushSet(){const b=$('#sPush');if(!b)return;const ok=!!(window.leoPush&&window.leoPush.supported());$('#sNotif').hidden=false;b.hidden=!ok;{const pd=$('#sPd');if(pd)pd.hidden=!(window.leoPush&&window.leoPush.diag)}
   if(ok){const st=window.leoPush.state();b.setAttribute('aria-checked',String(st==='on'));$('#sPushS').textContent=st==='denied'?'Запрещены в браузере — разрешите в настройках сайта (значок слева от адреса)':st==='on'?'Сообщения и звонки приходят, даже когда Leopulse закрыт':'Включите, чтобы не пропускать сообщения и звонки'}
   $('#sSnd').setAttribute('aria-checked',String(SET.snd!==false))}
@@ -2669,7 +2669,7 @@ function pushTestHTML(j,row){j=j||{};const e=String(j.error||'');
     if(/FIREBASE_SA/.test(e))return row(false,'В воркере нет FIREBASE_SA','Cloudflare → воркер → Settings → Variables and Secrets → добавьте Secret FIREBASE_SA (содержимое JSON-файла сервисного аккаунта).');
     if(/Нужно войти|origin/.test(e))return row(false,'Воркер не принял запрос',esc(e)+'. Проверьте FIREBASE_PROJECT_ID и ALLOWED_ORIGIN в воркере.');
     return row(false,'Воркер не ответил',esc(e)||'Проверьте адрес воркера (aiUrl) и что он задеплоен.')}
-  if(j.step==='net'){if(!j.reach)return row(false,'Телефон не может достучаться до воркера','Адрес '+esc(j.url)+' не открывается. Частая причина — блокировка *.workers.dev провайдером: включите или выключите VPN и проверьте ещё раз. Если не поможет — откройте этот адрес в Chrome: должна появиться страница с текстом, а не ошибка.');
+  if(j.step==='net'){if(!j.reach)return row(false,'Телефон не может достучаться до воркера','Адрес '+esc(j.url)+' не открывается. Частая причина — блокировка *.workers.dev провайдером: с VPN тест пройдёт. Без VPN уведомления всё равно будут приходить (с задержкой до минуты), если в воркере включён Cron Trigger «* * * * *» — тогда воркер сам находит новые сообщения в базе.');
     if(j.ai&&j.ai<500)return row(false,'Воркер упал на проверке уведомлений','Остальное в воркере работает (ответ '+j.ai+'), а уведомления — нет. Скорее всего, в Cloudflare старый код: вставьте leo-ai-worker.js целиком и нажмите Deploy. Если уже так — откройте в Cloudflare воркер → Logs и пришлите скрин ошибки.');
     return row(false,'Воркер не пропустил запрос','Воркер доступен, но отвечает ошибкой без разрешения для сайта. Проверьте в Cloudflare переменную ALLOWED_ORIGIN: должно быть ровно '+esc(j.origin)+' (без / в конце). После изменения нажмите Deploy.')}
   if(j.step==='sa')return row(false,'Ключ FIREBASE_SA неверный',esc(e));
