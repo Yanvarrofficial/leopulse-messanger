@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-Jry087h2OEm7P2g9WQKqmsDPnQ3kVeFBzudiGMktlj4=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-hqsE9GmsKwK1cKbHiTBVAWW9nyk8xYXmbJdzV8HGQVQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -378,6 +378,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .shend{max-height:80vh;overflow:auto}
 .shlob .shcode{font-size:18px;margin:2px 0 4px}.shlob .shcode b{font-size:30px;letter-spacing:.15em;color:var(--acc)}.shpl{display:grid;gap:6px;margin:8px 0 10px}.shpl div{display:flex;justify-content:space-between;background:var(--hov);border-radius:12px;padding:8px 12px}.shpl small{color:var(--mute)}
 .shlob .dbtn .btn{flex:1}
+.shrot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:grid;gap:6px;justify-items:center;padding:18px 22px;border-radius:20px;background:rgb(0 0 0/.75);color:#fff;font:inherit;font-weight:700;font-size:16px;border:2px solid rgb(255 255 255/.4)}.shrot b{font-size:40px}
 </style>
 <main class="main" id="main">
   <div class="pill glass" id="wel">Выберите, кому хотели бы написать</div>
@@ -3439,7 +3440,7 @@ function shLoop(now){if(!SHS.on)return;SHS.raf=requestAnimationFrame(shLoop);con
   let cam;if(me.alive)cam={eye:[me.x,me.y+LS3.EYE,me.z],yaw:me.yaw,pitch:me.pitch};else{const k=G.players.find(p=>p.name===(G.feed[0]&&G.feed[0].k))||me;cam={eye:[me.x,me.y+4,me.z+0.01],yaw:me.yaw,pitch:-0.9,free:true};if(k!==me&&k.alive){const dx=k.x-me.x,dz=k.z-me.z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(k.y+1-me.y-4,Math.hypot(dx,dz))}}
   LSR.draw(G,me,cam);shHUD();if(G.over&&$('#shEnd').hidden)shEnd()}
 let shAC=null;function shBeep(f,d,v){try{if(SET.snd===false)return;const ac=tctx();beepAt(f,ac.currentTime,d,v)}catch(e){}}
-function shHUD(){const G=SHS.G,me=SHS.me,left=Math.max(0,G.time-G.t);
+function shHUD(){const G=SHS.G,me=SHS.me,left=Math.max(0,G.time-G.t);{const r=$('#shRot'),need=touchUI()&&innerHeight>innerWidth;if(r.hidden!==!need)r.hidden=!need}
   $('#shHp').textContent=me.alive?Math.max(0,Math.ceil(me.hp)):'—';$('#shHpBar').style.width=Math.max(0,me.hp)+'%';$('#shAmmo').textContent=me.reload>0?'перезарядка…':me.ammo+' / 20';
   $('#shTime').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');
   $('#shScore').innerHTML=G.mode==='tdm'?`<b style="color:#ff6b6b">${G.score.r}</b> : <b style="color:#6ba6ff">${G.score.b}</b> <small>до ${G.goal}</small>`:`<b>${me.kills}</b> убийств <small>лидер ${Math.max(...G.players.map(p=>p.kills))} / ${G.goal}</small>`;
@@ -3459,6 +3460,7 @@ function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;if(SHS.net&&SHS.pause
    <div class="shfeed" id="shFeed"></div><div class="shdead" id="shDead" hidden></div><div class="shboard" id="shBoard" hidden></div>
    <div class="shbot"><div class="shhp"><b id="shHp">100</b><div class="shbar"><i id="shHpBar"></i></div></div><div class="shammo" id="shAmmo"></div></div>
    <div class="shjoy" id="shJoy"><i id="shKnob"></i></div><button type="button" class="shbtn shfire" data-t="fire">●</button><button type="button" class="shbtn shjump" data-t="jump">▲</button><button type="button" class="shbtn shrel" data-t="reload">⟳</button>
+   <button type="button" class="shrot" id="shRot" hidden><b>📱↻</b>Нажмите, чтобы повернуть экран</button>
    <div class="shpause" id="shPause" hidden><b>Пауза</b><div class="dbtn"><button type="button" class="btn" data-sha="resume">Продолжить</button><button type="button" class="btn kwb" data-sha="exit">Выйти</button></div></div><div class="shend gjmsg" id="shEnd" hidden></div>`;
   document.body.appendChild(v);const c=v.querySelector('#shc');
   addEventListener('keydown',e=>{if(!SHS.on)return;if(e.code==='Escape'){if(!SHS.G.over)shTogglePause();return}if(['Space','Tab','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();SHS.keys[e.code]=true});
@@ -3478,6 +3480,7 @@ function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;if(SHS.net&&SHS.pause
   v.addEventListener('pointermove',e=>{const t=T[e.pointerId];if(!t)return;e.preventDefault();if(t.joy)joyMove(e);else if(t.look){const me=SHS.me;me.yaw+=(e.clientX-t.x)*0.006;me.pitch=Math.max(-1.45,Math.min(1.45,me.pitch-(e.clientY-t.y)*0.006));t.x=e.clientX;t.y=e.clientY}},{passive:false});
   const up=e=>{const t=T[e.pointerId];if(!t)return;delete T[e.pointerId];if(t.joy){SHS.joy=null;knob.style.transform=''}if(t.btn){t.el.classList.remove('on');if(t.btn==='fire')SHS.tFire=false;if(t.btn==='jump')SHS.tJump=false;if(t.btn==='reload')SHS.tReload=false}};
   v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+  v.querySelector('#shRot').addEventListener('click',e=>{e.stopPropagation();shOrient(true)});
   v.querySelector('#shQ').onclick=()=>{if(!SHS.G.over)shTogglePause()};v.querySelector('#shBB').onclick=()=>{SHS.tBoard=!SHS.tBoard};
   v.addEventListener('click',e=>{const b=e.target.closest('[data-sha]');if(!b)return;const a=b.dataset.sha;if(a==='exit'){const n=SHS.net;shClose();if(n==='client'&&NET.id===null){}}else if(a==='again')shStart();else if(a==='resume'){shTogglePause(false);if(!touchUI())shLockReq()}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&SHS.on&&!SHS.G.over)shTogglePause(true)})}
