@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-o7Akb26wXDX8ftbgCvhyFGrd3Uii2lQM7p2qq2CsK1I=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-g6ZbzC98hoJCx3qZsP6GdrMbBVQvjZ6naUmDEd1Pa7g=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -327,6 +327,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .adg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.adg div{background:var(--hov);border-radius:12px;padding:8px 4px;text-align:center}.adg b{display:flex;justify-content:center;align-items:center;font-size:16px}.adg small{color:var(--mute);font-size:11px}
 .adtr{font-size:13px;padding:6px 0;border-top:1px solid var(--hov)}.adtr i{color:var(--mute)}.adtr div{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:3px}
 .adu .dbtn{justify-content:flex-start}.adu .dbtn .btn{min-width:0}
+.fseg{margin:2px 14px 8px;flex:none}
+.glist{display:grid;gap:10px;margin:6px 14px}.gcard{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--side);text-align:left;color:var(--ink)}.gci{font-size:34px;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle,#fff3b0,#f5c542 80%)}.gcard small{display:block;color:var(--mute);font-size:12.5px}.gcard>span:nth-child(2){flex:1}.gcard i{font-style:normal;font-size:24px;color:var(--mute)}
+.gback{margin:2px 14px 6px;color:var(--acc);font-weight:600;padding:6px 2px}
+.clk{position:relative;margin:0 14px;padding:16px;border-radius:22px;background:var(--side);display:grid;justify-items:center;gap:14px;text-align:center}
+.clkbal span{display:block;color:var(--mute);font-size:12.5px}.clkbal b{font-size:24px}
+.clkb{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff7c8,#f5c542 45%,#c8901a);box-shadow:0 10px 30px rgb(200 144 26/.45),inset 0 -8px 0 rgb(0 0 0/.12),inset 0 0 0 6px rgb(255 255 255/.35);touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+.clkb .coin{width:110px;height:110px;font-size:70px;margin:0;background:none;box-shadow:none;color:#8a5a00;text-shadow:0 2px 0 rgb(255 255 255/.4)}
+.clkb.hit{animation:clkhit .18s var(--ease)}@keyframes clkhit{50%{transform:scale(.93)}}.clkb.empty{filter:grayscale(.85) brightness(.9)}
+.clkfx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:22px}.clkf{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:20px;color:#c8901a;text-shadow:0 1px 0 #fff;animation:clkf .9s ease-out forwards;white-space:nowrap}.clkf.bad{color:var(--red);font-size:15px}
+@keyframes clkf{to{transform:translate(-50%,-160%);opacity:0}}
+.clken{width:100%;display:grid;gap:6px}.clkbar{height:12px;border-radius:6px;background:var(--hov);overflow:hidden}.clkbar i{display:block;height:100%;background:linear-gradient(90deg,#2fbf5b,#a6e35a);transition:width .3s}.clken span{font-size:13px;color:var(--mute)}
 </style>
 <main class="main" id="main">
   <div class="pill glass" id="wel">Выберите, кому хотели бы написать</div>
@@ -1544,12 +1555,13 @@ let TAB='chats';
 function setTab(t,dir){if(t==='adm'&&!adminUI())t='chats';TAB=t;closeMenus();
   document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   placeTrack(0,true);
-  if(t==='people')renderContacts();if(t==='drop'){dropHTML='';renderDrop()}if(t==='set')renderSet();if(t==='adm')renderAdmin()}
+  if(t==='people')renderContacts();if(t==='drop'){dropHTML='';renderDrop()}else{try{clkFlush()}catch(e){}}if(t==='set')renderSet();if(t==='adm')renderAdmin()}
 function placeTrack(dx,anim){const o=tabOrder(),i=Math.max(0,o.indexOf(TAB)),n=o.length,tr=$('#track'),ind=$('#tind'),pw=sideEl.clientWidth||innerWidth;
   tr.classList.toggle('drag',!anim);ind.classList.toggle('drag',!anim);
   tr.style.transform=`translate3d(${-i*pw+dx}px,0,0)`;
   const bw=(($('#tabbar').clientWidth||pw)-10)/n;ind.style.width=bw+'px';ind.style.transform=`translate3d(${Math.max(0,Math.min((n-1)*bw,i*bw-dx*bw/pw))}px,0,0)`}
 addEventListener('resize',()=>placeTrack(0,false));
+document.querySelector('.pager').addEventListener('scroll',e=>{if(e.target.scrollLeft)e.target.scrollLeft=0});
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 $('#ham').onclick=()=>setTab('set');
 $('#compose').onclick=e=>{e.stopPropagation();const m=$('#cmenu');$('#cmAI').hidden=!aiOn();m.querySelector('[data-act="dm"]').hidden=S.mode!=='cloud';m.hidden=!m.hidden};
@@ -1705,7 +1717,7 @@ const tabOrder=()=>['chats','people','drop','set'].concat(adminUI()?['adm']:[]);
 const busy=()=>['#gs','#lock','#prf','#pe','#call','#ov','#pv','#pp','#ap','#hello','#banned','#lb'].some(id=>!$(id).hidden)||!ctx.hidden||!$('#panel').hidden||!$('#menu').hidden||!$('#cmenu').hidden;
 document.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'||!mobile()||busy())return;
-  if(e.target.closest('input,textarea,.stories,.folders,.pgrid,.panel,.wv,video,.rbar,.wps,.seg,.rng'))return;
+  if(e.target.closest('input,textarea,.stories,.folders,.pgrid,.panel,.wv,video,.rbar,.wps,.seg,.rng,.clk,.ugr'))return;
   G={x:e.clientX,y:e.clientY,t:performance.now(),mode:null,dx:0,bar:!!e.target.closest('#tabbar')}},{passive:true});
 let gRaf=0,gClickBlock=0;
 document.addEventListener('click',e=>{if(performance.now()<gClickBlock){e.stopPropagation();e.preventDefault()}},true);
@@ -2814,8 +2826,7 @@ async function equip(id){const [t,v]=String(id||'').split(':');const p={};
 /* экран */
 let dropHTML='';
 function renderDropSoft(){if(TAB==='drop')renderDrop()}
-function renderDrop(){const el=$('#dropB');if(!el)return;const d=W.d,me=S.prof[S.me]||{};
-  $('#dCoins').innerHTML=`${COIN}${d?coinFmt(d.coins):'…'}`;
+function renderLeoDrop(el){const d=W.d,me=S.prof[S.me]||{};
   if(!d){const h='<p class="empty">Загружаем кошелёк…</p>';if(h!==dropHTML)el.innerHTML=dropHTML=h;return}
   const next=(dayNo()+1)*86400e3-MSK-Date.now(),hh=Math.floor(next/3600e3),mm=Math.floor(next%3600e3/60e3);
   const inv=Object.keys(d.inv||{}).filter(k=>d.inv[k]),cs=inv.filter(x=>x.startsWith('c:')),ps=inv.filter(x=>x.startsWith('p:'));
@@ -2836,12 +2847,13 @@ function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const
     <div class="dlist">${cs.items.slice().sort((a,b)=>a[1]-b[1]).map(([it,w])=>{const r=rarity(cs,it);return `<div class="dli r-${r[0]}">${itemArt(it)}<span><b>${esc(itemLabel(it))}</b><small>${r[1]} · ${(w/tot*100).toFixed(w/tot<.1?1:0)}%</small></span></div>`}).join('')}</div>
     <button type="button" class="btn" data-a="go" style="width:100%;margin-top:12px"${coins<cs.price?' disabled':''}>Открыть за ${COIN}${cs.price}</button>${coins<cs.price?`<p class="mute sm" style="text-align:center;margin-top:6px">Не хватает ${coinFmt(cs.price-coins)} койнов</p>`:''}`,
   a=>{if(a==='go'){sheetClose();openCase(cs)}})}
-{const pg=document.createElement('section');pg.className='page';pg.id='drop';pg.innerHTML=`<div class="vh"><h2>Лео дроп</h2><span class="dcoins" id="dCoins">${COIN}…</span></div><div class="sbody" id="dropB"></div>`;
+{const pg=document.createElement('section');pg.className='page';pg.id='drop';pg.innerHTML=`<div class="vh"><h2>Веселье</h2><span class="dcoins" id="dCoins">${COIN}…</span></div><div class="seg fseg" id="fseg"><button type="button" data-fs="drop">🎁 Лео дроп</button><button type="button" data-fs="games">🎮 Игры</button></div><div class="sbody" id="dropB"></div>`;
   const pp=$('#vPeople');pp.parentNode.insertBefore(pg,pp.nextSibling);
-  const b=document.createElement('button');b.dataset.tab='drop';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 6h18v3H3zM12 6v14"/><path d="M12 6c-1.5-3-5-3-5-.5S10 6 12 6zM12 6c1.5-3 5-3 5-.5S14 6 12 6z"/></svg>Лео дроп<span class="tb" id="tbDrop"></span>';
+  const b=document.createElement('button');b.dataset.tab='drop';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 6h18v3H3zM12 6v14"/><path d="M12 6c-1.5-3-5-3-5-.5S10 6 12 6zM12 6c1.5-3 5-3 5-.5S14 6 12 6z"/></svg>Веселье<span class="tb" id="tbDrop"></span>';
   const pb=document.querySelector('#tabbar [data-tab=people]');pb.parentNode.insertBefore(b,pb.nextSibling);
   const sp=document.createElement('div');sp.className='ov dspin';sp.id='dspin';sp.hidden=true;document.body.appendChild(sp);
-  pg.addEventListener('click',e=>{const x=e.target.closest('[data-dx]');if(x){const k=x.dataset.dx;if(k==='up'){openUpgrade();return}if(k==='new'){if(!trOn()){toast('Обмен работает на сайте Leopulse');return}newTrade();return}const [a,id]=k.split(':');tradeAct(a,id);return}
+  pg.addEventListener('click',e=>{const fs=e.target.closest('[data-fs]');if(fs){funSub(fs.dataset.fs);return}const gm=e.target.closest('[data-game]');if(gm){if(!gm.dataset.game)clkFlush();FUN.game=gm.dataset.game||null;dropHTML='';renderDrop();return}
+    const x=e.target.closest('[data-dx]');if(x){const k=x.dataset.dx;if(k==='up'){openUpgrade();return}if(k==='new'){if(!trOn()){toast('Обмен работает на сайте Leopulse');return}newTrade();return}const [a,id]=k.split(':');tradeAct(a,id);return}
     const c=e.target.closest('[data-case]');if(c){openCaseSheet(c.dataset.case);return}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq)});
   sp.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;
     if(k==='close'){spinAbort();return}if(k==='up'){spinAbort();openUpgrade();return}if(k==='again'){const cs=CASES.find(c=>c.id===$('#dres').dataset.cs);spinAbort();if(cs)setTimeout(()=>openCase(cs),120);return}
@@ -2972,6 +2984,60 @@ async function adAct(k){if(k==='find'){const v=await ask({title:'Найти по
     sheet(`<h3 class="gsh2">Выдать вещь · ${nmH(uid)}</h3><div class="ugr">${free.map(id=>itemTile(id,`data-a="${esc(id)}"`)).join('')}</div>`,async id=>{sheetClose();if(await wa(api.wallet.adminSet(uid,{inv:{[id]:true}}))!==null){toast('Выдано: '+itemLabel(id));adLoad(uid)}});return}
   if(k.startsWith('rm:')){const id=k.slice(3);if(!await ask({title:'Забрать вещь?',text:`«${itemLabel(id)}» пропадёт у ${nm(uid)}.`,ok:'Забрать',danger:true}))return;
     if(await wa(api.wallet.adminSet(uid,{inv:{[id]:DEL()}}))!==null){const pf=S.prof[uid]||{},p={};if(pf.nc&&id==='c:'+pf.nc)p.nc='';if(pf.pfx&&id==='p:'+pf.pfx)p.pfx='';if(Object.keys(p).length)await wa(api.saveProfileFor(uid,p));toast('Забрано');adLoad(uid)}}}
+
+/* ================= Веселье: Лео дроп + Игры ================= */
+const FUN={sub:LS.get('funSub','drop')==='games'?'games':'drop',game:null};
+function renderDrop(){const el=$('#dropB');if(!el)return;
+  document.querySelectorAll('#fseg [data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs===FUN.sub));
+  $('#dCoins').innerHTML=`${COIN}${W.d?coinFmt(W.d.coins):'…'}`;
+  if(FUN.sub==='games')return renderGames(el);renderLeoDrop(el)}
+function funSub(s){FUN.sub=s;LS.set('funSub',s);if(s!=='games')clkFlush();dropHTML='';renderDrop();const b=$('#dropB');if(b)b.scrollTop=0}
+
+/* ---------- Игры ---------- */
+const GAMES=[{id:'clicker',icon:'🪙',name:'Кликер койнов',sub:'0,1 койна за клик · энергия восстанавливается'}];
+function renderGames(el){if(FUN.game==='clicker')return renderClicker(el);
+  const h=`<div class="glist">${GAMES.map(g=>`<button type="button" class="gcard" data-game="${g.id}"><span class="gci">${g.icon}</span><span><b>${esc(g.name)}</b><small>${esc(g.sub)}</small></span><i>›</i></button>`).join('')}</div>
+    <p class="dsoon">Скоро будут новые игры</p>`;
+  if(h!==dropHTML)el.innerHTML=dropHTML=h}
+
+/* ---------- Кликер: 0,1 койна за клик, не чаще раза в 500 мс, тратит энергию ----------
+   Клики копятся и уходят в базу пачкой; правила проверяют энергию и скорость по времени сервера. */
+const CLK={max:200,regen:12000,gap:500,k:0,last:0,flushT:0,busy:false,off:0,sent:0};
+const ctMs=d=>{const t=d&&d.ct;if(!t)return 0;if(typeof t==='number')return t;if(typeof t.toMillis==='function')return t.toMillis();if(t.seconds!=null)return t.seconds*1000+Math.floor((t.nanoseconds||0)/1e6);return 0};
+function clkEnergy(){const d=W.d;if(!d)return 0;const ct=ctMs(d),base=d.ce==null?CLK.max:Number(d.ce);
+  const now=Date.now()+CLK.off,el=ct?Math.max(0,now-ct-2000):1e12;return Math.max(0,Math.min(CLK.max,base+Math.floor(el/CLK.regen))-CLK.k)}
+function clkDust(){const d=W.d;return (Number(d&&d.cd)||0)+CLK.k}
+function renderClicker(el){const d=W.d;
+  const h=`<button type="button" class="gback" data-game="">‹ Все игры</button>
+    <div class="clk"><div class="clkbal"><span>Заработано в кликере сейчас</span><b id="clkGain">+0,0</b></div>
+      <button type="button" class="clkb" id="clkB" aria-label="Нажать">${COIN}</button>
+      <div class="clkfx" id="clkFx"></div>
+      <div class="clken"><div class="clkbar"><i id="clkBar"></i></div><span id="clkEn"></span></div>
+      <p class="mute sm">Каждый клик — 0,1 койна. Нажимать можно не чаще раза в полсекунды. Энергия: ${CLK.max}, +1 каждые ${CLK.regen/1000} секунд. Набранное зачисляется на баланс сразу, как наберётся целый койн.</p></div>`;
+  if(h!==dropHTML){el.innerHTML=dropHTML=h;$('#clkB').addEventListener('pointerdown',clkTap)}clkUI()}
+function clkUI(){if(!$('#clkEn'))return;const e=clkEnergy(),d=W.d;if(d)$('#dCoins').innerHTML=`${COIN}${coinFmt(d.coins)}`;
+  $('#clkEn').textContent=d?`Энергия ${e} / ${CLK.max}${e<CLK.max?` · +1 через ${Math.ceil((CLK.regen-((Date.now()+CLK.off-ctMs(d)-2000)%CLK.regen+CLK.regen)%CLK.regen)/1000)} с`:''}`:'Загружаем…';
+  $('#clkBar').style.width=(e/CLK.max*100)+'%';$('#clkB').classList.toggle('empty',e<=0);
+  $('#clkGain').textContent='+'+((CLK.sent+CLK.k)/10).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})}
+function clkTap(e){e.preventDefault();const now=Date.now();if(!W.d)return;
+  if(now-CLK.last<CLK.gap){clkFloat('Не так быстро',e,true);return}
+  if(clkEnergy()<=0){clkFloat('Нет энергии',e,true);return}
+  CLK.last=now;CLK.k++;clkFloat('+0,1',e);const b=$('#clkB');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
+  try{if(SET.snd!==false){const ac=tctx();beepAt(900+Math.random()*200,ac.currentTime,.03,.025)}}catch(x){}
+  clkUI();clearTimeout(CLK.flushT);if(CLK.k>=20)clkFlush();else CLK.flushT=setTimeout(clkFlush,2500)}
+function clkFloat(t,e,bad){const fx=$('#clkFx');if(!fx)return;const s=document.createElement('span');s.className='clkf'+(bad?' bad':'');s.textContent=t;
+  const r=fx.getBoundingClientRect();s.style.left=((e.clientX||r.left+r.width/2)-r.left)+'px';s.style.top=((e.clientY||r.top+r.height/2)-r.top)+'px';fx.appendChild(s);setTimeout(()=>s.remove(),900)}
+async function clkFlush(){clearTimeout(CLK.flushT);const d=W.d;if(!d||!CLK.k||CLK.busy)return;CLK.busy=true;
+  const k=CLK.k,tot=(Number(d.coins)||0)*10+(Number(d.cd)||0)+k,ce=Math.max(0,clkEnergy());
+  const nd={...d,coins:Math.floor(tot/10),cd:tot%10,ce,ck:k,ct:Date.now()},sentAt=Date.now();
+  const ts=walletCloud()&&window.firebase&&firebase.firestore&&firebase.firestore.FieldValue?firebase.firestore.FieldValue.serverTimestamp():Date.now();
+  try{await walletWrite(nd,{coins:nd.coins,cd:nd.cd,ce,ck:k,ct:ts});CLK.k-=k;CLK.sent+=k;
+    if(walletCloud())setTimeout(()=>{const t=ctMs(W.d);if(t)CLK.off=Math.round(t-(sentAt+Date.now())/2)},1500)}
+  catch(e){CLK.k=0;toast('Клики не засчитались: '+String(e&&(e.code||e.message)||e).slice(0,60))}
+  CLK.busy=false;clkUI();renderDropSoft2()}
+function renderDropSoft2(){if(TAB==='drop'&&FUN.game!=='clicker')renderDropSoft()}
+setInterval(()=>{if(TAB==='drop'&&FUN.game==='clicker')clkUI()},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clkFlush()});
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
