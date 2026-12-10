@@ -702,6 +702,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .brs{grid-template-columns:repeat(5,minmax(0,1fr))}.brs button{font-size:14px;font-weight:600}
 .pushb{display:flex;align-items:center;gap:10px;margin:6px 10px 8px;padding:10px 8px 10px 14px;border-radius:18px;background:var(--hov)}.pushb>span{font-size:22px}.pushb div{flex:1;min-width:0}.pushb b{display:block;font-size:15px}.pushb small{color:var(--mute);font-size:12.5px}.pushb .btn{height:36px;padding:0 14px;font-size:14px}
 .fres{display:flex;align-items:center;gap:10px}.fres .ai{flex:1}.btn.sm,.ghost.sm{height:34px;padding:0 12px;font-size:14px;border-radius:17px}.fq .av.sv{font-size:18px}
+.avw{position:relative;flex:none;display:grid}.avw .pdot{position:absolute;right:1px;bottom:1px;width:24%;height:24%;min-width:10px;min-height:10px;border-radius:50%;box-shadow:0 0 0 2.5px var(--side);z-index:1}
+.avw .pdot.on{background:#2fbf5b}
+.avw .pdot.off{background:#9aa1ab}
+.avw .pdot.idle{background:var(--side);box-shadow:0 0 0 2.5px var(--side)}
+.avw .pdot.idle::before{content:"";position:absolute;inset:0;border-radius:50%;background:#f2b51c}
+.avw .pdot.idle::after{content:"";position:absolute;width:72%;height:72%;right:-6%;top:-10%;border-radius:50%;background:var(--side)}
+.chat.on .avw .pdot,.chat.on .avw .pdot.idle::after{box-shadow:0 0 0 2.5px var(--hov)}
 #toast{pointer-events:none;position:fixed;left:50%;top:16px;transform:translateX(-50%);color:var(--ink);padding:10px 18px;border-radius:22px;font-size:14px;font-weight:500;width:max-content;max-width:min(440px,92vw);z-index:70;text-align:center;animation:drop .3s var(--ease)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-12px)}}
 #note{position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;font-size:13px;padding:6px 14px;text-align:center;z-index:65}#note:empty{display:none}
@@ -939,7 +946,7 @@ const may=p=>S.mode!=='cloud'||isAdm(S.me)||S.isOwner||uperm(S.me,p);
 const deny=p=>{toast('Администратор запретил вам '+UPN[p]+'.');return true};
 const limited=id=>UPERMS.some(([k])=>!uperm(id,k));
 const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
-function cleanProf(d){d=d||{};const link=str(d.link,200);return{name:str(d.name,40),photo:okPhoto(d.photo),bio:str(d.bio,140),pron:str(d.pron,24),uname:/^[A-Za-z0-9_]{3,24}$/.test(d.uname||'')?d.uname:'',bday:/^(\d{4}-|--)\d{2}-\d{2}$/.test(d.bday||'')?d.bday:'',city:str(d.city,40),link:/^https:\/\/[^\s<>"']+$/.test(link)?link:'',st:typeof d.st==='string'&&STE.includes(d.st)?d.st:'',dnd:d.dnd===true,priv:{seen:d.priv&&d.priv.seen==='none'?'none':'all',photo:d.priv&&d.priv.photo==='none'?'none':'all'}}}
+function cleanProf(d){d=d||{};const link=str(d.link,200);return{seen:Number(d.seen)||0,name:str(d.name,40),photo:okPhoto(d.photo),bio:str(d.bio,140),pron:str(d.pron,24),uname:/^[A-Za-z0-9_]{3,24}$/.test(d.uname||'')?d.uname:'',bday:/^(\d{4}-|--)\d{2}-\d{2}$/.test(d.bday||'')?d.bday:'',city:str(d.city,40),link:/^https:\/\/[^\s<>"']+$/.test(link)?link:'',st:typeof d.st==='string'&&STE.includes(d.st)?d.st:'',dnd:d.dnd===true,priv:{seen:d.priv&&d.priv.seen==='none'?'none':'all',photo:d.priv&&d.priv.photo==='none'?'none':'all'}}}
 function nm(id){if(id==='system')return 'Leopulse';if(id==='leo-ai')return 'Лео ИИ';const pf=S.prof[id];if(pf&&pf.name)return pf.name;if(id===S.me)return S.mode==='cloud'?(S.names[id]||'Вы'):'Вы';return S.names[id]||'Участник'}
 const msrc=m=>{const v=String(m.media||'');if(/^[A-Za-z0-9_-]{8,64}$/.test(v))return '/_blob/'+v;if(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v))return v;return ''};
 const kindLabel=m=>({poll:'📊 '+String(m.q||'Опрос').slice(0,80),photo:'Фото',video:m.round?'Кружочек':'Видео',sticker:'Стикер',voice:'Голосовое сообщение',call:m.video?'Видеозвонок':'Звонок'})[m.kind]||'';
@@ -998,6 +1005,7 @@ function cloud(db){
     peopleSub(cb){this._pcb=cb;this._pw=this._pw||new Map();this._pd=this._pd||new Map();return()=>{for(const u of this._pw.values())u();this._pw.clear()}},
     peopleWatch(ids){const W=this._pw||(this._pw=new Map()),D=this._pd||(this._pd=new Map());let t=0;const emit=()=>{clearTimeout(t);t=setTimeout(()=>this._pcb&&this._pcb([...D.values()]),60)};
       for(const id of ids)if(!W.has(id)&&/^[A-Za-z0-9_-]{1,128}$/.test(id))W.set(id,db.doc('people/'+id).onSnapshot(x=>{if(x.exists)D.set(id,{...x.data(),id});else D.delete(id);emit()},()=>{}));},
+    async touchNow(id){await db.doc('people/'+id).update({seen:Date.now()})},
     async touch(id){const r=db.doc('people/'+id),x=await r.get();if(!x.exists)await r.set({seen:Date.now()});else if(Date.now()-(Number(x.data().seen)||0)>6*3600e3)await r.update({seen:Date.now()})},
     admin:cb=>db.doc('admin/config').onSnapshot(s=>cb(s.exists?s.data():{}),()=>{}),
     async setAdmin(p){const r=db.doc('admin/config'),x=await r.get();if(x.exists)await r.update(p);else await r.set(p);try{const y=await r.get();if(y.exists)applyAdmCfg(y.data())}catch(e){}emitMod({k:'adm'})},
@@ -1095,7 +1103,7 @@ function renderHead(){
   else if(isAI(c))sub=S.aiBusy===c.id?DOTS+'печатает':'ИИ-помощник · DeepSeek';
   else if(isChan(c))sub=c.createdBy===S.me?'ваш канал':chatAdm(c)?'канал · вы администратор':'канал';
   else if(S.mode==='local')sub=esc('только на этом устройстве');
-  else if(isDM(c)){if(ty.length){sub=DOTS+'печатает';on=true}else if(online(peerOf(c))){sub='в сети';on=true}else sub='был(а) недавно'}
+  else if(isDM(c)){if(ty.length){sub=DOTS+'печатает';on=true}else if(online(peerOf(c))){sub='в сети';on=true}else sub=seenText(peerOf(c))}
   else if(ty.length){sub=DOTS+esc(ty.length>1?`${ty.length} печатают`:nm(ty[0])+' печатает');on=true}
   else{const n=new Set(S.msgs.map(m=>m.author).filter(a=>a&&a!=='system')).size,o=new Set(others().map(p=>p.by||p.peer)).size;
     sub=esc((n?`${n} ${plural(n,['участник','участника','участников'])}`:'нет сообщений')+(o?`, ${o} в сети`:''))}
@@ -1471,7 +1479,7 @@ function renderContacts(){
   const qq=q.replace(/^@/,''),canFind=/^[a-z0-9_]{3,24}$/.test(qq)&&!l.some(i=>un(i)===qq);
   const findRow=canFind?(findRes&&un(findRes)===qq?`<div class="arow fres">${ava(nm(findRes),findRes)}<span class="ai"><b>${esc(nm(findRes))}</b><small>@${esc(un(findRes))}</small></span>${CONTACTS.has(findRes)?'':`<button class="btn sm" data-add="${esc(findRes)}">Добавить</button>`}<button class="ghost sm" data-dmgo="${esc(findRes)}">Написать</button></div>`
     :S.findNo===qq?`<p class="empty">Пользователь @${esc(qq)} не найден</p>`:`<button class="arow fq" data-find="${esc(qq)}"><span class="av sv">🔍</span><span class="ai"><b>Найти @${esc(qq)}</b><small>Поиск по точному имени пользователя</small></span></button>`):'';
-  $('#cList').innerHTML=findRow+(l.length?l.map(i=>`<button class="arow" data-dm="${esc(i)}">${ava(nm(i),i)}<span class="ai"><b>${esc(nm(i))}</b><small${online(i)?' class="on"':''}>${online(i)?'в сети':'был(а) недавно'}${un(i)?' · @'+esc(un(i)):''}</small></span></button>`).join(''):canFind?'':`<p class="empty">${q?'Никого не нашлось. Чтобы найти человека, введите его имя пользователя целиком, например @masha.':'Контактов пока нет. Введите в поиске имя пользователя друга (например @masha), чтобы найти и добавить его.'}</p>`)}
+  $('#cList').innerHTML=findRow+(l.length?l.map(i=>`<button class="arow" data-dm="${esc(i)}">${avaS(nm(i),i)}<span class="ai"><b>${esc(nm(i))}${stOf(i)}</b><small${online(i)?' class="on"':''}>${seenText(i)}${un(i)?' · @'+esc(un(i)):''}</small></span></button>`).join(''):canFind?'':`<p class="empty">${q?'Никого не нашлось. Чтобы найти человека, введите его имя пользователя целиком, например @masha.':'Контактов пока нет. Введите в поиске имя пользователя друга (например @masha), чтобы найти и добавить его.'}</p>`)}
 $('#cq').addEventListener('input',()=>{S.findNo='';renderContacts()});
 $('#cList').addEventListener('click',async e=>{const f=e.target.closest('[data-find]');if(f){f.disabled=true;const id=await findUser(f.dataset.find);if(id){findRes=id;peopleSync()}else S.findNo=f.dataset.find;renderContacts();return}
   const a=e.target.closest('[data-add]');if(a){await addContact(a.dataset.add);return}const g=e.target.closest('[data-dmgo]');if(g){if(!CONTACTS.has(g.dataset.dmgo))await addContact(g.dataset.dmgo);setTab('chats');openDM(g.dataset.dmgo);return}
@@ -1782,7 +1790,7 @@ function renderPeople(){
   const q=$('#ppq').value.trim().toLowerCase();
   const ids=S.mode==='cloud'?myPeople():[...new Set([...S.people,...S.ppHits,...knownIds()])].filter(i=>i&&typeof i==='string'&&i!==S.me&&i!=='system'&&!banned(i));resolve(ids);
   const list=ids.filter(i=>!q||nm(i).toLowerCase().includes(q)).sort((a,b)=>(online(b)-online(a))||nm(a).localeCompare(nm(b),'ru'));
-  $('#ppl').innerHTML=list.length?list.map(i=>`<button data-dm="${esc(i)}">${ava(nm(i),i)}<span><b>${esc(nm(i))}</b><small${online(i)?' class="on"':''}>${online(i)?'в сети':'был(а) недавно'}</small></span></button>`).join(''):
+  $('#ppl').innerHTML=list.length?list.map(i=>`<button data-dm="${esc(i)}">${avaS(nm(i),i)}<span><b>${esc(nm(i))}</b><small${online(i)?' class="on"':''}>${seenText(i)}</small></span></button>`).join(''):
     `<p class="empty">${q?'Никого не нашлось':'Контактов пока нет. Найдите друга по имени пользователя во вкладке «Контакты».'}</p>`}
 async function openDM(uid){
   closeMenus();$('#pp').hidden=true;if(S.mode!=='cloud'||!uid||uid===S.me||uid==='system')return;if(!CONTACTS.has(uid)){CONTACTS.add(uid);contactsSave()}
@@ -1823,7 +1831,7 @@ function openProfile(uid){if(!uid||uid==='system')return;closeMenus();const p=S.
     p.bday?`<div><b>${esc(bdayText(p.bday))}</b><small>День рождения</small></div>`:'',p.city?`<div><b>${esc(p.city)}</b><small>Город</small></div>`:'',
     p.link?`<div><a href="${esc(p.link)}" target="_blank" rel="noopener"><b>${esc(p.link.replace(/^https:\/\//,''))}</b></a><small>Ссылка</small></div>`:''].join('');
   const callOk=!me&&S.mode==='cloud'&&api&&api.calls&&may('calls');
-  $('#prfB').innerHTML=`${ava(nm(uid),uid)}<h2>${esc(nm(uid))}</h2><div class="pst${on||me?' on':''}">${me?'это вы':on?'в сети':'был(а) недавно'}</div>${p.pron?`<span class="pron">${esc(p.pron)}</span>`:''}
+  $('#prfB').innerHTML=`${ava(nm(uid),uid)}<h2>${esc(nm(uid))}</h2><div class="pst${on||me?' on':''}">${me?'это вы':seenText(uid)}</div>${p.pron?`<span class="pron">${esc(p.pron)}</span>`:''}
     <div class="pacts">${me?`<button data-pa="edit">${IC.name}Изменить</button>`:`<button data-pa="msg" data-u="${esc(uid)}">${IC.msg}Написать</button>${S.mode==='cloud'?`<button data-pa="${CONTACTS.has(uid)?'unc':'addc'}" data-u="${esc(uid)}">${CONTACTS.has(uid)?'✓ В контактах':'＋ В контакты'}</button>`:''}${callOk?`<button data-pa="call" data-u="${esc(uid)}">${I.phone}Звонок</button><button data-pa="video" data-u="${esc(uid)}">${I.vcam}Видео</button>`:''}`}</div>
     ${info?`<div class="pinfo">${info}</div>`:(me?'<p class="about" style="margin:0 0 14px">Профиль пока пустой. Нажмите «Изменить», чтобы рассказать о себе.</p>':'')}
     <div class="bs"><button type="button" class="ghost" data-pa="close">Закрыть</button></div>`;
@@ -1901,7 +1909,7 @@ function renderAdmin(){
       (!l.length?`<p class="empty">${S.susDone?'Подозрительных сообщений не найдено.':'Сюда автоматически приходят подозрительные сообщения: просьбы кодов, паролей, данных карты, переводов, а также отправленные коды и номера карт. Кнопка выше ещё раз просматривает последние 300 сообщений каждого чата.'}</p>`:
        l.map(x=>`<button class="arow" data-r="${esc(x.id)}">${S.handled[x.id]?'':'<i class="rnew" aria-label="Новое"></i>'}${ava(nm(x.author),x.author)}<span class="ai"><b>${esc(nm(x.author))}</b><small>${esc(chatLabel(x.chat))} · ${esc(fmtShort(x.at))}${x.cats.map(k=>`<span class="chip f">${esc(FRL[k]||k)}</span>`).join('')}${S.handled[x.id]?'<span class="chip">решено</span>':''}</small><span class="snip">${esc(x.text.slice(0,120))}</span></span></button>`).join(''))}
   else if(S.aTab==='ppl'){const l=ppl.filter(i=>!q||nm(i).toLowerCase().includes(q)).sort((a,b)=>(a===S.me?-1:b===S.me?1:0)||(banned(b)-banned(a))||(online(b)-online(a))||nm(a).localeCompare(nm(b),'ru'));
-    h=l.length?l.map(i=>`<button class="arow" data-u="${esc(i)}">${ava(nm(i),i)}<span class="ai"><b>${esc(nm(i))}${i===S.me?' (вы)':''}</b><small>${online(i)?'в сети':'был(а) недавно'}${pStatus(i)}</small></span></button>`).join(''):'<p class="empty">Никого не нашлось</p>'}
+    h=l.length?l.map(i=>`<button class="arow" data-u="${esc(i)}">${ava(nm(i),i)}<span class="ai"><b>${esc(nm(i))}${i===S.me?' (вы)':''}</b><small>${seenText(i)}${pStatus(i)}</small></span></button>`).join(''):'<p class="empty">Никого не нашлось</p>'}
   else{const l=grp.filter(c=>!q||cname(c).toLowerCase().includes(q));
     h=l.length?l.map(c=>`<button class="arow" data-g="${esc(c.id)}">${ava(cname(c),c.id)}<span class="ai"><b>${esc(cname(c))}</b><small>${esc(c.lastText?'последнее: '+fmtShort(c.lastAt):'нет сообщений')}</small></span></button>`).join(''):'<p class="empty">Групп нет</p>'}
   $('#aList').innerHTML=noEd+h;adminBadge()}
@@ -1910,7 +1918,7 @@ const IC={shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
   mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="m3 3 18 18"/></svg>',ban:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',clear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>'};
 function openPerson(uid){S.apU={u:uid};const me=uid===S.me,pf=S.prof[uid]||{},b=banned(uid),m=muted(uid);
   const prot=!me&&(uid===S.adm.owner||(isAdm(uid)&&!S.isOwner));
-  $('#apH').innerHTML=`${ava(nm(uid),uid)}<b>${esc(nm(uid))}</b><small>${online(uid)?'в сети':'был(а) недавно'}${pStatus(uid)}</small>${ustate(uid).reason?`<small>Причина: ${esc(String(ustate(uid).reason).slice(0,200))}</small>`:''}${prot?'<small>Действия с владельцем и другими админами недоступны</small>':''}`;
+  $('#apH').innerHTML=`${ava(nm(uid),uid)}<b>${esc(nm(uid))}</b><small>${seenText(uid)}${pStatus(uid)}</small>${ustate(uid).reason?`<small>Причина: ${esc(String(ustate(uid).reason).slice(0,200))}</small>`:''}${prot?'<small>Действия с владельцем и другими админами недоступны</small>':''}`;
   let h=me?'':SR('dm',IC.msg,'Написать');
   if(!prot){
     if(me||canA('profile'))h+=SR('name',IC.name,'Изменить имя',pf.name?'Сейчас: '+esc(pf.name):'Сейчас имя из аккаунта Claude')+SR('photo',IC.photo,'Поставить фото')+(pf.photo?SR('unphoto',IC.del,'Удалить фото','',true):'');
@@ -2003,7 +2011,7 @@ const FI={pin:ICN('<path d="M9 4h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 15v6"/>')
  send:ICN('<path d="M4 12 20 4l-6 16-3-7z"/>'),plus:ICN('<path d="M12 5v14M5 12h14"/>'),x:ICN('<path d="M6 6l12 12M18 6 6 18"/>'),chan:ICN('<path d="M4 10v4l12 5V5zM16 9a4 4 0 0 1 0 6M7 14l1 6h3l-1-5"/>'),
  users:ICN('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>'),lock:ICN('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
  eye:ICN('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),now:ICN('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>')};
-const chatAva=c=>isAI(c)?'<span class="av sv ai">⚡</span>':isSaved(c)?`<span class="av sv">${FI.book}</span>`:isChan(c)&&!(S.prof[c.id]&&S.prof[c.id].photo)?ava(cname(c),ckey(c)).replace('</span>',`<i class="chb">${FI.chan}</i></span>`):ava(cname(c),ckey(c));
+const chatAva=c=>isDM(c)?avaS(cname(c),peerOf(c)):isAI(c)?'<span class="av sv ai">⚡</span>':isSaved(c)?`<span class="av sv">${FI.book}</span>`:isChan(c)&&!(S.prof[c.id]&&S.prof[c.id].photo)?ava(cname(c),ckey(c)).replace('</span>',`<i class="chb">${FI.chan}</i></span>`):ava(cname(c),ckey(c));
 const stOf=u=>{const p=S.prof[u]||{};return (p.st?`<span class="ust">${esc(p.st)}</span>`:'')+(p.dnd?'<span class="ust" title="Не беспокоить">🌙</span>':'')};
 const hidSeen=u=>u!==S.me&&S.prof[u]&&S.prof[u].priv&&S.prof[u].priv.seen==='none';
 
@@ -2443,6 +2451,21 @@ function wantedPeople(){const w=new Set([S.me,...myPeople()]);for(const m of S.m
   for(const c of S.chats){if(c.lastBy)w.add(c.lastBy);if(c.createdBy)w.add(c.createdBy);(Array.isArray(c.admins)?c.admins:[]).forEach(x=>w.add(x));pinsOf(c).forEach(x=>w.add(x.a))}
   if(CALL.st&&CALL.st.peer)w.add(CALL.st.peer);if(findRes)w.add(findRes);['system','leo-ai','',undefined,null].forEach(x=>w.delete(x));return [...w].slice(0,300)}
 let psT=0;function peopleSync(){clearTimeout(psT);psT=setTimeout(()=>{if(S.mode==='cloud'&&api&&api.peopleWatch&&!isAdminViewer())api.peopleWatch(wantedPeople());if(S.room&&S.room.watch)S.room.watch(wantedPeople())},120)}
+
+
+/* ---------- статус у аватарки: зелёный — в сети, луна — недавно/неактивен, серый — не в сети ---------- */
+function lastSeenOf(u){const p=S.prof[u]||{};let t=Number(p.seen)||0;const pr=(S.peers||[]).find(x=>x.by===u);if(pr)t=Math.max(t,Number(pr.updatedAt)||0);
+  if(window.leoLastSeen)t=Math.max(t,Number(window.leoLastSeen(u))||0);return t}
+function pstate(u){if(!u||u===S.me||u==='system'||u==='leo-ai')return '';if(hidSeen(u))return 'off';if(online(u))return 'on';const t=lastSeenOf(u);return t&&Date.now()-t<60*60e3?'idle':'off'}
+function seenText(u){const st=pstate(u);if(st==='on')return 'в сети';if(hidSeen(u))return 'был(а) недавно';const t=lastSeenOf(u);if(!t)return 'был(а) давно';
+  const m=Math.round((Date.now()-t)/60e3);if(m<1)return 'был(а) только что';if(m<60)return `был(а) ${m} ${plural(m,['минуту','минуты','минут'])} назад`;
+  const d=new Date(t),now=new Date(),y=new Date(now);y.setDate(now.getDate()-1);const hhmm=hm(d);
+  if(d.toDateString()===now.toDateString())return 'был(а) сегодня в '+hhmm;if(d.toDateString()===y.toDateString())return 'был(а) вчера в '+hhmm;
+  return 'был(а) '+d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
+const PST_T={on:'В сети',idle:'Недавно был(а) в сети',off:'Не в сети'};
+function avaS(n,u){const a=ava(n,u),st=pstate(u);return st?`<span class="avw">${a}<i class="pdot ${st}" title="${PST_T[st]}"></i></span>`:a}
+setInterval(()=>{if(S.mode==='cloud'&&!document.hidden){listHTML='';sched('list','head')}},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='cloud'&&S.me&&api&&api.touchNow)api.touchNow(S.me).catch(()=>{})});
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));

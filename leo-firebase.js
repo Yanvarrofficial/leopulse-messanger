@@ -155,16 +155,17 @@
   function room() {
     const me = uid(); let cur = { chat: null, typing: false }, peersCb = null, list = [];
     const ref = fs.doc('presence/' + me);
-    const beat = () => ref.set({ chat: cur.chat || null, typing: !!cur.typing, updatedAt: Date.now() }).catch(() => {});
+    const beat = () => ref.set({ chat: cur.chat || null, typing: !!cur.typing, updatedAt: Date.now(), last: Date.now() }).catch(() => {});
     beat(); setInterval(() => { if (!document.hidden) beat(); }, 25000);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) ref.set({ chat: null, typing: false, updatedAt: 0 }).catch(() => {}); else beat(); });
-    addEventListener('pagehide', () => { ref.set({ chat: null, typing: false, updatedAt: 0 }).catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) ref.set({ chat: null, typing: false, updatedAt: 0, last: Date.now() }).catch(() => {}); else beat(); });
+    addEventListener('pagehide', () => { ref.set({ chat: null, typing: false, updatedAt: 0, last: Date.now() }).catch(() => {}); });
     const emitPeers = () => { if (!peersCb) return; const now = Date.now();
       peersCb({ peers: list.filter(p => now - p.updatedAt < 70000) }); };
-    const W = new Map(), P = new Map();
+    const W = new Map(), P = new Map(), L = new Map();
+    window.leoLastSeen = id => L.get(id) || 0;
     const watch = ids => { for (const id of ids || []) { if (W.has(id) || !/^[A-Za-z0-9_-]{1,128}$/.test(id)) continue;
       W.set(id, fs.doc('presence/' + id).onSnapshot(x => { const d = x.exists ? x.data() : null;
-        if (d) P.set(id, { by: id, peer: id, kind: 'viewer', isMe: id === me, presence: { chat: d.chat || null, typing: !!d.typing }, updatedAt: Number(d.updatedAt) || 0 }); else P.delete(id);
+        if (d) { P.set(id, { by: id, peer: id, kind: 'viewer', isMe: id === me, presence: { chat: d.chat || null, typing: !!d.typing }, updatedAt: Number(d.updatedAt) || 0 }); L.set(id, Math.max(Number(d.last) || 0, Number(d.updatedAt) || 0)); } else P.delete(id);
         list = [...P.values()]; emitPeers(); }, () => {})); } };
     watch([me]);
     setInterval(emitPeers, 15000);
