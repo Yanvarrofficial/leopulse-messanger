@@ -274,12 +274,43 @@
     if (isOwner()) { try { await fs.doc('admin/config').set({ owner: u.uid }, { merge: true }); } catch (e) {} }
   }
 
+
+  /* ---------- push-уведомления ---------- */
+  const PUSH_URL = () => String(C.pushUrl || (C.aiUrl ? C.aiUrl.replace(/\/+$/, '') + '/notify' : ''));
+  const hstr = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return 't' + (h >>> 0).toString(36); };
+  const pushOK = () => !!(firebase.messaging && 'serviceWorker' in navigator && 'Notification' in window && window.isSecureContext && C.vapidKey && PUSH_URL());
+  let msgInst = null; const messaging = () => msgInst || (msgInst = firebase.messaging());
+  async function saveToken() {
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    const tok = await messaging().getToken({ vapidKey: C.vapidKey, serviceWorkerRegistration: reg });
+    if (!tok) throw new Error('нет токена');
+    const k = hstr(tok), old = localStorage.getItem('golub:pushKey');
+    const up = {}; up['fcm.' + k] = tok; if (old && old !== k) up['fcm.' + old] = firebase.firestore.FieldValue.delete();
+    await fs.doc('people/' + uid()).update(up); localStorage.setItem('golub:pushKey', k); return true;
+  }
+  window.leoPush = {
+    supported: pushOK,
+    state: () => !pushOK() ? 'off' : Notification.permission === 'denied' ? 'denied' : Notification.permission === 'granted' && localStorage.getItem('golub:pushKey') ? 'on' : 'ask',
+    async enable() { if (!pushOK()) throw new Error('Уведомления не настроены'); const p = await Notification.requestPermission(); if (p !== 'granted') throw new Error(p === 'denied' ? 'denied' : 'dismissed'); return saveToken(); },
+    async disable() { const k = localStorage.getItem('golub:pushKey'); try { await messaging().deleteToken(); } catch (e) {}
+      if (k) { const up = {}; up['fcm.' + k] = firebase.firestore.FieldValue.delete(); try { await fs.doc('people/' + uid()).update(up); } catch (e) {} } localStorage.removeItem('golub:pushKey'); },
+    async setMuted(list) { try { await fs.doc('people/' + uid()).update({ mute: (list || []).slice(-300) }); } catch (e) {} },
+    async notify(o) { if (!PUSH_URL() || !auth.currentUser) return; try { const t = await auth.currentUser.getIdToken();
+      await fetch(PUSH_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(o), keepalive: true }); } catch (e) {} },
+  };
+  function pushStart() {
+    if (!pushOK()) return;
+    if (Notification.permission === 'granted' && localStorage.getItem('golub:pushKey')) saveToken().catch(() => {});
+    try { messaging().onMessage(p => window.dispatchEvent(new CustomEvent('leo-push', { detail: (p && p.data) || {} }))); } catch (e) {}
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.leoOpenChat) window.dispatchEvent(new CustomEvent('leo-open-chat', { detail: e.data.leoOpenChat })); });
+  }
+
   let started = false;
   auth.onAuthStateChanged(async u => {
     if (!u) { if (started) location.reload(); else if (document.body) showAuth(); else document.addEventListener('DOMContentLoaded', showAuth); return; }
     try { await ensureProfile(u); } catch (e) { console.warn('profile', e); }
     const a = document.getElementById('leoAuth'); if (a) a.remove();
-    if (!started) { started = true; readyRes(); }
+    if (!started) { started = true; readyRes(); try { pushStart(); } catch (e) {} }
   });
   auth.getRedirectResult().catch(e => { const p = document.getElementById('leoE'); if (p) p.textContent = ERR[e && e.code] || ''; });
 })();

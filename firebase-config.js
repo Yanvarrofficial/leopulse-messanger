@@ -23,5 +23,9 @@ window.LEO_CONFIG = {
   iceServers: null,
 
   // Лео ИИ: адрес вашего Cloudflare Worker (см. leo-ai-worker.js). Пусто — ИИ выключен.
-  aiUrl: "https://leo-ai.bogdik990.workers.dev"
+  aiUrl: "https://leo-ai.bogdik990.workers.dev",
+
+  // Push-уведомления: Firebase → Project settings → Cloud Messaging → Web Push certificates → Generate key pair.
+  // Скопируйте «Key pair» (длинная строка) сюда.
+  vapidKey: "BLNuVAT7pu117w8oywD-klMMqTol1u5OOL6O3Sw70W6Cq4owcDd5DE3DAjViwe9qaiOAoElMFPaC2bKR8MX22-g"
 };

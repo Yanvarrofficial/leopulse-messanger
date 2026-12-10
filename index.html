@@ -7,6 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="leo-firebase.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -193,6 +194,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         <span class="lbl">Размер текста сообщений</span>
         <div class="rng"><input type="range" id="sFs" min="14" max="20" step="1" aria-label="Размер текста"><output id="sFsO"></output></div>
         <button class="tg" id="sAnim" role="switch"><span>Анимации и эффекты<small>Плавные переходы и появление сообщений</small></span><i></i></button>
+      </div>
+      <div class="sec" id="sNotif"><h3>Уведомления</h3>
+        <button class="tg" id="sPush" role="switch" hidden><span>Push-уведомления<small id="sPushS"></small></span><i></i></button>
+        <button class="tg" id="sSnd" role="switch"><span>Звук сообщений<small>Короткий сигнал, когда приходит сообщение в другом чате</small></span><i></i></button>
       </div>
       <div class="sec"><h3>Статус</h3>
         <button class="tg" id="sSt"><span>Эмодзи-статус<small id="sStV">Не выбран</small></span><b class="stv" id="sStE"></b></button>
@@ -695,6 +700,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .brn{font-size:12.5px;opacity:.85;margin-top:2px}.brn b{font-variant-numeric:tabular-nums}
 .brnt{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-height:1.4}
 .brs{grid-template-columns:repeat(5,minmax(0,1fr))}.brs button{font-size:14px;font-weight:600}
+.pushb{display:flex;align-items:center;gap:10px;margin:6px 10px 8px;padding:10px 8px 10px 14px;border-radius:18px;background:var(--hov)}.pushb>span{font-size:22px}.pushb div{flex:1;min-width:0}.pushb b{display:block;font-size:15px}.pushb small{color:var(--mute);font-size:12.5px}.pushb .btn{height:36px;padding:0 14px;font-size:14px}
 #toast{pointer-events:none;position:fixed;left:50%;top:16px;transform:translateX(-50%);color:var(--ink);padding:10px 18px;border-radius:22px;font-size:14px;font-weight:500;width:max-content;max-width:min(440px,92vw);z-index:70;text-align:center;animation:drop .3s var(--ease)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-12px)}}
 #note{position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;font-size:13px;padding:6px 14px;text-align:center;z-index:65}#note:empty{display:none}
@@ -1067,6 +1073,7 @@ function renderList(){
     const head=F==='arch'?`<button class="chat archrow" data-archback>${'<span class="av sv">'+FI.arch+'</span>'}<span class="ct"><span class="cr"><b>← Архив</b></span><span class="cr"><span class="pv">Нажмите, чтобы вернуться ко всем чатам</span></span></span></button>`:(na&&!q&&F==='all')?`<button class="chat archrow" data-archopen><span class="av sv">${FI.arch}</span><span class="ct"><span class="cr"><b>Архив</b></span><span class="cr"><span class="pv">${na} ${plural(na,['чат','чата','чатов'])}</span></span></span></button>`:'';
     h=head+(!list.length?`<p class="empty">${q?'Чаты не найдены':F==='dm'?'Личных чатов пока нет. Нажмите на карандаш, чтобы написать кому-нибудь.':F==='ch'?'Каналов пока нет. Создайте его через карандаш вверху.':F==='arch'?'Архив пуст':'Здесь пока пусто'}</p>`:list.map(c=>{const un=unreadOf(c),mu=CMUTE.has(c.id);if(!mu)tot+=un;const mt=c.id!==S.cur&&c.ment&&Number(c.ment[S.me])>readTs(c);
     return `<button class="chat${mu?' mut':''}" data-id="${esc(c.id)}">${chatAva(c)}<span class="ct"><span class="cr"><b>${esc(cname(c))}${isDM(c)?stOf(peerOf(c)):''}${mu?'<i class="mi2">'+FI.bellx+'</i>':''}</b><time>${esc(fmtShort(c.lastAt))}</time></span><span class="cr"><span class="pv">${preview(c)}</span>${mt?'<span class="badge at">@</span>':''}${un?`<span class="badge">${un>98?'99+':un}</span>`:''}</span></span></button>`}).join(''))+(q?gsHTML():'')}
+  {const F=S.folder;const pb=F!=='arch'&&!q&&window.leoPush&&window.leoPush.supported()&&window.leoPush.state()==='ask'&&!LS.get('pushAsk',0)?`<div class="pushb glass"><span>🔔</span><div><b>Включите уведомления</b><small>Чтобы не пропускать сообщения и звонки</small></div><button class="btn" data-pushon>Включить</button><button class="pbx" data-pushno aria-label="Не сейчас">${FI.x}</button></div>`:'';h=pb+h}
   if(h!==listHTML){listHTML=h;listEl.innerHTML=h}
   for(const b of listEl.children)if(b.dataset&&b.dataset.id)b.classList.toggle('on',b.dataset.id===S.cur);
   const cnt={all:0,dm:0,grp:0,ch:0};for(const c of S.chats){const u=S.unread[c.id];if(c.id!==S.cur&&!CMUTE.has(c.id)&&!ARCH.has(c.id)&&u&&u.n&&Number(c.lastAt)>readTs(c)&&c.lastBy!==S.me){cnt.all++;cnt[isDM(c)||isSaved(c)?'dm':isChan(c)?'ch':'grp']++}}
@@ -1319,6 +1326,7 @@ async function post(m,cid=S.cur){
   const rc=reportCats(m);
   if(await w(api.addMsg(cid,m,mid))!==null||S.mode==='local'){if(rc.length)queueReport({id:mid,chat:cid,author:S.me,text:String(m.text||'').slice(0,300),cats:rc,at:m.at});if(m.sched&&m.at>Date.now()){schedPreview(cid,m,mid);return}
     {const ac=S.chats.find(x=>x.id===cid);if(isAI(ac)&&m.author===S.me&&(m.kind||'text')==='text'&&!m.burn)setTimeout(()=>askAI(cid),50)}
+    try{pushNotify(cid,m)}catch(e){}
     const up={lastAt:m.at,lastText:summary(m),lastBy:S.me};if(Array.isArray(m.men)&&m.men.length)up.ment=Object.fromEntries(m.men.map(u=>[u,m.at]));await w(api.updChat(cid,up),true)}}
 async function send(){
   const t=ta(),text=t.value.trim();if(!text||!S.cur||S.readOnly)return;const cid=S.cur;
@@ -1657,12 +1665,12 @@ async function startCall(video){
   if(S.readOnly||muted(S.me)){toast('Сейчас вам нельзя звонить');return}
   if(CALL.st){showCall();return}
   const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  const st=CALL.st={id,peer:peerOf(c),chat:c.id,video:!!video,out:true,phase:'calling',t0:0,mic:true,cam:!!video,spk:false,unsub:[]};showCall();
+  const st=CALL.st={id,peer:peerOf(c),chat:c.id,video:!!video,out:true,phase:'calling',t0:0,mic:true,cam:!!video,spk:false,unsub:[]};showCall();ringback(true);
   const m=await getMedia(video);if(CALL.st!==st){if(m.stream)m.stream.getTracks().forEach(t=>t.stop());return}
   st.stream=m.stream||null;st.noMedia=!m.stream;st.mErr=m.err||'';if(m.err==='novideo'){st.cam=false;toast('Камера недоступна — звоним только голосом')}let offer=null;
   if(window.RTCPeerConnection){try{st.pc=mkPC(st,'a','b');if(st.stream)st.stream.getTracks().forEach(t=>st.pc.addTrack(t,st.stream));else{st.pc.addTransceiver('audio',{direction:'recvonly'});if(video)st.pc.addTransceiver('video',{direction:'recvonly'})}const o=await st.pc.createOffer();await st.pc.setLocalDescription(o);offer={type:o.type,sdp:o.sdp}}catch(e){st.pc=null}}
   if(await w(api.calls.create(id,{from:S.me,to:st.peer,chat:c.id,video:!!video,state:'ringing',offer,at:Date.now()}))===null){closeCall();return}
-  st.unsub.push(api.calls.watch(id,d=>onCallDoc(st,d)));
+  st.unsub.push(api.calls.watch(id,d=>onCallDoc(st,d)));if(window.leoPush)window.leoPush.notify({chat:c.id,kind:'call',video:!!video});
   st.timeout=setTimeout(()=>{if(CALL.st===st&&st.phase==='calling')endCall('missed')},45000);showCall()}
 async function onCallDoc(st,d){if(CALL.st!==st||!d)return;
   if(st.out&&d.answer&&st.pc&&!st.pc.currentRemoteDescription){try{await st.pc.setRemoteDescription(d.answer);st.flushC()}catch(e){}}
@@ -1682,14 +1690,14 @@ async function acceptCall(){const st=CALL.st;if(!st||st.out||st.phase!=='incomin
   st.phase='live';st.t0=Date.now();showCall()}
 async function declineCall(){const st=CALL.st;if(!st)return;ring(false);st.phase='ended';st.reason='declined';showCall();await w(api.calls.upd(st.id,{state:'declined'}),true);setTimeout(()=>{if(CALL.st===st)closeCall()},700)}
 async function endCall(reason,remote){const st=CALL.st;if(!st||st.phase==='ended')return;const dur=st.t0?Math.round((Date.now()-st.t0)/1000):0,wasCalling=st.phase==='calling';
-  st.phase='ended';st.reason=reason;ring(false);clearTimeout(st.timeout);showCall();
+  st.phase='ended';st.reason=reason;ring(false);clearTimeout(st.timeout);showCall();try{if(st.out&&reason==='declined')busyTone(5);else if(st.out&&wasCalling&&reason==='missed')busyTone(3);else endTone()}catch(e){}
   if(!remote)await w(api.calls.upd(st.id,{state:reason==='missed'?'missed':'ended',dur}),true);
   if(st.out){const status=dur?'ok':reason==='declined'?'declined':(reason==='hangup'&&wasCalling)?'cancel':'missed';post({kind:'call',video:!!st.video,dur,status,author:S.me,at:Date.now()},st.chat)}
   setTimeout(()=>{if(CALL.st===st)closeCall()},1300)}
-function closeCall(){const st=CALL.st;if(!st)return;clearTimeout(st.timeout);ring(false);st.unsub.forEach(f=>{try{f()}catch(e){}});
+function closeCall(){const st=CALL.st;if(!st)return;clearTimeout(st.timeout);ring(false);ringback(false);st.unsub.forEach(f=>{try{f()}catch(e){}});
   if(st.stream)st.stream.getTracks().forEach(t=>t.stop());if(st.pc)try{st.pc.close()}catch(e){}
   $('#rv').srcObject=null;$('#lv').srcObject=null;CALL.st=null;clearInterval(callTick);$('#call').hidden=true}
-function showCall(){const st=CALL.st,el=$('#call');if(!st){el.hidden=true;return}el.hidden=false;
+function showCall(){const st=CALL.st,el=$('#call');if(!st){el.hidden=true;ringback(false);return}el.hidden=false;if(!(st.out&&st.phase==='calling'))ringback(false);
   const c=AVC[hx(st.peer)];el.style.setProperty('--ca',c[0]);el.style.setProperty('--cb',c[1]);
   const ah=ava(nm(st.peer),st.peer);if($('#cav').innerHTML!==ah)$('#cav').innerHTML=ah;$('#cname').textContent=nm(st.peer);
   const R={declined:st.out?'Звонок отклонён':'Вы отклонили звонок',missed:st.out?'Нет ответа':'Пропущенный звонок',hangup:'Звонок завершён',ended:'Звонок завершён'};
@@ -2087,7 +2095,7 @@ function gsearch(){clearTimeout(gsT);const q=S.q.trim().toLowerCase();if(q.lengt
 function gsHTML(){const g=S.gs;if(!g||g.q!==S.q.trim().toLowerCase())return '';const re=new RegExp(esc(g.q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
   return `<div class="gsh">Сообщения${g.res.length?' · '+g.res.length:''}</div>`+(g.res.length?g.res.map(({c,m,t})=>{const i=t.toLowerCase().indexOf(g.q),s=Math.max(0,i-30),sn=(s?'…':'')+t.slice(s,s+110);
     return `<button class="chat gsr" data-id="${esc(c.id)}" data-mid="${esc(m.id)}">${chatAva(c)}<span class="ct"><span class="cr"><b>${esc(cname(c))}</b><time>${esc(fmtShort(m.at))}</time></span><span class="cr"><span class="pv">${m.author===S.me?'<i>Вы: </i>':isGroup(c)?`<i>${esc(nm(m.author))}: </i>`:''}${esc(sn).replace(re,'<mark>$&</mark>')}</span></span></span></button>`}).join(''):'<p class="empty">В сообщениях ничего не найдено</p>')}
-listEl.addEventListener('click',e=>{const g=e.target.closest('.gsr');if(g)S.jumpTo=g.dataset.mid;
+listEl.addEventListener('click',e=>{if(e.target.closest('[data-pushon]')){e.stopPropagation();pushToggle();return}if(e.target.closest('[data-pushno]')){e.stopPropagation();LS.set('pushAsk',1);listHTML='';renderList();return}const g=e.target.closest('.gsr');if(g)S.jumpTo=g.dataset.mid;
   if(e.target.closest('[data-archopen]')){S.folder='arch';listHTML='';renderList();listEl.scrollTop=0}
   if(e.target.closest('[data-archback]')){S.folder='all';document.querySelectorAll('#folders button').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));listHTML='';renderList()}},true);
 
@@ -2105,7 +2113,7 @@ function openReportMsg(m){if(S.mode!=='cloud'){toast('Жалобы работа�
 
 /* ---------- archive & per-chat mute ---------- */
 function toggleArch(id){if(ARCH.has(id))ARCH.delete(id);else ARCH.add(id);saveSet('arch',ARCH);listHTML='';renderList();toast(ARCH.has(id)?'Чат перенесён в архив':'Чат возвращён из архива')}
-function toggleCMute(id){if(CMUTE.has(id))CMUTE.delete(id);else CMUTE.add(id);saveSet('cmute',CMUTE);listHTML='';renderList();renderHead();toast(CMUTE.has(id)?'Уведомления чата выключены':'Уведомления чата включены')}
+function toggleCMute(id){if(CMUTE.has(id))CMUTE.delete(id);else CMUTE.add(id);saveSet('cmute',CMUTE);if(window.leoPush)window.leoPush.setMuted([...CMUTE]);listHTML='';renderList();renderHead();toast(CMUTE.has(id)?'Уведомления чата выключены':'Уведомления чата включены')}
 
 /* ---------- scheduled messages ---------- */
 function schedOpts(){const now=new Date(),h=new Date(now.getTime()+3600e3),ev=new Date(now);ev.setHours(20,0,0,0);const tm=new Date(now);tm.setDate(tm.getDate()+1);tm.setHours(9,0,0,0);
@@ -2318,6 +2326,35 @@ async function askAI(cid){if(!aiOn()||S.aiBusy)return;const c=S.chats.find(x=>x.
   catch(e){toast('Лео ИИ: '+(e&&e.message||'не получилось ответить'))}
   finally{S.pend=S.pend.filter(x=>x._tid!==tid);S.aiBusy=null;sched('msgs','head')}}
 
+
+/* ---------- tones: ringback, busy, hang-up, message ping ---------- */
+function tctx(){ringCtx=ringCtx||new (window.AudioContext||window.webkitAudioContext)();if(ringCtx.state==='suspended')ringCtx.resume().catch(()=>{});return ringCtx}
+addEventListener('pointerdown',()=>{try{tctx()}catch(e){}},{once:true,capture:true});
+function beepAt(f,start,dur,vol){const c=tctx(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(vol,start+.02);g.gain.setValueAtTime(vol,Math.max(start+.03,start+dur-.03));g.gain.exponentialRampToValueAtTime(.0001,start+dur);o.connect(g).connect(c.destination);o.start(start);o.stop(start+dur+.03)}
+let rbT=0;
+function ringback(on){if(on&&rbT)return;clearInterval(rbT);rbT=0;if(!on)return;const go=()=>{try{const c=tctx();beepAt(425,c.currentTime+.05,1,.12)}catch(e){}};go();rbT=setInterval(go,5000)}
+function busyTone(n){try{const c=tctx(),t=c.currentTime+.05;for(let i=0;i<n;i++)beepAt(425,t+i*.7,.35,.12)}catch(e){}}
+function endTone(){try{const c=tctx(),t=c.currentTime+.05;for(let i=0;i<3;i++)beepAt(480,t+i*.22,.14,.09)}catch(e){}}
+let pingAt=0;function pingTone(){if(Date.now()-pingAt<1200)return;pingAt=Date.now();try{const c=tctx(),t=c.currentTime+.02;beepAt(880,t,.08,.07);beepAt(1318,t+.09,.13,.06)}catch(e){}}
+const lastAtMap={};let pingInit=false;
+function pingCheck(list,cache){if(cache)return;const quiet=SET.snd===false||(S.prof[S.me]||{}).dnd;
+  for(const c of list){const prev=lastAtMap[c.id],cur=Number(c.lastAt)||0;lastAtMap[c.id]=Math.max(prev||0,cur);
+    if(!pingInit||!prev||cur<=prev||quiet)continue;if(!c.lastBy||c.lastBy===S.me||c.lastBy==='system'||CMUTE.has(c.id)||isAI(c))continue;
+    if(c.id===S.cur&&!document.hidden)continue;pingTone()}
+  pingInit=true}
+/* ---------- push-уведомления (на своём сайте) ---------- */
+function pushNotify(cid,m){if(!window.leoPush||S.mode!=='cloud')return;const c=S.chats.find(x=>x.id===cid);if(!c||isSaved(c)||isAI(c))return;
+  if(m.kind==='call'){if(m.status==='ok')return;window.leoPush.notify({chat:cid,kind:'msg',text:(m.video?'📹':'📞')+' Пропущенный звонок'});return}
+  if(m.sched&&Number(m.at)>Date.now())return;window.leoPush.notify({chat:cid,kind:'msg',text:summary(m).slice(0,140),men:Array.isArray(m.men)?m.men:[]})}
+function renderPushSet(){const b=$('#sPush');if(!b)return;const ok=!!(window.leoPush&&window.leoPush.supported());$('#sNotif').hidden=false;b.hidden=!ok;
+  if(ok){const st=window.leoPush.state();b.setAttribute('aria-checked',String(st==='on'));$('#sPushS').textContent=st==='denied'?'Запрещены в браузере — разрешите в настройках сайта (значок слева от адреса)':st==='on'?'Сообщения и звонки приходят, даже когда Leopulse закрыт':'Включите, чтобы не пропускать сообщения и звонки'}
+  $('#sSnd').setAttribute('aria-checked',String(SET.snd!==false))}
+async function pushToggle(){const P=window.leoPush;if(!P)return;try{if(P.state()==='on'){await P.disable();toast('Уведомления выключены')}else{await P.enable();await P.setMuted([...CMUTE]);toast('Уведомления включены 🔔')}}
+  catch(e){const m=String(e&&e.message||e);toast(m==='denied'?'Браузер запретил уведомления. Разрешите их в настройках сайта (значок слева от адреса).':m==='dismissed'?'Разрешение не выдано':'Не получилось включить уведомления: '+m)}
+  renderPushSet();listHTML='';renderList()}
+addEventListener('leo-push',e=>{const d=e.detail||{};if(d.chat&&d.chat===S.cur&&!document.hidden)return;if(d.kind==='call')return;toast((d.title?d.title+': ':'')+(d.body||'Новое сообщение'))});
+addEventListener('leo-open-chat',e=>{const id=e.detail;if(id&&S.chats.some(c=>c.id===id)){setTab('chats');openChat(id)}});
+
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
 const SET=Object.assign({theme:'auto',scheme:'purple',style:'glass',wp:'auto',fs:16,anim:true,enter:true},LS.get('set',{}));
@@ -2330,7 +2367,7 @@ function renderSet(){
   document.querySelectorAll('#sWp button').forEach(b=>b.classList.toggle('on',b.dataset.v===SET.wp));
   $('#sFs').value=SET.fs;if(!document.documentElement.style.getPropertyValue('--fs')&&SET.fs===16){}$('#sFsO').textContent=SET.fs+' пт';
   {const my=S.prof[S.me]||{};$('#sStE').textContent=my.st||'';$('#sStV').textContent=my.st?'Показывается рядом с именем':'Не выбран';$('#sDnd').setAttribute('aria-checked',String(!!my.dnd));$('#sPin').setAttribute('aria-checked',String(!!LS.get('pin','')))}
-  if(window.leoAuth)$('#sAccE').textContent=window.leoAuth.label()||'';
+  if(window.leoAuth)$('#sAccE').textContent=window.leoAuth.label()||'';try{renderPushSet()}catch(e){}
   {const v=$('#sVer');if(v)v.textContent='Версия 10.12 · ИИ: '+(aiOn()?'подключён':window.LEO_CONFIG&&window.LEO_CONFIG.aiUrl?'есть адрес, ждём входа':'нет адреса в firebase-config.js')}
   $('#sAnim').setAttribute('aria-checked',SET.anim);$('#sEnter').setAttribute('aria-checked',SET.enter);
   const n=S.mode==='cloud'?nm(S.me):'Вы';
@@ -2373,6 +2410,8 @@ $('#sDnd').onclick=async()=>{if(!canProfile())return;const v=!(S.prof[S.me]||{})
 $('#sPriv').onclick=()=>{if(canProfile())openPrivacy()};
 $('#sPin').onclick=()=>{if(LS.get('pin',''))lockShow('off');else lockShow('set')};
 $('#sSaved').onclick=()=>openSaved();
+$('#sPush').onclick=()=>pushToggle();
+$('#sSnd').onclick=()=>{SET.snd=SET.snd===false;applySet();renderPushSet();if(SET.snd!==false)pingTone()};
 if(window.leoAuth){$('#sAcc').hidden=false;$('#sAccE').textContent=window.leoAuth.label()||'';$('#sOut').onclick=async()=>{if(await ask({title:'Выйти из аккаунта?',ok:'Выйти',danger:true})){await window.leoAuth.signOut();location.reload()}}}
 applySet();
 if(FIRST||!LS.get('tour',0)){setTimeout(openTour,350)}
@@ -2403,10 +2442,10 @@ async function go(mode,impl){
   let first=true;
   unsubChats=api.chats(chatsCb=(list,cache)=>{
     if(!cache){S.loaded=true;clearTimeout(t);note('')}
-    list=list.filter(visible);S.chats=list;
+    list=list.filter(visible);S.chats=list;try{pingCheck(list,cache)}catch(e){}
     if(S.cur&&!cache&&!list.some(c=>c.id===S.cur)){const gone=S.cur;setTimeout(()=>{if(S.cur===gone&&!S.chats.some(c=>c.id===gone)){closeChat();toast('Этот чат удалили.')}},1800)}
     sched('list');if(S.cur){sched('head');applyMarks()}
-    {const jm=/^#join=(.+)$/.exec(location.hash||'');if(jm&&!cache){const jid=decodeURIComponent(jm[1]);if(list.some(c=>c.id===jid)){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}first=false;openChat(jid)}}}
+    {const jm=/^#(?:join|chat)=(.+)$/.exec(location.hash||'');if(jm&&!cache){const jid=decodeURIComponent(jm[1]);if(list.some(c=>c.id===jid)){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}first=false;openChat(jid)}}}
     if(first&&list.length&&!S.cur&&matchMedia('(min-width:721px)').matches){const l=LS.get('last',null);const c=list.find(x=>x.id===l)||list[0];first=false;openChat(c.id)}
   },()=>{clearTimeout(t);S.loaded=true;renderList();note('Связь с хранилищем потеряна. Обновите страницу.')})}
 async function start(){
