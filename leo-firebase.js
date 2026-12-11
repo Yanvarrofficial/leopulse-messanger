@@ -187,7 +187,9 @@
       nu = String(nu || '').toLowerCase(); if (!/^[a-z0-9_]{3,24}$/.test(nu)) throw new Error('bad');
       const ref = fs.doc('unames/' + nu), x = await ref.get();
       if (x.exists && x.data().uid !== uid()) throw new Error('taken');
-      if (!x.exists) await ref.set({ uid: uid(), at: Date.now() });
+      if (!x.exists) { // два человека одновременно: второй получит отказ правил — значит, имя уже заняли
+        try { await ref.set({ uid: uid(), at: Date.now() }); }
+        catch (e) { const y = await ref.get().catch(() => null); if (!y || !y.exists || y.data().uid !== uid()) throw new Error('taken'); } }
       if (old && old !== nu) { try { const o = await fs.doc('unames/' + old).get(); if (o.exists && o.data().uid === uid()) await o.ref.delete(); } catch (e) {} }
     },
   };
@@ -235,12 +237,14 @@
   .leo-auth input{width:100%;height:48px;border:0;border-radius:14px;background:#eef0f2;color:#16181c;font-size:16px;font-family:inherit;padding:0 14px;margin:0 0 10px;box-sizing:border-box}
   .leo-go{width:100%;height:50px;border:0;border-radius:25px;background:linear-gradient(140deg,#4b525c,#2b2f36);color:#fff;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;margin-top:4px}.leo-go[disabled],.leo-g[disabled]{opacity:.6}
   .leo-err{min-height:20px;color:#e5383b;font-size:14px;margin:8px 0 0}.leo-err.ok{color:#2f9e55}.leo-guest{display:block;width:100%;margin-top:14px;height:44px;border-radius:22px;border:1.5px dashed currentColor;background:none;color:inherit;opacity:.75;font:inherit;font-weight:600;cursor:pointer}#leoGF{margin-top:12px}.leo-fg{border:0;background:none;color:inherit;opacity:.65;font:inherit;font-size:14px;margin-top:10px;cursor:pointer;text-decoration:underline}.leo-hint{font-size:12.5px;opacity:.6;margin:2px 0 10px;text-align:left}
-  .leo-loading{opacity:.35}`;
+  .leo-loading{opacity:.35}
+.leo-row{display:flex;gap:8px}.leo-row input{flex:1;min-width:0}.leo-sm{width:auto!important;padding:0 14px!important;margin:0!important;white-space:nowrap}
+#leoSF{display:grid;gap:8px;margin-top:10px;text-align:left}#leoSF[hidden]{display:none}#leoSS{width:100%;border-radius:12px;padding:6px;font:inherit;font-size:14px;border:1px solid rgb(0 0 0/.15);background:#fff;color:#16181c}`;
   const LOGO = `<svg class="leo-logo" viewBox="0 0 64 64"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa1ab"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="112" y2="68"><stop offset="0" stop-color="#3a3f47"/><stop offset=".55" stop-color="#7c838e"/><stop offset="1" stop-color="#c9ced6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#tg)"/><g transform="translate(3 13) scale(.49)" fill="url(#lg)"><path d="M30 37 C19 38 10 33 6 23" stroke="url(#lg)" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M38 46 L26 54 L15 54M44 49 L38 61 L28 64M82 44 L95 52 L105 51M76 46 L84 58 L94 61" stroke="url(#lg)" stroke-width="8.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="59" cy="38" rx="29" ry="13"/><circle cx="39" cy="40" r="13.5"/><circle cx="81" cy="35" r="13.5"/><path d="M85 29 C89 22 93 19 98 18 L102 31 L89 41z"/><circle cx="98" cy="26" r="11"/><ellipse cx="107" cy="30" rx="6.5" ry="5.2"/><circle cx="92.5" cy="16" r="4.6"/><circle cx="101" cy="24" r="2" fill="#fff"/><path d="M26 6 20 17h5l-3 10L33 13h-5l3-7z" fill="#fff" stroke="#3a3f47" stroke-width="1.6"/><path d="M110 8 104 19h5l-3 10L117 15h-5l3-7z" fill="#fff" stroke="#3a3f47" stroke-width="1.6"/></g></svg>`;
   const GIC = '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
   /* ---------- проверка почты ---------- */
-  let regBusy = false, vTimer = 0, vCheck = null, vVis = false;
+  let regBusy = false, vTimer = 0, vCheck = null, vVis = false, pendExtra = null;
   const TYPO = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmaill.com': 'gmail.com', 'gnail.com': 'gmail.com',
     'mail.r': 'mail.ru', 'mail.ry': 'mail.ru', 'maill.ru': 'mail.ru', 'mail.rU': 'mail.ru', 'mial.ru': 'mail.ru', 'yandex.r': 'yandex.ru', 'yandeks.ru': 'yandex.ru', 'yndex.ru': 'yandex.ru', 'yandex.ry': 'yandex.ru', 'ya.r': 'ya.ru',
     'rambler.r': 'rambler.ru', 'icloud.co': 'icloud.com', 'iclod.com': 'icloud.com', 'outlok.com': 'outlook.com', 'hotmial.com': 'hotmail.com', 'yahooo.com': 'yahoo.com', 'bk.r': 'bk.ru', 'inbox.r': 'inbox.ru', 'list.r': 'list.ru' };
@@ -303,6 +307,15 @@
         <button class="leo-go" id="leoGo">Войти</button>
       </form><button type="button" class="leo-fg" id="leoFg">Забыли пароль?</button>
       <button type="button" class="leo-guest" id="leoGu">Войти без почты</button>
+      <button type="button" class="leo-guest" id="leoSch">🏫 Школа: учитель или школьное устройство</button>
+      <div id="leoSF" hidden><div class="leo-tabs" id="leoST"><button type="button" data-s="dev" class="on">Школьное устройство</button><button type="button" data-s="tea">Учитель</button></div>
+        <p class="leo-hint" id="leoSH">Аккаунт для школьного компьютера или планшета. Он сам получит имя SchoolAccount и номер, контакты всех устройств и учителей этой школы. Игры — только с разрешения учителя.</p>
+        <div class="leo-row"><input id="leoCity" placeholder="Город, например Пермь" maxlength="60" autocomplete="address-level2"><button type="button" class="leo-go leo-sm" id="leoCityGo">Найти школы</button></div>
+        <input id="leoSQ" placeholder="Фильтр: номер или название школы" maxlength="60" hidden autocomplete="off"><select id="leoSS" size="6" hidden></select>
+        <p class="leo-hint" id="leoSI"></p>
+        <div id="leoSDev"><input id="leoSP" type="password" placeholder="Пароль устройства" autocomplete="new-password" minlength="6"><input id="leoSP2" type="password" placeholder="Повторите пароль" autocomplete="new-password">
+          <button type="button" class="leo-go" id="leoSGo">Создать аккаунт устройства</button></div>
+        <button type="button" class="leo-go" id="leoSTea" hidden>Дальше — данные учителя</button></div>
       <form id="leoGF" hidden><p class="leo-hint">Гостевой аккаунт: без почты и пароля. Нельзя менять имя, создавать каналы, меняться в Лео дропе, ставить код-пароль и выходить из аккаунта — выйдете, и аккаунт пропадёт.</p>
         <input id="leoGN" placeholder="Ваше имя (потом не поменять)" maxlength="40" autocomplete="off">
         <input id="leoGL" placeholder="Логин, например leo_2026" maxlength="24" autocapitalize="off" spellcheck="false" autocomplete="off">
@@ -339,6 +352,38 @@
       busy(false);
     };
     $('#leoGu').onclick = () => { const f = $('#leoGF'); f.hidden = !f.hidden; err(''); if (!f.hidden) $('#leoGN').focus(); };
+
+    // ---------- школа: поиск школ через воркер (данные OpenStreetMap) ----------
+    let sch = null, schList = [], schMode = 'dev';
+    const schApi = async b => { const r = await fetch(String(C.aiUrl).replace(/\/+$/, '') + '/school', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('ошибка ' + r.status)); return j; };
+    const h5 = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).slice(0, 5); };
+    const schFill = () => { const q = $('#leoSQ').value.trim().toLowerCase(), l = schList.filter(x => !q || (x.name + ' ' + x.addr).toLowerCase().includes(q)).slice(0, 300); $('#leoSS').innerHTML = l.map(x => `<option value="${x.id}">${x.name.replace(/</g, '&lt;')}${x.addr ? ' — ' + x.addr.replace(/</g, '&lt;') : ''}</option>`).join(''); };
+    $('#leoSch').onclick = () => { const f = $('#leoSF'); f.hidden = !f.hidden; err(''); if (!f.hidden) $('#leoCity').focus(); };
+    $('#leoST').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; schMode = b.dataset.s; $('#leoST').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      $('#leoSDev').hidden = schMode !== 'dev'; $('#leoSTea').hidden = schMode !== 'tea';
+      $('#leoSH').textContent = schMode === 'dev' ? 'Аккаунт для школьного компьютера или планшета. Он сам получит имя SchoolAccount и номер, контакты всех устройств и учителей этой школы. Игры — только с разрешения учителя.' : 'Аккаунт учителя: видит активность школьных устройств, может блокировать их на 40 минут, запрещать писать и давать доступ к играм. Первый учитель школы регистрируется сразу, следующих подтверждает первый — по коду.'; });
+    $('#leoCityGo').onclick = async () => { const city = $('#leoCity').value.trim(); if (city.length < 2) { err('Напишите город'); return; } err('Ищем школы…', true); $('#leoCityGo').disabled = true;
+      try { const j = await schApi({ city }); schList = (j.schools || []).map(x => ({ ...x, city: j.city || city })); if (!schList.length) { err('Город «' + city + '» не найден или в нём нет школ на карте. Проверьте написание.'); $('#leoSS').hidden = $('#leoSQ').hidden = true; }
+        else { err(''); $('#leoSI').textContent = 'Найдено школ: ' + schList.length + '. Выберите свою.'; $('#leoSS').hidden = $('#leoSQ').hidden = false; schFill(); } }
+      catch (x) { err('Не удалось найти школы: ' + (x.message || x)); } $('#leoCityGo').disabled = false; };
+    $('#leoCity').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#leoCityGo').click(); } });
+    $('#leoSQ').addEventListener('input', schFill);
+    $('#leoSS').addEventListener('change', () => { sch = schList.find(x => x.id === $('#leoSS').value) || null; $('#leoSI').textContent = sch ? 'Школа: ' + sch.name + (sch.addr ? ' (' + sch.addr + ')' : '') : ''; });
+    $('#leoSTea').onclick = () => { if (!sch) { err('Сначала найдите и выберите школу'); return; } pendExtra = { role: 'teacher', school: { id: sch.id, name: sch.name, city: sch.city } };
+      $('#leoSF').hidden = true; const t = el.querySelector('.leo-tabs [data-t=up]'); if (t) t.click(); err('Регистрация учителя: ' + sch.name + '. Заполните имя, почту, логин и пароль.', true); $('#leoName').focus(); };
+    $('#leoSGo').onclick = async () => { if (!sch) { err('Сначала найдите и выберите школу'); return; } const pass = $('#leoSP').value; if (pass.length < 6) { err('Пароль — минимум 6 символов'); return; } if (pass !== $('#leoSP2').value) { err('Пароли не совпадают'); return; }
+      $('#leoSGo').disabled = true; err('Создаём аккаунт устройства…', true); regBusy = true;
+      try { const info = await schApi({ id: sch.id }); let k = (Number(info.dev) || 0) + 1, u = null, uname = '';
+        for (let t = 0; t < 8 && !u; t++) { uname = 'schoolaccount' + k + '_' + h5(sch.id); try { u = (await auth.createUserWithEmailAndPassword(uname + '@' + LOGIN_DOMAIN, pass)).user; } catch (x) { if (x && x.code === 'auth/email-already-in-use') { k++; continue; } throw x; } }
+        if (!u) throw new Error('не удалось подобрать номер');
+        const ref = fs.doc('schools/' + sch.id); let n = k;
+        await fs.runTransaction(async tr => { const d0 = await tr.get(ref); if (!d0.exists) { n = 1; tr.set(ref, { name: sch.name.slice(0, 120), city: String(sch.city).slice(0, 60), teachers: {}, members: { [u.uid]: { n: 'SchoolAccount1', r: 'd' } }, dev: 1 }); }
+          else { const d = d0.data(); n = (Number(d.dev) || 0) + 1; tr.update(ref, { dev: n, ['members.' + u.uid]: { n: 'SchoolAccount' + n, r: 'd' } }); } });
+        try { await u.updateProfile({ displayName: 'SchoolAccount' + n }); } catch (x) {}
+        try { localStorage.setItem('golub:pendReg', JSON.stringify({ uid: u.uid, name: 'SchoolAccount' + n, uname, role: 'device', school: { id: sch.id, name: sch.name, city: sch.city }, n })); } catch (x) {}
+        regBusy = false; $('#leoSF').innerHTML = `<p class="leo-hint" style="font-size:15px"><b>Готово: SchoolAccount${n}</b><br>Логин для входа: <b>${uname}</b><br>Пароль — тот, что вы ввели. Запишите их: они понадобятся, если устройство выйдет из аккаунта.</p><button type="button" class="leo-go" id="leoSEnter">Войти</button>`;
+        err(''); $('#leoSEnter').onclick = () => enter(u); }
+      catch (x) { regBusy = false; $('#leoSGo').disabled = false; err('Не получилось: ' + (ERR[x && x.code] || x.message || x)); } };
     $('#leoGF').addEventListener('submit', async e => {
       e.preventDefault(); err('');
       const name = $('#leoGN').value.trim(), login = $('#leoGL').value.trim().toLowerCase().replace(/^@/, '');
@@ -375,7 +420,7 @@
           let taken = false; try { const x = await fs.doc('unames/' + login).get(); taken = x.exists && x.data().uid !== u.uid; } catch (x) {}
           if (taken) { try { await u.delete(); } catch (x) { try { await auth.signOut(); } catch (y) {} } regBusy = false; err('Логин @' + login + ' уже занят — выберите другой'); busy(false); $('#leoL').focus(); return; }
           try { await u.updateProfile({ displayName: name.slice(0, 40) }); } catch (x) {}
-          try { localStorage.setItem('golub:pendReg', JSON.stringify({ uid: u.uid, name: name.slice(0, 40), uname: login })); } catch (x) {}
+          try { localStorage.setItem('golub:pendReg', JSON.stringify({ uid: u.uid, name: name.slice(0, 40), uname: login, ...(pendExtra || {}) })); } catch (x) {}
           regBusy = false; if (!needVerify(u)) { enter(u); return; } await sendVerify(u); showVerify(u, true);
         } catch (x) { regBusy = false; err(x && x.code === 'auth/email-already-in-use' ? 'На эту почту уже есть аккаунт — откройте «Вход»' : ERR[x && x.code] || 'Ошибка: ' + (x && x.message || x)); busy(false); }
         return;
@@ -397,11 +442,12 @@
     const add = {};
     let pend = null; try { pend = JSON.parse(localStorage.getItem('golub:pendReg') || 'null'); } catch (e) {}
     if (pend && pend.uid !== u.uid) pend = null; if (pend) { try { localStorage.removeItem('golub:pendReg'); } catch (e) {} }
-    if (pend && !window.__leoNew) window.__leoNew = { name: pend.name, uname: pend.uname };
+    if (pend && !window.__leoNew) window.__leoNew = { name: pend.name, uname: pend.uname, role: pend.role, school: pend.school, n: pend.n };
     if (window.__leoNew) { const nw = window.__leoNew; window.__leoNew = null;
       try { await window.leoUname.claim(nw.uname); }
       catch (e) { if (String(e && e.message) === 'taken') { try { await u.delete(); } catch (x) {} const er = new Error('taken'); er.code = 'leo/uname-taken'; er.uname = nw.uname; throw er; } }
-      add.name = nw.name; add.uname = nw.uname; }
+      add.name = nw.name; add.uname = nw.uname;
+      if ((nw.role === 'device' || nw.role === 'teacher') && nw.school && nw.school.id) { add.role = nw.role; add.school = { id: String(nw.school.id), name: String(nw.school.name || '').slice(0, 120), city: String(nw.school.city || '').slice(0, 60) }; if (nw.n) add.n = Number(nw.n) || 0; } }
     else if (!cur.name && u.displayName) add.name = String(u.displayName).slice(0, 40);
     if (u.isAnonymous && cur.guest !== true) add.guest = true;
     if (!x || !x.exists || Object.keys(add).length) await ref.set({ ...cur, ...add, seen: Date.now() });
