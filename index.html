@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-DGnXr5yhCWPlk/uyOs9i1cv4niL1H4hT7HdfzubKrNQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-QQqYP0IoBIfrYZNW+FLvE9SR57ZatrTdHTrqzwCCawk=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -3070,6 +3070,11 @@ function drawTrade(){const mine=invOf(W.d),theirs=invOf(NT.pw),my=Number(W.d.coi
     const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
     const t={from:S.me,to:NT.peer,gi:NT.gi.slice(0,10),gc:NT.gc,wi:NT.wi.slice(0,10),wc:NT.wc,state:'open',at:Date.now()};
     if(await w(api.wallet.trades.create(id,t))!==null){sheetClose();toast('Предложение отправлено');try{window.leoPush&&window.leoPush.notify({chat:'',kind:'msg',text:'🤝 Предложение обмена в Лео дроп'})}catch(e){}}},'Отмена')}
+// обмен проводит воркер (полный доступ к базе); если воркер старый или недоступен — пробуем напрямую
+async function tradeViaWorker(id){const C=window.LEO_CONFIG;if(!C||!C.aiUrl||!window.leoAuth||S.mode!=='cloud')return null;
+  try{const t=await window.leoAuth.token();const r=await fetch(C.aiUrl.replace(/\/+$/,'')+'/trade',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({id})});
+    let j={};try{j=await r.json()}catch(e){}if(r.ok&&j.ok)return true;const m=String(j.error||'');
+    if(!m||m==='нет вопроса'||/DEEPSEEK|FIREBASE_SA|bad json/.test(m))return null;return m}catch(e){return null}}
 async function tradeAct(k,id){const t=TR.list.find(x=>x.id===id);if(!t)return;
   if(k==='dec'||k==='can'){if(await w(api.wallet.trades.setState(id,k==='dec'?'declined':'cancelled'))!==null)toast(k==='dec'?'Обмен отклонён':'Обмен отменён');return}
   if(k!=='acc')return;if(guestNo('меняться'))return;const me=W.d;let them=null;try{them=await api.wallet.get(t.from)}catch(e){}
@@ -3078,6 +3083,7 @@ async function tradeAct(k,id){const t=TR.list.find(x=>x.id===id);if(!t)return;
   if(!lacks(me,t.gi)||!lacks(them,t.wi)){toast('У одного из вас уже есть вещь из обмена');return}
   if(!await ask({title:'Принять обмен?',text:'Вещи и койны сразу перейдут. Отменить будет нельзя.',ok:'Принять'}))return;
   const patch=(gone,got,dc)=>{const inv={};for(const x of gone)inv[x]=DEL();for(const x of got)inv[x]=true;const o={coins:dc,tr:id};if(Object.keys(inv).length)o.inv=inv;return o};// пустой inv:{} стёр бы весь инвентарь — правила это отклоняли
+  const wk=await tradeViaWorker(id);if(wk===true){toast('Обмен состоялся 🤝');return}if(typeof wk==='string'){toast(wk);return}
   try{them=await api.wallet.get(t.from)||them}catch(e){}
   try{await api.wallet.trades.accept(id,t.from,patch(t.gi||[],t.wi||[],(Number(them.coins)||0)-t.gc+t.wc),patch(t.wi||[],t.gi||[],(Number(me.coins)||0)-t.wc+t.gc));toast('Обмен состоялся 🤝')}
   catch(e){toast('Не получилось: '+String(e&&(e.code||e.message)||e).slice(0,80))}}
