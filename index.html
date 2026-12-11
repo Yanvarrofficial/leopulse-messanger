@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-zGtql4IjUBzt/3zj4QB6+U/S/BG4qtA9/6h6CeP4x3Y=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-1XhlHekIlLvn4VVNqatEkymw/eb6EFjojuADJIWjOj4=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -7020,15 +7020,17 @@ function SF(){return firebase.firestore()}
 const schHM=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 function schCode4(){return String(Math.floor(1000+Math.random()*9000))}
 function schCode6(){return String(Math.floor(100000+Math.random()*900000))}
-function schStart(){if(!schOn()||!S.me)return;const r=schRole();if(!r)return;const sid=String(schP().school.id);if(SCH.sid===sid)return;schStop();SCH.sid=sid;
+function schStart(){if(!schOn()||!S.me)return;if(SCH.uid!==S.me){schStop();Object.assign(SCH,{uid:S.me,doc:null,sec:null,devs:{},reqs:{},my:null,secMade:false,secErr:'',reqSent:false,joining:false,retry:0,html:''})}const r=schRole();if(!r)return;const sid=String(schP().school.id);if(SCH.sid===sid)return;schStop();SCH.sid=sid;
   SCH.un.push(SF().doc('schools/'+sid).onSnapshot(d=>{SCH.doc=d.exists?d.data():null;schMembersToContacts();schAutoJoin();schTeacherSubs();schUI()},e=>console.warn('school',e)));
   if(r==='device'){SCH.un.push(SF().doc(`schools/${sid}/dev/${S.me}`).onSnapshot(d=>{SCH.my=d.exists?d.data():null;schUI()},()=>{}));schBeat()}
   schUI()}
+function schSubErr(w,e){console.warn('school '+w,e);SCH.secErr=w+': '+String(e&&(e.code||e.message)||e);schUI();
+  if((SCH.retry=(SCH.retry||0)+1)<=6)setTimeout(()=>{if(!SCH.sid)return;schStop();schStart()},6000*SCH.retry)}
 function schStop(){SCH.un.forEach(f=>{try{f()}catch(e){}});SCH.un=[];SCH.tsub=false;SCH.sid=null;clearInterval(SCH.bt)}
 function schTeacherSubs(){if(SCH.tsub||!isTeacherOk())return;SCH.tsub=true;const sid=SCH.sid;
-  SCH.un.push(SF().doc('schoolsec/'+sid).onSnapshot(d=>{SCH.sec=d.exists?d.data():null;if(!SCH.sec&&!SCH.secMade){SCH.secMade=true;SF().doc('schoolsec/'+sid).set({gc:schCode4(),inv:{}}).catch(()=>{})}schReqCodes();schUI()},()=>{}));
-  SCH.un.push(SF().collection(`schools/${sid}/dev`).onSnapshot(s=>{SCH.devs={};s.docs.forEach(d=>SCH.devs[d.id]=d.data());schUI()},()=>{}));
-  SCH.un.push(SF().collection(`schools/${sid}/req`).onSnapshot(s=>{SCH.reqs={};s.docs.forEach(d=>SCH.reqs[d.id]=d.data());schReqCodes();schUI()},()=>{}));
+  SCH.un.push(SF().doc('schoolsec/'+sid).onSnapshot(d=>{SCH.sec=d.exists?d.data():null;SCH.secErr='';SCH.retry=0;if(!SCH.sec&&!SCH.secMade){SCH.secMade=true;SF().doc('schoolsec/'+sid).set({gc:schCode4(),inv:{}}).catch(e=>{SCH.secMade=false;SCH.secErr='создать код: '+String(e&&(e.code||e.message)||e);schUI()})}schReqCodes();schUI()},e=>schSubErr('код',e)));
+  SCH.un.push(SF().collection(`schools/${sid}/dev`).onSnapshot(s=>{SCH.devs={};s.docs.forEach(d=>SCH.devs[d.id]=d.data());schUI()},e=>schSubErr('устройства',e)));
+  SCH.un.push(SF().collection(`schools/${sid}/req`).onSnapshot(s=>{SCH.reqs={};s.docs.forEach(d=>SCH.reqs[d.id]=d.data());schReqCodes();schUI()},e=>schSubErr('запросы',e)));
   // убираем код приглашения из своей карточки после вступления
   const m=SCH.doc&&SCH.doc.members&&SCH.doc.members[S.me];if(m&&m.jc){const mm={...SCH.doc.members};mm[S.me]={n:m.n,r:'t'};SF().doc('schools/'+sid).update({members:mm}).catch(()=>{})}}
 async function schReqCodes(){if(!SCH.sec||!isTeacherOk())return;const inv={...(SCH.sec.inv||{})};let ch=false;
@@ -7080,7 +7082,7 @@ function renderSchool(){const el=$('#schB');if(!el)return;const D=SCH.doc,p=schP
     const reqs=Object.entries(SCH.reqs).filter(([u])=>!(D.teachers&&D.teachers[u])),inv=(SCH.sec&&SCH.sec.inv)||{};
     h=`<div class="sec"><h3>🏫 ${esc(D.name||'')}</h3><p class="mute sm">${esc(D.city||'')} · устройств: ${devs.length} · учителей: ${tch.length}</p>
       <div class="schcode"><span>Код для игр</span><b>${esc((SCH.sec&&SCH.sec.gc)||'····')}</b><button type="button" class="btn kwb" data-sch="newcode">Сменить</button></div>
-      <p class="mute sm">Ученик вводит этот код на устройстве — игры открываются на 45 минут.</p></div>
+      <p class="mute sm">Ученик вводит этот код на устройстве — игры открываются на 45 минут.</p>${!(SCH.sec&&SCH.sec.gc)?`<p class="sm" style="color:var(--red)">${SCH.secErr?'Код не загрузился ('+esc(SCH.secErr)+'). Проверьте, что в Firebase → Firestore → Правила вставлены новые правила, и нажмите «Сменить».':'Код загружается… Если долго — нажмите «Сменить».'}</p>`:''}</div>
     ${reqs.length?`<div class="sec"><h3>Запросы учителей</h3>${reqs.map(([u,r])=>`<div class="schrow"><div><b>${esc(r.n||nm(u))}</b><small>Код для подтверждения: <b class="schc">${esc(inv[u]||'…')}</b> — сообщите его учителю</small></div><button type="button" class="btn kwb" data-sch="rej:${esc(u)}">Отклонить</button></div>`).join('')}</div>`:''}
     <div class="sec"><h3>Устройства</h3>${devs.length?devs.map(([u,m])=>{const d=SCH.devs[u]||{},on=now-(Number(d.at)||0)<150e3,ga=Number(d.ga)>now,blk=Number(d.blk)>now,mu=Number(d.mute)>now;
       return `<div class="schdev"><div class="schdh"><b>${esc(m.n||nm(u))}</b><small class="${on?'on':''}">${on?'в сети':d.at?'был(а) '+fmtShort(d.at):'ещё не заходило'}</small></div>
@@ -7092,7 +7094,7 @@ function renderSchool(){const el=$('#schB');if(!el)return;const D=SCH.doc,p=schP
   if(h!==SCH.html){SCH.html=h;el.innerHTML=h}}
 async function schAct(k){const [a,u]=k.split(':'),sid=SCH.sid,dev=u&&SF().doc(`schools/${sid}/dev/${u}`),now=Date.now();
   try{if(a==='join')return schJoinCode();
-    if(a==='newcode'){await SF().doc('schoolsec/'+sid).set({gc:schCode4(),inv:(SCH.sec&&SCH.sec.inv)||{}});toast('Новый код для игр готов');return}
+    if(a==='newcode'){await SF().doc('schoolsec/'+sid).set({gc:schCode4(),inv:(SCH.sec&&SCH.sec.inv)||{}});SCH.secErr='';if(!SCH.sec){const x=await SF().doc('schoolsec/'+sid).get();SCH.sec=x.exists?x.data():null;SCH.html='';renderSchool()}toast('Новый код для игр готов');return}
     if(a==='rej'){await SF().doc(`schools/${sid}/req/${u}`).delete();const inv={...((SCH.sec&&SCH.sec.inv)||{})};delete inv[u];await SF().doc('schoolsec/'+sid).update({inv});return}
     if(a==='blk')await dev.set({blk:now+40*60000},{merge:true});else if(a==='unblk')await dev.set({blk:0},{merge:true});
     else if(a==='mute')await dev.set({mute:now+40*60000},{merge:true});else if(a==='unmute')await dev.set({mute:0},{merge:true});
