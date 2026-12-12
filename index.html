@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-aAheUwocqGlpBxOBYx6gHVm0EgsMC57glsuxFqDwfRw=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-4BYwe620w7ctGMqCC0z/89WRKWLY9GnwSNzjRPsxSBc=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.ngfiles.com https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -354,6 +354,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .schchips{display:flex;flex-wrap:wrap;gap:4px}.schchips:empty{display:none}.schbtns{display:flex;flex-wrap:wrap;gap:6px}.schbtns .btn{margin:0;width:auto;padding:7px 10px;font-size:13px}
 .secbar{position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 72px);max-width:calc(100% - 32px);border:0;border-radius:999px;background:rgb(225 245 233/.94);color:#1f8f55;font:inherit;font-size:12px;font-weight:600;padding:6px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgb(0 0 0/.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.secbar[hidden]{display:none}.secbar.warn{background:rgb(255 241 214/.95);color:#a86a00}
 .e2ecode{text-align:center;padding:10px 16px 14px;display:grid;gap:10px}.e2ecode .em{font-size:30px;letter-spacing:4px}.e2ecode b{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:2px}
+.gjed{position:fixed;inset:0;z-index:60;background:#111;display:flex;flex-direction:column;color:#fff}.gjed[hidden]{display:none}
+.gedtop{display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px;background:rgb(0 0 0/.6)}.gedtop input{flex:1;min-width:0;font:inherit;font-weight:600;background:rgb(255 255 255/.1);color:#fff;border:0;border-radius:10px;padding:8px 10px}
+.gedtop .gjb{position:static}.gedplay{width:auto!important;padding:0 14px;background:#2fbf5b!important;font-weight:700}
+#gedc{flex:1;min-height:0;width:100%;touch-action:none;display:block}
+.gedbot{background:rgb(0 0 0/.7);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px);display:grid;gap:6px}
+.gedgrp{display:flex;align-items:center;gap:8px;font-size:13px}.gedgrp button{width:32px;height:28px;border:0;border-radius:8px;background:rgb(255 255 255/.15);color:#fff;font:inherit;font-weight:700}.gedgrp b{min-width:34px;text-align:center;color:#ffd23f}
+.gedtools{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.gedtools button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px;padding:6px 6px;border:0;border-radius:10px;background:rgb(255 255 255/.1);color:#fff;font:inherit;font-size:11px}.gedtools button i{font-style:normal;font-size:18px}.gedtools button.on{background:#ffd23f;color:#111}
+.gedpop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,380px);max-height:80vh;overflow:auto;background:#1d1d24;border-radius:16px;padding:14px;display:grid;gap:10px;box-shadow:0 10px 40px rgb(0 0 0/.6);z-index:3}
+.gedpop label{display:grid;gap:4px;font-size:13px;opacity:.95}.gedpop input,.gedpop select,.gedpop textarea{font:inherit;background:#2a2a33;color:#fff;border:1px solid #3a3a46;border-radius:8px;padding:7px 8px;width:100%;box-sizing:border-box}.gedpop input[type=color]{height:36px;padding:2px}
+.gedrow{display:flex;gap:8px;align-items:end}.gedrow>*{flex:1}.gedpop .btn{margin:0}.gedx{background:none;border:0;color:#aaa;font:inherit;padding:4px}.gedpop small{opacity:.7;font-size:12px}
+.gjmy{display:grid;gap:8px;margin-top:10px}.gjmyr{display:flex;gap:6px;align-items:stretch}.gjmyr .gjlv{flex:1}.gjme{width:46px;border:0;border-radius:14px;background:var(--hov);color:inherit;font-size:18px}
+.mdon{display:block;font-size:12px;margin:2px 0 8px;opacity:.85}.lnk{background:none;border:0;color:var(--acc,#4a8cff);font:inherit;padding:0;cursor:pointer;text-decoration:underline}
+.sprgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:0 16px 8px}.sprcell{display:grid;justify-items:center;gap:4px;background:var(--hov);border-radius:12px;padding:8px;font-size:12px}.sprcell img{width:48px;height:48px;image-rendering:pixelated;background:repeating-conic-gradient(#999 0 25%,#ddd 0 50%) 0/8px 8px;border-radius:6px}
+.spred{display:grid;gap:10px;padding:0 16px 14px;justify-items:center}#sprC{width:min(78vw,320px);height:min(78vw,320px);image-rendering:pixelated;border-radius:8px;touch-action:none}.sprpal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.sprpal button{width:28px;height:28px;border-radius:50%;border:2px solid rgb(0 0 0/.2)}.sprpal input{width:36px;height:30px;padding:0;border:0;background:none}
 .tabs2{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.tabs2 button{padding:7px 12px;border-radius:999px;background:var(--side);font:inherit;font-size:13px;font-weight:600}.tabs2 button.on{background:var(--acc);color:var(--accink,#fff)}.tabs2.sm button{font-size:12px;padding:5px 10px}
 .shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.shop{display:grid;justify-items:center;gap:6px;padding:10px 6px;border-radius:16px;background:var(--side);border:2px solid transparent;text-align:center}.shop.on{border-color:var(--acc)}.shop b{font-size:12px;line-height:1.2;min-height:28px}.shop .btn{height:34px;padding:0 10px;font-size:13px;width:100%}
 .rar-rare{box-shadow:inset 0 -3px 0 #3b82f6}.rar-epic{box-shadow:inset 0 -3px 0 #a855f7}.rar-leg{box-shadow:inset 0 -3px 0 #f59e0b}
@@ -1922,7 +1936,7 @@ function swEnd(){if(!sw)return;const {row,dx,on}=sw;sw=null;const b=row.querySel
 const sideEl=document.querySelector('.side');let G=null;
 const mobile=()=>matchMedia('(max-width:720px)').matches;
 const tabOrder=()=>['chats','people','drop','set'].concat(schTabShow()?['school']:[]).concat(adminUI()?['adm']:[]);
-const busy=()=>LEOCRAFT.on||DK.on||MG.on||MP.on||['#shv','#gjv','#dspin','#gs','#lock','#prf','#pe','#call','#ov','#pv','#pp','#ap','#hello','#banned','#lb'].some(id=>!$(id).hidden)||!ctx.hidden||!$('#panel').hidden||!$('#menu').hidden||!$('#cmenu').hidden;
+const busy=()=>LEOCRAFT.on||DK.on||MG.on||MP.on||['#shv','#gjv','#gjEd','#dspin','#gs','#lock','#prf','#pe','#call','#ov','#pv','#pp','#ap','#hello','#banned','#lb'].some(id=>!$(id).hidden)||!ctx.hidden||!$('#panel').hidden||!$('#menu').hidden||!$('#cmenu').hidden;
 document.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'||!mobile()||busy())return;
   if(e.target.closest('input,textarea,.stories,.folders,.pgrid,.panel,.wv,video,.rbar,.wps,.seg,.rng,.clk,.ugr'))return;
@@ -2722,13 +2736,14 @@ async function onReneg(st,d){const pc=st.pc;if(!pc)return;
   if(d.rea&&d.rea.by!==S.me&&Number(d.rea.n)===st.myReo&&pc.signalingState==='have-local-offer'){try{await pc.setRemoteDescription({type:'answer',sdp:d.rea.sdp})}catch(e){}}}
 
 /* ---------- Android «Назад»: закрывает окна, чат, вкладки, а не выходит из приложения ---------- */
-const BACK_OV=['#ov','#gs','#pe','#prf','#pv','#lb','#ap','#pp','#gjv','#dspin','#shv','#lcv','#dkv','#mgv','#mpv','#duov'];
+const BACK_OV=['#ov','#gs','#pe','#prf','#pv','#lb','#ap','#pp','#gjv','#gjEd','#dspin','#shv','#lcv','#dkv','#mgv','#mpv','#duov'];
 const vis=sel=>{const e=document.querySelector(sel);return !!e&&!e.hidden};
 function atRoot(){if(!$('#lock').hidden||!$('#hello').hidden||(CALL.st&&!$('#call').hidden))return true;
   if(BACK_OV.some(vis))return false;if(['#ctx','#menu','#cmenu','#attm','#fmtp','#panel','#mentp','#hs'].some(vis))return false;
   if(mobile()&&S.cur&&$('#app').classList.contains('open'))return false;if(TAB!=='chats')return false;if(S.folder==='arch')return false;return true}
 function backStep(){
   if(vis('#ov')){$('#dNo').hidden?closeDlg(null):$('#dNo').click();return}
+  if(vis('#gjEd')){if(GED.pop)gedPopClose();else gedClose();return}
   if(LEOCRAFT.on){LEOCRAFT.back();return}
   if(DK.on){const x=$('#dkv [data-dk=exit]');if(x)x.click();return}
   if(DUO.on){duoAct('quit');return}
@@ -3084,7 +3099,7 @@ function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const
   const b=document.createElement('button');b.dataset.tab='drop';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 6h18v3H3zM12 6v14"/><path d="M12 6c-1.5-3-5-3-5-.5S10 6 12 6zM12 6c1.5-3 5-3 5-.5S14 6 12 6z"/></svg>Веселье<span class="tb" id="tbDrop"></span>';
   const pb=document.querySelector('#tabbar [data-tab=people]');pb.parentNode.insertBefore(b,pb.nextSibling);
   const sp=document.createElement('div');sp.className='ov dspin';sp.id='dspin';sp.hidden=true;document.body.appendChild(sp);
-  pg.addEventListener('click',e=>{if(e.target.closest('[data-schl]')){schUnlock();return}const gfv=e.target.closest('[data-gfav]');if(gfv){e.stopPropagation();e.preventDefault();const id=gfv.dataset.gfav,f=gameFav(),i=f.indexOf(id);if(i>=0)f.splice(i,1);else f.unshift(id);LS.set('gameFav',f);dropHTML='';renderDrop();return}const fs=e.target.closest('[data-fs]');if(fs){funSub(fs.dataset.fs);return}const so=e.target.closest('[data-sho]');if(so){shOpt(so.dataset.sho);return}const sn=e.target.closest('[data-shn]');if(sn){netAct(sn.dataset.shn);return}const sj=e.target.closest('[data-shj]');if(sj){netJoin(sj.dataset.shj);return}const gab=e.target.closest('[data-ga]');if(gab){gaAct(gab.dataset.ga);return}const cu=e.target.closest('[data-clku]');if(cu){clkBuy(cu.dataset.clku);return}const sq=e.target.closest('[data-shq]');if(sq){shopAct(sq.dataset.shq);return}const mkb=e.target.closest('[data-mk]');if(mkb){mkAct(mkb.dataset.mk);return}const skb=e.target.closest('[data-shs]');if(skb){LS.set('shSkin',Number(skb.dataset.shs)||0);if(NET.id&&!NET.host&&NET.game==='strike')api.lobby.join(NET.id,{n:nm(S.me),t:'r',at:Date.now(),sk:shSkin()}).catch(()=>{});dropHTML='';renderDrop();return}const mpo=e.target.closest('[data-mpo]');if(mpo){mpAct(mpo.dataset.mpo);return}const cdb=e.target.closest('[data-cd]');if(cdb){coderAct(cdb.dataset.cd);return}const ckb=e.target.closest('[data-ck]');if(ckb){const k=ckb.dataset.ck;coderIns(k==='⇥'?'    ':k==='('?'()':k==='['?'[]':k==='{'?'{}':k==='"'?'""':k);if('([{"'.includes(k)){const t=$('#cdSrc');if(t){t.selectionStart=t.selectionEnd=t.selectionStart-1}}return}const snk=e.target.closest('[data-snk]');if(snk){const [a,v]=snk.dataset.snk.split('=');const o=snkOpt();o[a]=+v;LS.set('snkOpt',o);dropHTML='';renderDrop();return}const mgo=e.target.closest('[data-mgo]');if(mgo){mgOpen(mgo.dataset.mgo);return}const dgb=e.target.closest('[data-dg]');if(dgb){duoAct(dgb.dataset.dg);return}const dmb=e.target.closest('[data-dm]');if(dmb){duoTap(dmb.dataset.dm);return}const wgb=e.target.closest('[data-wg]');if(wgb){wgAct(wgb.dataset.wg);return}const msb=e.target.closest('[data-ms]');if(msb){msAct(msb.dataset.ms);return}const dkm=e.target.closest('[data-dkm]');if(dkm){DK.mode=dkm.dataset.dkm;LS.set('dkMode',DK.mode);dropHTML='';renderDrop();return}const dkf=e.target.closest('[data-dkf5]');if(dkf){DK.f5=!DK.f5;LS.set('dkF5',DK.f5);dropHTML='';renderDrop();return}const dkb=e.target.closest('[data-dkb]');if(dkb){DK.bots=+dkb.dataset.dkb;LS.set('dkBots',DK.bots);dropHTML='';renderDrop();return}const dk2=e.target.closest('[data-dk2]');if(dk2){dkStartSolo();return}const dks=e.target.closest('[data-dks]');if(dks&&NET.host&&NET.id){api.lobby.set(NET.id,{size:+dks.dataset.dks}).catch(()=>{});if(NET.lob)NET.lob.size=+dks.dataset.dks;dropHTML='';renderDrop();return}const lcb=e.target.closest('[data-lc]');if(lcb){lcAct(lcb.dataset.lc);return}if(e.target.closest('[data-gjinf]')){gjOpenInf();return}const gd=e.target.closest('[data-gjd]');if(gd){gjPick(Number(gd.dataset.gjd));return}const gl=e.target.closest('[data-gjl]');if(gl){gjOpen(Number(gl.dataset.gjl));return}const gm=e.target.closest('[data-game]');if(gm){if(!gm.dataset.game)clkFlush();FUN.game=gm.dataset.game||null;dropHTML='';renderDrop();return}
+  pg.addEventListener('click',e=>{if(e.target.closest('[data-schl]')){schUnlock();return}const gfv=e.target.closest('[data-gfav]');if(gfv){e.stopPropagation();e.preventDefault();const id=gfv.dataset.gfav,f=gameFav(),i=f.indexOf(id);if(i>=0)f.splice(i,1);else f.unshift(id);LS.set('gameFav',f);dropHTML='';renderDrop();return}const fs=e.target.closest('[data-fs]');if(fs){funSub(fs.dataset.fs);return}const so=e.target.closest('[data-sho]');if(so){shOpt(so.dataset.sho);return}const sn=e.target.closest('[data-shn]');if(sn){netAct(sn.dataset.shn);return}const sj=e.target.closest('[data-shj]');if(sj){netJoin(sj.dataset.shj);return}const gab=e.target.closest('[data-ga]');if(gab){gaAct(gab.dataset.ga);return}const cu=e.target.closest('[data-clku]');if(cu){clkBuy(cu.dataset.clku);return}const sq=e.target.closest('[data-shq]');if(sq){shopAct(sq.dataset.shq);return}const mkb=e.target.closest('[data-mk]');if(mkb){mkAct(mkb.dataset.mk);return}const skb=e.target.closest('[data-shs]');if(skb){LS.set('shSkin',Number(skb.dataset.shs)||0);if(NET.id&&!NET.host&&NET.game==='strike')api.lobby.join(NET.id,{n:nm(S.me),t:'r',at:Date.now(),sk:shSkin()}).catch(()=>{});dropHTML='';renderDrop();return}const mpo=e.target.closest('[data-mpo]');if(mpo){mpAct(mpo.dataset.mpo);return}const cdb=e.target.closest('[data-cd]');if(cdb){coderAct(cdb.dataset.cd);return}const mdb=e.target.closest('[data-md]');if(mdb){mdAct(mdb.dataset.md);return}const ckb=e.target.closest('[data-ck]');if(ckb){const k=ckb.dataset.ck;coderIns(k==='⇥'?'    ':k==='('?'()':k==='['?'[]':k==='{'?'{}':k==='"'?'""':k);if('([{"'.includes(k)){const t=$('#cdSrc');if(t){t.selectionStart=t.selectionEnd=t.selectionStart-1}}return}const snk=e.target.closest('[data-snk]');if(snk){const [a,v]=snk.dataset.snk.split('=');const o=snkOpt();o[a]=+v;LS.set('snkOpt',o);dropHTML='';renderDrop();return}const mgo=e.target.closest('[data-mgo]');if(mgo){mgOpen(mgo.dataset.mgo);return}const dgb=e.target.closest('[data-dg]');if(dgb){duoAct(dgb.dataset.dg);return}const dmb=e.target.closest('[data-dm]');if(dmb){duoTap(dmb.dataset.dm);return}const wgb=e.target.closest('[data-wg]');if(wgb){wgAct(wgb.dataset.wg);return}const msb=e.target.closest('[data-ms]');if(msb){msAct(msb.dataset.ms);return}const dkm=e.target.closest('[data-dkm]');if(dkm){DK.mode=dkm.dataset.dkm;LS.set('dkMode',DK.mode);dropHTML='';renderDrop();return}const dkf=e.target.closest('[data-dkf5]');if(dkf){DK.f5=!DK.f5;LS.set('dkF5',DK.f5);dropHTML='';renderDrop();return}const dkb=e.target.closest('[data-dkb]');if(dkb){DK.bots=+dkb.dataset.dkb;LS.set('dkBots',DK.bots);dropHTML='';renderDrop();return}const dk2=e.target.closest('[data-dk2]');if(dk2){dkStartSolo();return}const dks=e.target.closest('[data-dks]');if(dks&&NET.host&&NET.id){api.lobby.set(NET.id,{size:+dks.dataset.dks}).catch(()=>{});if(NET.lob)NET.lob.size=+dks.dataset.dks;dropHTML='';renderDrop();return}const lcb=e.target.closest('[data-lc]');if(lcb){lcAct(lcb.dataset.lc);return}if(e.target.closest('[data-gjinf]')){gjOpenInf();return}const gd=e.target.closest('[data-gjd]');if(gd){gjPick(Number(gd.dataset.gjd));return}const gl=e.target.closest('[data-gjl]');if(gl){gjOpen(Number(gl.dataset.gjl));return}const ge=e.target.closest('[data-gjed]');if(ge){gedOpen(ge.dataset.gjed==='new'?null:ge.dataset.gjed);return}const gmy=e.target.closest('[data-gjmy]');if(gmy){const lv=GJMY().find(q=>q.id===gmy.dataset.gjmy);if(lv)gjOpen(gedToPlay(lv,false));return}const gm=e.target.closest('[data-game]');if(gm){if(!gm.dataset.game)clkFlush();FUN.game=gm.dataset.game||null;dropHTML='';renderDrop();return}
     const x=e.target.closest('[data-dx]');if(x){const k=x.dataset.dx;if(k==='up'){openUpgrade();return}if(k==='new'){if(!trOn()){toast('Обмен работает на сайте Leopulse');return}newTrade();return}const [a,id]=k.split(':');tradeAct(a,id);return}
     const c=e.target.closest('[data-case]');if(c){openCaseSheet(c.dataset.case);return}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq)});
   sp.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;
@@ -3233,8 +3248,8 @@ function renderDrop(){const el=$('#dropB');if(!el)return;if(isDevice()&&!schGame
 function funSub(s){FUN.sub=s;LS.set('funSub',s);if(FUN.game==='clicker'||s==='games'&&FUN.game==null)FUN.game=null;if(s!=='games')clkFlush();dropHTML='';renderDrop();const b=$('#dropB');if(b)b.scrollTop=0}
 
 /* ---------- Игры ---------- */
-const GAMES=[{id:'surf',icon:'🏄',name:'Лео сёрфит',sub:'Бег по рельсам'},{id:'coder',icon:'💻',name:'Кодер',sub:'Python и игры сообщества'},{id:'imp',icon:'🦁',name:'Лео предатель',sub:'Найди предателя'},{id:'race',icon:'🏎️',name:'Гонки',sub:'С ботами и по сети'},{id:'words',icon:'🔤',name:'Игра слов',sub:'+10 койнов за слово'},{id:'blocks',icon:'🧱',name:'Лео бьёт кубики',sub:'Ставь фигуры, очищай ряды'},{id:'fruits',icon:'🍉',name:'Лео любит фрукты',sub:'Режь фрукты, не трогай бомбы'},{id:'jumper',icon:'🧗',name:'Лео прыгает',sub:'Прыжки между стенами'},{id:'snake',icon:'🐍',name:'Змейка',sub:'Классика'},{id:'chess',icon:'♟️',name:'Шахматы',sub:'С ботом и по сети'},{id:'chk',icon:'⚪',name:'Шашки',sub:'С ботом и по сети'},{id:'ttt',icon:'❌',name:'Крестики-нолики',sub:'С ботом и по сети'},{id:'hang',icon:'🪢',name:'Виселица',sub:'Загадай слово другу'},{id:'durak',icon:'🃏',name:'Дурак',sub:'Подкидной · с ботами и по сети'},{id:'mines',icon:'💣',name:'Сапёр',sub:'Классика · три сложности'},{id:'craft',icon:'⛏️',name:'Лео Крафт',sub:'Выживание и творчество · Ад и Край · по сети'},{id:'strike',icon:'🔫',name:'Лео Страйк',sub:'3D-шутер · с ботами, скоро по сети'},{id:'gj',icon:'🟨',name:'Geometry Jump',sub:'4 уровня · куб, корабль, шар, паук, волна'}];
-function renderGames(el){if(FUN.game==='clicker')FUN.game=null;if(FUN.game!=='coder'&&CODER.run)coderStop();if(FUN.game==='coder')return renderCoder(el);if(MPG[FUN.game]){const h=mpListHTML(FUN.game);if(h!==dropHTML)el.innerHTML=dropHTML=h;if(!NET.id&&!NET.listed&&netOn()){NET.listed=1;setTimeout(()=>{NET.listed=0},15000);netListOpen()}return}if(MGAMES[FUN.game]){const h=mgListHTML(FUN.game);if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(DUOG[FUN.game])return renderDuo(el);if(FUN.game==='words'){const h=wgHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='mines')return renderMines(el);if(FUN.game==='durak')return renderDurak(el);if(FUN.game==='strike'){const h=shLobbyHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='gj'){const h=gjLevelsHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='craft'){const h=lcHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}
+const GAMES=[{id:'surf',icon:'🏄',name:'Лео сёрфит',sub:'Бег по рельсам'},{id:'coder',icon:'💻',name:'Кодер',sub:'Python и игры сообщества'},{id:'mods',icon:'🧩',name:'Моды',sub:'Для Лео страйка и Лео Крафта'},{id:'imp',icon:'🦁',name:'Лео предатель',sub:'Найди предателя'},{id:'race',icon:'🏎️',name:'Гонки',sub:'С ботами и по сети'},{id:'words',icon:'🔤',name:'Игра слов',sub:'+10 койнов за слово'},{id:'blocks',icon:'🧱',name:'Лео бьёт кубики',sub:'Ставь фигуры, очищай ряды'},{id:'fruits',icon:'🍉',name:'Лео любит фрукты',sub:'Режь фрукты, не трогай бомбы'},{id:'jumper',icon:'🧗',name:'Лео прыгает',sub:'Прыжки между стенами'},{id:'snake',icon:'🐍',name:'Змейка',sub:'Классика'},{id:'chess',icon:'♟️',name:'Шахматы',sub:'С ботом и по сети'},{id:'chk',icon:'⚪',name:'Шашки',sub:'С ботом и по сети'},{id:'ttt',icon:'❌',name:'Крестики-нолики',sub:'С ботом и по сети'},{id:'hang',icon:'🪢',name:'Виселица',sub:'Загадай слово другу'},{id:'durak',icon:'🃏',name:'Дурак',sub:'Подкидной · с ботами и по сети'},{id:'mines',icon:'💣',name:'Сапёр',sub:'Классика · три сложности'},{id:'craft',icon:'⛏️',name:'Лео Крафт',sub:'Выживание и творчество · Ад и Край · по сети'},{id:'strike',icon:'🔫',name:'Лео Страйк',sub:'3D-шутер · с ботами, скоро по сети'},{id:'gj',icon:'🟨',name:'Geometry Jump',sub:'4 уровня · куб, корабль, шар, паук, волна'}];
+function renderGames(el){if(FUN.game==='clicker')FUN.game=null;if(FUN.game==='mods'){FUN.game='coder';CODER.tab='md';CODER.view=null;mdInit().sub='cat'}if(FUN.game!=='coder'&&CODER.run)coderStop();if(FUN.game==='coder')return renderCoder(el);if(MPG[FUN.game]){const h=mpListHTML(FUN.game);if(h!==dropHTML)el.innerHTML=dropHTML=h;if(!NET.id&&!NET.listed&&netOn()){NET.listed=1;setTimeout(()=>{NET.listed=0},15000);netListOpen()}return}if(MGAMES[FUN.game]){const h=mgListHTML(FUN.game);if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(DUOG[FUN.game])return renderDuo(el);if(FUN.game==='words'){const h=wgHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='mines')return renderMines(el);if(FUN.game==='durak')return renderDurak(el);if(FUN.game==='strike'){const h=shLobbyHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='gj'){const h=gjLevelsHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}if(FUN.game==='craft'){const h=lcHTML();if(h!==dropHTML)el.innerHTML=dropHTML=h;return}
   const fav=gameFav(),card=g=>`<button type="button" class="gcard" data-game="${g.id}"><span class="gci">${g.icon}</span><span><b>${esc(g.name)}</b><small>${esc(g.sub)}</small></span><span class="gfav${fav.includes(g.id)?' on':''}" data-gfav="${g.id}" role="button" aria-label="В избранное">${fav.includes(g.id)?'★':'☆'}</span><i>›</i></button>`,fl=GAMES.filter(g=>fav.includes(g.id));
   const h=`${gaBadge()}${fl.length?`<p class="glh">⭐ Избранные</p><div class="glist">${fl.map(card).join('')}</div><p class="glh">Все игры</p>`:''}<div class="glist">${GAMES.filter(g=>!fav.includes(g.id)).map(card).join('')}</div>
     <p class="dsoon">Скоро будут новые игры</p>`;
@@ -3370,10 +3385,22 @@ const LEVELS=[
    for(let i=0;i<4;i++){L.B(x,0,4,1);for(let k=0;k<4;k++)L.Sp(x+k,1);x+=10;L.B(x,7,4,1);for(let k=0;k<4;k++)L.Sp(x+k,6,-1);x+=10}
    L.P(x,'cube',null);x+=8;sp(3);x+=8;L.B(x,0,2,2);x+=2;sp(3);L.B(x,0,2,2);x+=12;L.x=x}})];
 // ---------- симуляция ----------
-function newState(lv){return {x:0,y:0,vy:0,m:'cube',g:1,gr:true,ceil:null,dead:false,win:false,buf:0,ph:false,i0:0,t:0,rot:0}}
+function newState(lv){return {x:0,y:0,vy:0,m:'cube',g:1,gr:true,ceil:null,dead:false,win:false,buf:0,ph:false,i0:0,t:0,rot:0,fired:{},go:{},an:[],cl:{}}}
+/* триггеры редактора: Move двигает группу, Alpha меняет прозрачность, Color красит фон/пол/контуры. Всё в состоянии s — детерминировано по шагам */
+const hx=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(c||''));const v=m?parseInt(m[1],16):0xffffff;return [v>>16&255,v>>8&255,v&255]};
+const COLDEF={bg1:null,bg2:null,gr:'#000000',obj:'#ffffff'};
+function trigFire(lv,s,b){const g=b.g||1,dur=Math.max(0,Number(b.dur)||0);
+  if(b.k==='move')s.an.push({k:'m',g,dx:Number(b.dx)||0,dy:Number(b.dy)||0,dur,t:0,p:0});
+  else if(b.k==='alpha'){const G0=s.go[g];s.an.push({k:'a',g,a0:G0?G0.a:1,a1:Math.max(0,Math.min(1,Number(b.a)||0)),dur,t:0})}
+  else if(b.k==='color'){const tg=b.tg||'bg1',def=tg==='bg1'?lv.col[0]:tg==='bg2'?lv.col[1]:COLDEF[tg];s.an.push({k:'c',tg,c0:s.cl[tg]||hx(def),c1:hx(b.c),dur,t:0})}}
+function trigTick(s){if(!s.an||!s.an.length)return;for(let i=s.an.length-1;i>=0;i--){const a=s.an[i];a.t+=DT;const k=a.dur>0?Math.min(1,a.t/a.dur):1;
+    if(a.k==='m'){const G0=s.go[a.g]||(s.go[a.g]={x:0,y:0,a:1});G0.x+=(k-a.p)*a.dx;G0.y+=(k-a.p)*a.dy;a.p=k}
+    else if(a.k==='a'){const G0=s.go[a.g]||(s.go[a.g]={x:0,y:0,a:1});G0.a=a.a0+(a.a1-a.a0)*k}
+    else if(a.k==='c')s.cl[a.tg]=a.c0.map((v,j)=>Math.round(v+(a.c1[j]-v)*k));
+    if(k>=1)s.an.splice(i,1)}}
 const solid=(s,b)=>b.t==='b';
 function hb(s){const z=s.m==='wave'?WS:HB,o=(S-z)/2;return [s.x+o,s.y+o,z]}
-function step(lv,s,hold){if(s.dead||s.win)return s;const O=lv.objs;s.t++;
+function step(lv,s,hold){if(s.dead||s.win)return s;const O=lv.objs;s.t++;if(s.an)trigTick(s);
   const press=hold&&!s.ph;s.ph=hold;if(press)s.buf=0.12;else s.buf=Math.max(0,s.buf-DT);
   const V=lv.speed||VX,py=s.y;s.x+=V*DT;
   if(s.m==='cube'){if(s.gr&&hold){s.vy=JV*s.g;s.gr=false}s.vy-=G*s.g*DT;s.vy=Math.max(-30,Math.min(30,s.vy))}
@@ -3387,6 +3414,7 @@ function step(lv,s,hold){if(s.dead||s.win)return s;const O=lv.objs;s.t++;
   if(s.ceil!=null&&s.y+S>s.ceil){s.y=s.ceil-S;s.vy=0;if(s.g===-1)s.gr=true}
   while(s.i0<O.length&&O[s.i0].x+(O[s.i0].w||1)<s.x-2)s.i0++;
   for(let i=s.i0;i<O.length;i++){const b=O[i];if(b.x>s.x+S+0.5)break;
+    if(b.t==='tr'){if(s.fired&&!s.fired[i]&&s.x+S/2>=b.x){s.fired[i]=1;trigFire(lv,s,b)}continue}
     if(b.t==='p'){if(!b.done&&s.x+S/2>=b.x){if(s.lastP!==i){s.lastP=i;if(s.m!==b.m){s.m=b.m;s.g=1;s.vy=b.m==='cube'?0:s.vy*0.4}s.ceil=b.ceil}}continue}
     if(b.t==='s'){const [hx,hy,hz]=hb(s);const sx=b.x+0.35,sw=0.3,sy=b.d===1?b.y:b.y+0.55,sh=0.45;
       if(hx<sx+sw&&hx+hz>sx&&hy<sy+sh&&hy+hz>sy){s.dead=true;return s}continue}
@@ -3395,13 +3423,21 @@ function step(lv,s,hold){if(s.dead||s.win)return s;const O=lv.objs;s.t++;
         if(py>=b.y+b.h-0.05&&s.vy<=0){s.y=b.y+b.h;s.vy=0;if(s.g===1||s.m==='ship')s.gr=true}
         else if(py+S<=b.y+0.05&&s.vy>=0){s.y=b.y-S;s.vy=0;if(s.g===-1||s.m==='ship')s.gr=true}
         else{const [hx,hy,hz]=hb(s);if(hx<b.x+b.w&&hx+hz>b.x&&hy<b.y+b.h&&hy+hz>b.y){s.dead=true;return s}}}}}
+  // объекты из групп: их позицию сдвигают триггеры Move
+  if(lv.dyn)for(const b0 of lv.dyn){const G0=s.go[b0.g];const bx=b0.x+(G0?G0.x:0),by=b0.y+(G0?G0.y:0);if(bx>s.x+S+0.5||bx+(b0.w||1)<s.x-0.5)continue;
+    if(b0.t==='s'){const [hx2,hy2,hz]=hb(s);const sx=bx+0.35,sw=0.3,sy=b0.d===1?by:by+0.55,sh=0.45;if(hx2<sx+sw&&hx2+hz>sx&&hy2<sy+sh&&hy2+hz>sy){s.dead=true;return s}continue}
+    if(s.x<bx+b0.w&&s.x+S>bx&&s.y<by+b0.h&&s.y+S>by){
+      if(s.m==='wave'){const [hx2,hy2,hz]=hb(s);if(hx2<bx+b0.w&&hx2+hz>bx&&hy2<by+b0.h&&hy2+hz>by){s.dead=true;return s}continue}
+      if(py>=by+b0.h-0.25&&s.vy<=0.5){s.y=by+b0.h;s.vy=Math.min(0,s.vy);if(s.g===1||s.m==='ship')s.gr=true}
+      else if(py+S<=by+0.25&&s.vy>=-0.5){s.y=by-S;s.vy=Math.max(0,s.vy);if(s.g===-1||s.m==='ship')s.gr=true}
+      else{const [hx2,hy2,hz]=hb(s);if(hx2<bx+b0.w&&hx2+hz>bx&&hy2<by+b0.h&&hy2+hz>by){s.dead=true;return s}}}}
   if(s.m==='cube'&&!s.gr)s.rot+=DT*400*s.g;else if(s.m==='cube')s.rot=Math.round(s.rot/90)*90;
   if(s.x>=lv.len-8)s.win=true;return s}
 function spiderTarget(lv,s){const O=lv.objs,up=s.g===1;let best=up?(s.ceil!=null?s.ceil-S:null):0;
   for(let i=s.i0;i<O.length;i++){const b=O[i];if(b.x>s.x+S)break;if(b.t!=='b'||b.x+b.w<=s.x||b.x>=s.x+S)continue;
     if(up&&b.y>=s.y+S-0.01){const t=b.y-S;if(best==null||t<best)best=t}if(!up&&b.y+b.h<=s.y+0.01){const t=b.y+b.h;if(t>best)best=t}}
   return best}
-const clone=s=>({...s});
+const clone=s=>({...s,fired:s.fired?{...s.fired}:{},go:s.go?JSON.parse(JSON.stringify(s.go)):{},an:s.an?s.an.map(a=>({...a})):[],cl:s.cl?JSON.parse(JSON.stringify(s.cl)):{}});
 return {DT,VX,S,LEVELS,newState,step,clone}})();
 
 /* ---------- Geometry Jump: экран, управление, отрисовка ---------- */
@@ -3410,7 +3446,7 @@ const MODE_NAME={cube:'Куб',ship:'Корабль',ball:'Шар',spider:'Па�
 function gjLevelsHTML(){const b=GJB();
   return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="gjhead"><b>Geometry Jump</b><small>Куб, корабль, шар, паук и волна. ${matchMedia('(hover:none)').matches?'Жмите кнопку ▲ (или по экрану).':'Пробел, ↑ или клик мышью.'}</small>${oriBtnHTML()}</div>${gjDuelHTML()}
     <div class="glist"><button type="button" class="gjlv" data-gjinf="1" style="--g1:#11998e;--g2:#38ef7d"><span class="gjn">∞</span><span><b>Бесконечный</b><small>Уровень строится на ходу · койны за дистанцию (до 5000)</small></span><span class="gjr">${GJINF().best?Math.floor(GJINF().best):''}</span></button>${GJ.LEVELS.map((lv,i)=>{const r=b[i]||{};const modes=[...new Set(lv.objs.filter(o=>o.t==='p').map(o=>o.m).concat('cube'))];
-      return `<button type="button" class="gjlv" data-gjl="${i}" style="--g1:${lv.col[0]};--g2:${lv.col[1]}"><span class="gjn">${i+1}</span><span><b>${esc(lv.name)}</b><small>${esc(lv.diff)} · ${modes.map(m=>MODE_NAME[m]).join(', ')}</small></span><span class="gjr">${r.done?'✓':Math.round(r.pct||0)+'%'}</span></button>`}).join('')}</div>`}
+      return `<button type="button" class="gjlv" data-gjl="${i}" style="--g1:${lv.col[0]};--g2:${lv.col[1]}"><span class="gjn">${i+1}</span><span><b>${esc(lv.name)}</b><small>${esc(lv.diff)} · ${modes.map(m=>MODE_NAME[m]).join(', ')}</small></span><span class="gjr">${r.done?'✓':Math.round(r.pct||0)+'%'}</span></button>`}).join('')}</div>${gjMyHTML()}`}
 /* бесконечный уровень: шаблоны, у каждого запас места после приземления; скорость растёт */
 function gjEndless(seed){const lv={name:'Бесконечный',diff:'∞',col:['#11998e','#38ef7d'],speed:9,objs:[],len:1e9,endless:true,gx:16,seed:seed>>>0||1,n:0};return lv}
 function gjEndGen(lv,upto){let r=lv.seed;const rnd=()=>{r^=r<<13;r^=r>>>17;r^=r<<5;r>>>=0;return r/4294967296};
@@ -3440,21 +3476,21 @@ async function gjInfEnd(x){const lv=GJS.lv,n=gjInfCoins(x),bt=GJINF().best,rec=x
   m.innerHTML=`<b>${rec?'🏆 Новый рекорд!':'Конец забега'}</b><small>Дистанция ${Math.floor(x)} · рекорд ${Math.floor(Math.max(bt,x))}</small><small id="gjInfC">${n?'Начисляем '+n+' койнов…':'Койны дают за дистанцию больше 18'}</small><div class="dbtn"><button type="button" class="btn" data-gja="again">Ещё раз</button><button type="button" class="btn kwb" data-gja="list">К уровням</button></div>`;m.hidden=false;
   if(!n||!W.d)return;await clkFlush();const d=W.d,nd={...d,coins:(Number(d.coins)||0)+n,gjs:0};try{await walletWrite(nd,{coins:nd.coins,gjs:fsZero()});const c=$('#gjInfC');if(c)c.textContent='+'+n+' койнов 🪙'}catch(e){console.warn(e);const c=$('#gjInfC');if(c)c.textContent='Не удалось начислить койны'}}
 const GJS=window.__GJS={on:false,lv:null,li:0,s:null,hold:false,acc:0,last:0,raf:0,att:1,dead:0,parts:[],trail:[],camX:0,camY:0,paused:false,won:false,t0:0,duel:null};
-function gjOpen(i,duel){const lv=GJ.LEVELS[i];if(!lv)return;Object.assign(GJS,{on:true,lv,li:i,att:1,paused:false,won:false,duel:duel||null,hold:false});
+function gjOpen(i,duel){const lv=typeof i==='object'?i:GJ.LEVELS[i];if(!lv)return;Object.assign(GJS,{on:true,lv,li:typeof i==='object'?(i.li||'t'):i,att:1,paused:false,won:false,duel:duel||null,hold:false});
   $('#gjPs').hidden=!!duel;$('#gjO').hidden=!duel;$('#gjCd').hidden=!duel;$('#gjRot').hidden=true;
   const v=$('#gjv');v.hidden=false;try{shOrient(true)}catch(e){}v.style.setProperty('--g1',lv.col[0]);v.style.setProperty('--g2',lv.col[1]);$('#gjMsg').hidden=true;$('#gjAtt').textContent='Попытка 1';
   gjReset();gjResize();cancelAnimationFrame(GJS.raf);GJS.last=performance.now();GJS.raf=requestAnimationFrame(gjLoop)}
 async function gjQuit(){const D=GJS.duel;if(D&&!D.over){if(!await ask({title:'Сдаться?',text:'Если выйти сейчас, победа достанется сопернику.',ok:'Выйти'}))return;gjSend({gq:1});if(NET.host)gjDuelEnd(D.opp.id,'quit');}gjClose()}
-function gjClose(){GJS.on=false;GJS.duel=null;try{shOrient(false)}catch(e){}cancelAnimationFrame(GJS.raf);$('#gjv').hidden=true;GJS.hold=false;dropHTML='';renderDrop()}
-function gjReset(){if(GJS.lv&&GJS.lv.endless&&GJS.s){const lv=gjEndless(Math.floor(Math.random()*2e9));gjEndGen(lv,80);GJS.lv=lv}GJS.s=GJ.newState(GJS.lv);GJS.dead=0;GJS.parts=[];GJS.trail=[];GJS.acc=0;GJS.camX=-4;GJS.camY=0;GJS.won=false}
-function gjSave(pct,done){const b=GJB(),r=b[GJS.li]||{};r.pct=Math.max(r.pct||0,Math.min(100,pct));if(done)r.done=true;b[GJS.li]=r;LS.set('gjBest',b)}
+function gjClose(){const back=GJS.lv&&GJS.lv.test;GJS.on=false;GJS.duel=null;gjMusicStop();cancelAnimationFrame(GJS.raf);$('#gjv').hidden=true;GJS.hold=false;if(back&&GED.lv){gedShow();return}try{shOrient(false)}catch(e){}dropHTML='';renderDrop()}
+function gjReset(){if(GJS.lv&&GJS.lv.endless&&GJS.s){const lv=gjEndless(Math.floor(Math.random()*2e9));gjEndGen(lv,80);GJS.lv=lv}GJS.s=GJ.newState(GJS.lv);if(GJS.lv&&GJS.lv.song)gjMusicStart(GJS.lv);GJS.dead=0;GJS.parts=[];GJS.trail=[];GJS.acc=0;GJS.camX=-4;GJS.camY=0;GJS.won=false}
+function gjSave(pct,done){if(GJS.lv&&GJS.lv.test)return;const b=GJB(),r=b[GJS.li]||{};r.pct=Math.max(r.pct||0,Math.min(100,pct));if(done)r.done=true;b[GJS.li]=r;LS.set('gjBest',b)}
 function gjLoop(now){if(!GJS.on)return;GJS.raf=requestAnimationFrame(gjLoop);let dt=Math.min(.1,(now-GJS.last)/1000);GJS.last=now;if(GJS.paused||document.hidden)dt=0;
   const s=GJS.s,lv=GJS.lv,D=GJS.duel;
   if(D&&!gjDuelTick(D,dt)){gjDraw();return}
   if(GJS.dead){GJS.dead-=dt;for(const p of GJS.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=20*dt}if(GJS.dead<=0){if(lv.endless){if(!GJS.inf.shown){GJS.inf.shown=1;gjInfEnd(s.x)}}else{GJS.att++;$('#gjAtt').textContent='Попытка '+GJS.att;gjReset()}}}
   else if(!GJS.won){GJS.acc+=dt;while(GJS.acc>=GJ.DT){GJS.acc-=GJ.DT;if(lv.endless){lv.cur=s.x;gjEndGen(lv,s.x+60)}GJ.step(lv,s,GJS.hold);
       if(s.m==='wave'){GJS.trail.push([s.x+GJ.S/2,s.y+GJ.S/2]);if(GJS.trail.length>90)GJS.trail.shift()}else GJS.trail.length=0;
-      if(s.dead){GJS.dead=.8;GJS.parts=Array.from({length:18},()=>({x:s.x+.45,y:s.y+.45,vx:(Math.random()-.5)*14,vy:Math.random()*10-2,c:Math.random()<.5}));gjSave(s.x/(lv.len-8)*100,false);try{if(SET.snd!==false){const ac=tctx();beepAt(160,ac.currentTime,.18,.08)}}catch(e){}break}
+      if(s.dead){GJS.dead=.8;gjMusicStop();GJS.parts=Array.from({length:18},()=>({x:s.x+.45,y:s.y+.45,vx:(Math.random()-.5)*14,vy:Math.random()*10-2,c:Math.random()<.5}));gjSave(s.x/(lv.len-8)*100,false);try{if(SET.snd!==false){const ac=tctx();beepAt(160,ac.currentTime,.18,.08)}}catch(e){}break}
       if(s.win){GJS.won=true;gjSave(100,true);if(D)gjDuelFinish(D);else gjWin();break}}}
   gjDraw();if(lv.endless){const t='Дистанция '+Math.floor(s.x)+' · '+gjInfCoins(s.x)+' 🪙';if($('#gjAtt').textContent!==t)$('#gjAtt').textContent=t;$('#gjP').style.width=Math.min(100,gjInfCoins(s.x)/50)+'%';$('#gjPct').textContent=Math.floor(gjInfCoins(s.x)/50)+'%';return}
   const pct=Math.max(0,Math.min(100,s.x/(lv.len-8)*100));$('#gjP').style.width=pct+'%';$('#gjPct').textContent=Math.floor(pct)+'%';if(D)gjDuelHud(D,pct)}
@@ -3467,18 +3503,22 @@ function gjDraw(){const c=$('#gjc'),x=c.getContext('2d'),s=GJS.s,lv=GJS.lv,u=gjU
   const bot=H*0.22;GJS.camX+=((s.x-W/u*0.28)-GJS.camX)*.25;
   const tY=s.ceil!=null?s.ceil/2-(H/2-bot)/u:Math.max(0,s.y-(H-bot)/u*0.45);GJS.camY+=(tY-GJS.camY)*.08;
   const X=wx=>(wx-GJS.camX)*u,Y=wy=>H-bot-(wy-GJS.camY)*u;
-  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,lv.col[0]);g.addColorStop(1,lv.col[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  const CL=s.cl||{},rgb=a=>`rgb(${a[0]},${a[1]},${a[2]})`,oc=CL.obj?rgb(CL.obj):null;
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,CL.bg1?rgb(CL.bg1):lv.col[0]);g.addColorStop(1,CL.bg2?rgb(CL.bg2):lv.col[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
   x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=1;const gs=u*2,ox=-(GJS.camX*u*.5)%gs;for(let i=ox;i<W;i+=gs){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
   // пол и потолок
-  x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,Y(0),W,H-Y(0));x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,Y(0)-1.5,W,3);
+  x.fillStyle=CL.gr?`rgba(${CL.gr[0]},${CL.gr[1]},${CL.gr[2]},.8)`:'rgba(0,0,0,.45)';x.fillRect(0,Y(0),W,H-Y(0));x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,Y(0)-1.5,W,3);
   if(s.ceil!=null){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,W,Y(s.ceil));x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,Y(s.ceil)-1.5,W,3)}
   const x0=GJS.camX-2,x1=GJS.camX+W/u+2;
+  const drawBS=(o,ox,oy)=>{const ax=o.x+ox,ay=o.y+oy;
+    if(o.t==='b'){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(X(ax),Y(ay+o.h),o.w*u,o.h*u);x.strokeStyle=oc||'rgba(255,255,255,.9)';x.lineWidth=2;x.strokeRect(X(ax)+1,Y(ay+o.h)+1,o.w*u-2,o.h*u-2);
+      x.strokeStyle='rgba(255,255,255,.18)';for(let k=1;k<o.w;k++){x.beginPath();x.moveTo(X(ax+k),Y(ay+o.h));x.lineTo(X(ax+k),Y(ay));x.stroke()}}
+    else if(o.t==='s'){x.beginPath();if(o.d===1){x.moveTo(X(ax+.08),Y(ay));x.lineTo(X(ax+.5),Y(ay+.9));x.lineTo(X(ax+.92),Y(ay))}else{x.moveTo(X(ax+.08),Y(ay+1));x.lineTo(X(ax+.5),Y(ay+.1));x.lineTo(X(ax+.92),Y(ay+1))}
+      x.closePath();x.fillStyle='#111';x.fill();x.strokeStyle=oc||'#fff';x.lineWidth=1.6;x.stroke()}};
+  if(lv.dyn)for(const o of lv.dyn){const G0=s.go&&s.go[o.g],ox=G0?G0.x:0,oy=G0?G0.y:0;if(o.x+ox+(o.w||1)<x0||o.x+ox>x1)continue;const al=G0?G0.a:1;if(al<=0.01)continue;x.save();x.globalAlpha=Math.min(1,al);drawBS(o,ox,oy);x.restore()}
   for(const o of lv.objs){if(o.x+(o.w||1)<x0)continue;if(o.x>x1)break;
-    if(o.t==='b'){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(X(o.x),Y(o.y+o.h),o.w*u,o.h*u);x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2;x.strokeRect(X(o.x)+1,Y(o.y+o.h)+1,o.w*u-2,o.h*u-2);
-      x.strokeStyle='rgba(255,255,255,.18)';for(let k=1;k<o.w;k++){x.beginPath();x.moveTo(X(o.x+k),Y(o.y+o.h));x.lineTo(X(o.x+k),Y(o.y));x.stroke()}}
-    else if(o.t==='s'){x.beginPath();if(o.d===1){x.moveTo(X(o.x+.08),Y(o.y));x.lineTo(X(o.x+.5),Y(o.y+.9));x.lineTo(X(o.x+.92),Y(o.y))}else{x.moveTo(X(o.x+.08),Y(o.y+1));x.lineTo(X(o.x+.5),Y(o.y+.1));x.lineTo(X(o.x+.92),Y(o.y+1))}
-      x.closePath();x.fillStyle='#111';x.fill();x.strokeStyle='#fff';x.lineWidth=1.6;x.stroke()}
+    if(o.t==='b'||o.t==='s')drawBS(o,0,0)
     else if(o.t==='p'){const pc={cube:'#2fbf5b',ship:'#ff4fd8',ball:'#ff8a00',spider:'#a855f7',wave:'#22d3ee'}[o.m],top=o.ceil||6;
       x.save();x.globalAlpha=.85;x.strokeStyle=pc;x.lineWidth=u*.22;x.beginPath();x.ellipse(X(o.x),Y(top/2),u*.45,top/2*u,0,0,Math.PI*2);x.stroke();x.restore();
       x.fillStyle='#fff';x.font=`700 ${Math.round(u*.42)}px system-ui`;x.textAlign='center';x.fillText(MODE_NAME[o.m],X(o.x),Y(top)-6)}}
@@ -3510,7 +3550,7 @@ function gjShape(x,cx,cy,z,s,body,edge){x.save();x.translate(cx,cy);
   addEventListener('pointerup',()=>{if(GJS.on&&!jb.classList.contains('on'))set(false)});
   addEventListener('keydown',e=>{if(!GJS.on)return;if([' ','ArrowUp','w','W','ц','Ц'].includes(e.key)){e.preventDefault();set(true)}if(e.key==='Escape')gjQuit();if((e.key==='p'||e.key==='з')&&!GJS.duel){GJS.paused=!GJS.paused}});
   addEventListener('keyup',e=>{if(!GJS.on)return;if([' ','ArrowUp','w','W','ц','Ц'].includes(e.key))set(false)});
-  v.querySelector('#gjX').onclick=gjQuit;v.querySelector('#gjPs').onclick=()=>{GJS.paused=!GJS.paused;$('#gjPs').textContent=GJS.paused?'▶':'❚❚'};
+  v.querySelector('#gjX').onclick=gjQuit;v.querySelector('#gjPs').onclick=()=>{GJS.paused=!GJS.paused;$('#gjPs').textContent=GJS.paused?'▶':'❚❚';if(GJMU.a&&GJS.lv&&GJS.lv.song){if(GJS.paused)gjMusicStop();else GJMU.a.play().catch(()=>{})}};
   v.querySelector('#gjMsg').addEventListener('click',e=>{const b=e.target.closest('[data-gja]');if(!b)return;if(b.dataset.gja==='again'){$('#gjMsg').hidden=true;GJS.att=1;if(GJS.lv&&GJS.lv.endless){GJS.inf={claimed:false};gjReset();gjInfStart()}else{$('#gjAtt').textContent='Попытка 1';gjReset()}}else if(b.dataset.gja==='re'){gjClose();gjHostStart()}else gjClose()});
   v.querySelector('#gjRot').addEventListener('pointerdown',e=>{e.stopPropagation()});v.querySelector('#gjRot').addEventListener('click',e=>{e.stopPropagation();shOrient(true);$('#gjRot').hidden=true});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&GJS.on&&!GJS.duel){GJS.paused=true;const p=$('#gjPs');if(p)p.textContent='▶'}})}
@@ -3718,8 +3758,8 @@ function moveP(p,dx,dz){for(const [ax,v] of [['x',dx],['z',dz]]){if(!v)continue;
     if(b){if(p.ground&&b.y1-p.y<=STEP&&!collides(p,b.y1+0.001)){p.y=b.y1+0.001}else p[ax]=old}}
   const S=MAP.size-.5;p.x=Math.max(-S,Math.min(S,p.x));p.z=Math.max(-S,Math.min(S,p.z))}
 function physics(G,p,dt,frozen){const i=p.inp,cy=Math.cos(p.yaw),sy=Math.sin(p.yaw);let mx=frozen?0:i.mx,mz=frozen?0:i.mz;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
-  const sl=(p.useT>0?.0:1)*((WPN[p.cur]||{}).k==='sniper'&&i.scope?.6:1);const vx=(sy*mz+cy*mx)*SPEED*sl,vz=(-cy*mz+sy*mx)*SPEED*sl;moveP(p,vx*dt,vz*dt);
-  if(i.jump&&p.ground&&!frozen){p.vy=JUMP;p.ground=false}p.vy-=GRAV*dt;const ny=p.y+p.vy*dt;const b=collides(p,ny);
+  const sl=(p.useT>0?.0:1)*((WPN[p.cur]||{}).k==='sniper'&&i.scope?.6:1);const ms=p.bot||!G.mod?1:G.mod.speed,vx=(sy*mz+cy*mx)*SPEED*sl*ms,vz=(-cy*mz+sy*mx)*SPEED*sl*ms;moveP(p,vx*dt,vz*dt);
+  if(i.jump&&p.ground&&!frozen){p.vy=JUMP*(p.bot||!G.mod?1:G.mod.jump);p.ground=false}p.vy-=GRAV*(G.mod?G.mod.grav:1)*dt;const ny=p.y+p.vy*dt;const b=collides(p,ny);
   if(b){if(p.vy<0){p.y=b.y1+0.001;p.ground=true}else p.y=b.y0-PH-0.001;p.vy=0}else if(ny<=0){p.y=0;p.vy=0;p.ground=true}else{p.y=ny;p.ground=false}
   p.moving=l>0.1&&sl>0}
 const enemyOf=(G,p,q)=>G.mode==='ffa'||q.team!==p.team;
@@ -3736,7 +3776,7 @@ function shoot(G,p){const W=WPN[p.cur]||WPN.glock,slot=p.wp[p.cur];p.fire=W.rate
     if(hit&&t<=R){const v=(head?W.hd:W.dmg)*falloff(W,t);const e=dmg.get(hit)||{v:0,head:false};e.v+=v;e.head=e.head||head;dmg.set(hit,e)}}
   if(p.cur==='zeus'){delete p.wp.zeus;p.cur=bestW(p);p.ammo=p.wp[p.cur].a}
   for(const [q,e] of dmg){q.hp-=e.v;q.lastHit=p.id;q.flash=.12;if(q.hp<=0&&q.alive)kill(G,p,q,e.head,W);res={hit:q.id,head:e.head}}return res}
-function kill(G,k,v,head,W){v.alive=false;v.hp=0;v.rt=3;v.deaths++;if(k&&k!==v){k.kills++;k.money=Math.min(16000,(k.money||0)+(W&&W.melee?1500:W&&W.k==='shotgun'?900:300))}
+function kill(G,k,v,head,W){if(G.onKill)try{G.onKill(k,v,head)}catch(e){}v.alive=false;v.hp=0;v.rt=3;v.deaths++;if(k&&k!==v){k.kills++;k.money=Math.min(16000,(k.money||0)+(W&&W.melee?1500:W&&W.k==='shotgun'?900:300))}
   if(G.mode!=='bomb')v.money=Math.min(16000,(v.money||0)+100);if(G.mode==='tdm'&&k&&k!==v)G.score[k.team]++;
   G.feed.unshift({k:k?k.name:'💣',v:v.name,head,t:G.t,kc:k?k.col:[1,.5,.2],vc:v.col,w:W?W.n:''});G.feed.length=Math.min(G.feed.length,5);G.sfx.push({k:'die',x:v.x,y:v.y,z:v.z});
   if(G.mode==='bomb'){if(G.bomb&&G.bomb.by===v.id&&G.bomb.st==='carried'){G.bomb.st='dropped';G.bomb.x=v.x;G.bomb.y=v.y;G.bomb.z=v.z;G.bomb.by=null}return}
@@ -5472,7 +5512,7 @@ function useAction(){if(!G||G.p.dead||UI.screen||UI.menu)return;const tg=target(
 function saveGame(){if(!OPT||OPT.noSave)return;if(R.net&&!R.net.host)return;const p={...G.p};delete p._dt;const s={v:1,seed:G.seed,mode:G.mode,time:G.time,weather:G.weather,dim:G.dim,p,chests:G.chests,furn:G.furn,edits:G.edits,ws:G.worldSpawn};
   if(!LCS.set('w:'+OPT.id,s)){msg('⚠️ Не хватает места для сохранения мира');}const L=LCS.get('worlds',[]);const it=L.find(x=>x.id===OPT.id);if(it){it.at=Date.now();LCS.set('worlds',L)}}
 /* ---- публичное API ---- */
-const LC={open(host,o){OPT=o;ATL=ATL||buildAtlas();buildIcons();const save=o.save||null;G=makeGame(o.seed,o.mode||'survival',save);buildDOM(host);
+const LC={open(host,o){OPT=o;if(ATL&&ATL.modded)ATL=null;ATL=ATL||buildAtlas();buildIcons();const save=o.save||null;G=makeGame(o.seed,o.mode||'survival',save);buildDOM(host);
     try{initGL()}catch(e){UI.root.remove();G=null;throw e}
     if(o.net)R.net=o.net;if(save&&save.p){}else if(o.mode==='creative'){}else{}
     uiInput();bindInput();hudUpdate();UI.loading=el('div','lc-load',`<b>Лео Крафт</b><small>Генерация мира…</small>`);UI.lt=performance.now();UI.root.appendChild(UI.loading);
@@ -5482,6 +5522,19 @@ const LC={open(host,o){OPT=o;ATL=ATL||buildAtlas();buildIcons();const save=o.sav
   pause(){if(G&&!UI.menu&&!UI.screen&&!G.p.dead&&!UI.loading)openMenu()},
   back(){if(!G)return;if(G.p.dead)return;if(UI.screen)closeScreen();else if(UI.menu)menuAct('resume');else openMenu()},
   get on(){return !!G},
+  /* моды из Кодера (только одиночная игра): чтение состояния и безопасные команды с проверкой значений */
+  mod:{
+    state(){if(!G)return null;const p=G.p,h=p.inv[p.sel];return {x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),hp:p.hp,food:p.food,dim:G.dim,time:Math.floor(G.time),mode:G.mode,held:h?h.id:0,dead:!!p.dead}},
+    give(id,n){if(!G)return false;id=id|0;n=Math.max(1,Math.min(64,n|0||1));if(!(BL[id]||ITL[id])||id<=0)return false;invAdd(G.p.inv,id,n);hudUpdate();return true},
+    setBlock(x,y,z,id){if(!G)return false;id=id|0;if(id!==0&&!BL[id])return false;y=y|0;if(y<0||y>255)return false;setBlock(G.dim,x|0,y,z|0,id);return true},
+    getBlock(x,y,z){if(!G)return 0;try{return W_().get(x|0,y|0,z|0)||0}catch(e){return 0}},
+    setTime(t){if(!G)return;G.time=Math.max(0,Number(t)||0)},
+    msg(t){if(G)msg(String(t||'').slice(0,120),3000)},
+    heal(n){if(!G||G.p.dead)return;G.p.hp=Math.max(1,Math.min(20,G.p.hp+(Number(n)||0)));hudUpdate()},
+    texture(id,img){const d=BL[id|0];if(!d||!ATL||!img)return false;const g=ATL.cv.getContext('2d');g.imageSmoothingEnabled=false;
+      for(const tl of new Set([d.top,d.side,d.bot,d.front].filter(v=>v!=null))){const x=(tl%ATL.COLS)*16,y=Math.floor(tl/ATL.COLS)*16;g.clearRect(x,y,16,16);g.drawImage(img,0,0,img.width,img.height,x,y,16,16)}
+      ATL.modded=true;if(R&&R.gl&&R.tex){const gl=R.gl;gl.bindTexture(gl.TEXTURE_2D,R.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ATL.cv)}try{buildIcons();hudUpdate()}catch(e){}return true},
+    get solo(){return !!G&&!R.net}},
   get G(){return G},get R(){return R},get UI(){return UI},save:saveGame,
   _:{villageAt,respawn,doUse,doBreak,target,openScreen,closeScreen,slotClick,setBlock,tryPortal,switchDim,spawnMob,explode,craftMatch,useAction,renderScreen,invAdd,stackOf,strongholdPos,endCityAt,fortressAt,raycast,findOrMakePortal,menuAct,openMenu}};
 /* ===== Лео Крафт: сеть =====
@@ -6599,7 +6652,8 @@ function coderInit(){if(CODER.code==null){CODER.code=LS.get('pyCode',null);if(CO
 function coderHTML(){coderInit();const C=CODER;
   if(C.view){const g=C.view;return `<button type="button" class="gback" data-cd="back">‹ Игры сообщества</button><div class="gjhead"><b>🎮 ${esc(g.name)}</b><small>Автор: ${esc(g.bn||'')}${g.desc?' · '+esc(g.desc):''}</small></div>
     <div class="sec"><div class="cdbar"><button type="button" class="btn" data-cd="replay">▶ Заново</button><button type="button" class="btn kwb" data-cd="stop">■ Стоп</button><button type="button" class="btn kwb" data-cd="copy:${esc(g.id)}">Открыть код</button></div>${coderOutHTML()}</div>`}
-  const tabs=`<div class="seg three cdtabs"><button type="button" data-cd="tab:ed" class="${C.tab==='ed'?'on':''}">✏️ Редактор</button><button type="button" data-cd="tab:cm" class="${C.tab==='cm'?'on':''}">🎮 Игры сообщества</button></div>`;
+  const tabs=`<div class="seg three cdtabs"><button type="button" data-cd="tab:ed" class="${C.tab==='ed'?'on':''}">✏️ Редактор</button><button type="button" data-cd="tab:cm" class="${C.tab==='cm'?'on':''}">🎮 Игры сообщества</button><button type="button" data-cd="tab:md" class="${C.tab==='md'?'on':''}">🧩 Моды</button></div>`;
+  if(C.tab==='md')return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="gjhead"><b>🧩 Моды</b><small>Моды на JavaScript для Лео страйка и Лео Крафта: меняют правила, дают предметы, заменяют текстуры своими спрайтами. Работают в одиночной игре, в изолированной песочнице.</small></div>${tabs}${mdHTML()}`;
   if(C.tab==='cm'){const L=C.list;const site=!!(api&&api.cgames);
     return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="gjhead"><b>💻 Кодер</b><small>Игры, которые написали другие игроки на Python. Свою игру можно опубликовать из редактора кнопкой ⬆.</small></div>${tabs}
      <div class="sec">${!site?'<p class="mute sm">Игры сообщества работают на сайте Leopulse.</p>':L==null?'<p class="mute sm">Загружаем…</p>':!L.length?'<p class="empty">Пока никто ничего не опубликовал. Будьте первым!</p>':L.map(g=>`<div class="cgrow"><div><b>${esc(g.name)}</b><small>${esc(g.bn||'')}${g.desc?' · '+esc(g.desc):''}</small></div><div class="cgb"><button type="button" class="btn" data-cd="play:${esc(g.id)}">▶</button><button type="button" class="btn kwb" data-cd="copy:${esc(g.id)}" title="Открыть код">{ }</button>${g.by===S.me||isAdminViewer()?`<button type="button" class="btn kwb" data-cd="del:${esc(g.id)}">🗑</button>`:''}</div></div>`).join('')}
@@ -6611,7 +6665,7 @@ function coderHTML(){coderInit();const C=CODER;
    <textarea id="cdSrc" class="cdsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>${coderOutHTML()}</div>`}
 function coderOutHTML(){return `<div class="cdout"><canvas id="cdCv" hidden></canvas><div class="cdpad" id="cdPad" hidden>${[['left','◀'],['up','▲'],['down','▼'],['right','▶'],['space','A'],['enter','B']].map(([k,t])=>`<button type="button" data-cdp="${k}">${t}</button>`).join('')}</div>
    <pre id="cdCon" class="cdcon"></pre><div class="cdin" id="cdIn" hidden><input class="fld" id="cdInp" autocomplete="off" autocapitalize="off" placeholder="Ввод…"><button type="button" class="btn" data-cd="send">➤</button></div></div>`}
-function renderCoder(el){const h=coderHTML();if(h!==dropHTML){el.innerHTML=dropHTML=h;coderMount()}if(CODER.tab==='cm'&&CODER.list==null&&api&&api.cgames&&!CODER.loading)coderLoad()}
+function renderCoder(el){const h=coderHTML();if(h!==dropHTML){el.innerHTML=dropHTML=h;if(CODER.tab==='md')mdMount();else coderMount()}if(CODER.tab==='md'&&CODER.md&&CODER.md.sub==='cat'&&CODER.md.list==null&&!CODER.md.loading){CODER.md.loading=true;mdLoad().finally(()=>{CODER.md.loading=false})}if(CODER.tab==='cm'&&CODER.list==null&&api&&api.cgames&&!CODER.loading)coderLoad()}
 function coderMount(){const C=CODER,t=$('#cdSrc');if(t){t.value=C.code;t.oninput=()=>{C.code=t.value;clearTimeout(C.svT);C.svT=setTimeout(()=>{LS.set('pyCode',C.code)},400)};t.onkeydown=coderKeyDown}
   const n=$('#cdName');if(n)n.textContent=C.fname?'📄 '+C.fname:'📄 без названия';const con=$('#cdCon');if(con){con.innerHTML='';for(const [s,c] of C.con)coderAppend(con,s,c)}
   if(C.scr){const cv=$('#cdCv');if(cv){cv.hidden=false;cv.width=C.scr.w;cv.height=C.scr.h;cv.style.aspectRatio=C.scr.w+'/'+C.scr.h;coderCv(cv)}const p=$('#cdPad');if(p)p.hidden=false}
@@ -6659,7 +6713,7 @@ async function coderAct(k){const C=CODER,[a,...r]=k.split(':'),v=r.join(':');
   if(a==='ex'){sheet(`<h3 class="gsh2">Примеры</h3><div class="fwl">${PY_EX.map((x,i)=>`<button type="button" class="arow" data-a="${i}"><span class="ai"><b>${esc(x.n)}</b></span></button>`).join('')}</div>`,async i=>{sheetClose();const x=PY_EX[+i];if(!x)return;
     if(C.code.trim()&&C.code!==x.code&&!PY_EX.some(e=>e.code===C.code)&&!await ask({title:'Открыть пример?',text:'Текущий код в редакторе заменится. Сохраните его в «Файлы», если он нужен.',ok:'Открыть'}))return;C.code=x.code;C.fname='';LS.set('pyCode',C.code);LS.set('pyName','');dropHTML='';renderDrop()});return}
   if(a==='files'){const F=LS.get('pyFiles',{});const names=Object.keys(F).sort();sheet(`<h3 class="gsh2">Мои файлы</h3><div class="fwl">${names.map(n=>`<div class="cgrow"><button type="button" class="arow" data-a="o:${esc(n)}"><span class="ai"><b>${esc(n)}</b><small>${F[n].split('\n').length} строк</small></span></button><button type="button" class="btn kwb" data-a="d:${esc(n)}">🗑</button></div>`).join('')||'<p class="empty">Сохранённых файлов нет</p>'}</div>
-     <div class="dbtn"><button type="button" class="btn" data-a="save">💾 Сохранить текущий</button><button type="button" class="btn kwb" data-a="new">Новый файл</button></div>`,async x=>{const F2=LS.get('pyFiles',{});
+     <div class="dbtn"><button type="button" class="btn" data-a="save">💾 Сохранить текущий</button><button type="button" class="btn kwb" data-a="new">Новый файл</button><button type="button" class="btn kwb" data-a="spr">🖼 Спрайты (${Object.keys(modSprites()).length})</button></div>`,async x=>{const F2=LS.get('pyFiles',{});if(x==='spr'){sheetClose();spriteManager();return}
      if(x==='save'){sheetClose();const n=await ask({title:'Сохранить файл',text:'Название файла',input:true,value:C.fname||'',ok:'Сохранить',ph:'например, моя_игра'});if(!n||n===true)return;const nm2=String(n).trim().slice(0,40);if(!nm2)return;F2[nm2]=C.code;if(!LS.set('pyFiles',F2)){toast('Не хватило места');return}C.fname=nm2;LS.set('pyName',nm2);toast('Сохранено');dropHTML='';renderDrop();return}
      if(x==='new'){sheetClose();C.code='';C.fname='';LS.set('pyCode','');LS.set('pyName','');dropHTML='';renderDrop();return}
      if(x.startsWith('o:')){sheetClose();const n=x.slice(2);if(F2[n]==null)return;C.code=F2[n];C.fname=n;LS.set('pyCode',C.code);LS.set('pyName',n);dropHTML='';renderDrop();return}
@@ -7235,6 +7289,293 @@ function e2eBar(){const c=S.cur&&S.chats.find(x=>x.id===S.cur);let b=$('#secBar'
   b.hidden=false;if(E2E.bar!==t){E2E.bar=t;b.textContent=t;b.classList.toggle('warn',st!=='ready')}}
 setInterval(()=>{try{if(S&&S.cur)e2eBar();else{const b=$('#secBar');if(b)b.hidden=true}}catch(e){}},700);
 window.__e2e={E2E,state:c=>e2eState(c||S.chats.find(x=>x.id===S.cur)),code:c=>e2eCode(c||S.chats.find(x=>x.id===S.cur)),start:u=>startSecret(u),isSec,cur:()=>S.cur,chat:id=>S.chats.find(x=>x.id===id),open:id=>openChat(id),send:()=>send(),dm:u=>openDM(u),tab:t=>setTab(t),shClose:()=>sheetClose()};
+
+/* ---------- Geometry Jump: редактор уровней, группы, триггеры, музыка Newgrounds ---------- */
+const GED={on:false,lv:null,tool:'b',grp:0,camX:-2,camY:0,u:34,drag:null,pop:null};
+const GJMY=()=>{const v=LS.get('gjMy',[]);return Array.isArray(v)?v:[]};
+function gjMySave(lv){const a=GJMY().filter(x=>x.id!==lv.id);a.unshift(lv);LS.set('gjMy',a.slice(0,50))}
+const GED_TOOLS=[['b','🧱','Блок'],['s','▲','Шип'],['sd','▼','Шип вниз'],['p','🌀','Портал'],['move','➡️','Move'],['alpha','👻','Alpha'],['color','🎨','Color'],['sel','✋','Выбор'],['del','🧽','Ластик']];
+const GED_PCEIL={cube:null,ship:10,ball:8,spider:8,wave:10};
+const GED_TRC={move:'#4ade80',alpha:'#a5b4fc',color:'#f472b6'};
+function gedNew(){return {id:'L'+Date.now().toString(36),name:'Мой уровень',speed:10,col:['#3a7bd5','#00d2ff'],song:0,songT:'',objs:[]}}
+/* уровень редактора → уровень для игры: объекты из групп считаются отдельно (их двигают триггеры) */
+function gedToPlay(ed,test){const o=ed.objs.map(q=>({...q})),st=[],dyn=[];let len=30;
+  for(const q of o){if(q.t==='s')q.d=q.d===-1?-1:1;if(q.t==='p'){q.y=0;q.h=q.ceil||12}if(q.t==='b'){q.w=q.w||1;q.h=q.h||1}
+    len=Math.max(len,q.x+(q.w||1));if((q.t==='b'||q.t==='s')&&q.g>0)dyn.push(q);else st.push(q)}
+  st.sort((a,b)=>a.x-b.x);return {name:ed.name||'Мой уровень',diff:'Мой уровень',col:ed.col,speed:Number(ed.speed)||10,objs:st,dyn,len:len+14,song:Number(ed.song)||0,custom:true,test:!!test,li:test?'t':'c:'+ed.id,edId:ed.id}}
+function gedOpen(id){const my=GJMY();GED.lv=id?JSON.parse(JSON.stringify(my.find(x=>x.id===id)||gedNew())):gedNew();GED.camX=-2;GED.camY=0;GED.tool='b';gedShow()}
+function gedShow(){GED.on=true;const v=gedView();v.hidden=false;try{shOrient(true)}catch(e){}$('#gedName').value=GED.lv.name;gedBar();gedResize();gedDraw()}
+function gedClose(save){if(save!==false)gedStore();GED.on=false;gedPopClose();$('#gjEd').hidden=true;try{shOrient(false)}catch(e){}dropHTML='';renderDrop()}
+function gedStore(){if(!GED.lv)return;GED.lv.name=($('#gedName').value||'').trim().slice(0,40)||'Мой уровень';if(GED.lv.objs.length)gjMySave(GED.lv)}
+function gedTest(){gedStore();$('#gjEd').hidden=true;GED.on=false;gjOpen(gedToPlay(GED.lv,true))}
+function gedBar(){const b=$('#gedTools');b.innerHTML=GED_TOOLS.map(([k,i,n])=>`<button type="button" data-gt="${k}" class="${GED.tool===k?'on':''}"><i>${i}</i>${n}</button>`).join('');$('#gedGrp').textContent=GED.grp?GED.grp:'нет'}
+let gedW=0,gedH=0,gedDpr=1;
+function gedResize(){const c=$('#gedc');if(!c)return;gedDpr=Math.min(2,devicePixelRatio||1);gedW=c.clientWidth;gedH=c.clientHeight;c.width=gedW*gedDpr;c.height=gedH*gedDpr;GED.u=Math.max(22,Math.min(gedW/16,gedH/10))}
+addEventListener('resize',()=>{if(GED.on){gedResize();gedDraw()}});
+const gedBot=()=>gedH*0.18;
+function gedCell(px,py){const u=GED.u;return [Math.floor(px/u+GED.camX),Math.floor((gedH-gedBot()-py)/u+GED.camY)]}
+function gedAt(cx,cy){const O=GED.lv.objs;for(let i=O.length-1;i>=0;i--){const o=O[i];if(o.t==='p'){if(o.x===cx)return i;continue}if(o.x===cx&&o.y===cy)return i}return -1}
+function gedDraw(){const c=$('#gedc');if(!c||!GED.on)return;const x=c.getContext('2d'),u=GED.u,W=gedW,H=gedH,bot=gedBot(),lv=GED.lv;x.setTransform(gedDpr,0,0,gedDpr,0,0);
+  const X=wx=>(wx-GED.camX)*u,Y=wy=>H-bot-(wy-GED.camY)*u;
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,lv.col[0]);g.addColorStop(1,lv.col[1]);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=1;const x0=Math.floor(GED.camX),y0=Math.floor(GED.camY);
+  for(let i=x0;i<x0+W/u+2;i++){x.beginPath();x.moveTo(X(i),0);x.lineTo(X(i),H);x.stroke()}for(let j=y0;j<y0+H/u+2;j++){x.beginPath();x.moveTo(0,Y(j));x.lineTo(W,Y(j));x.stroke()}
+  x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,Y(0),W,H-Y(0));x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,Y(0)-1.5,W,3);
+  x.fillStyle='rgba(255,255,255,.5)';x.fillRect(X(0)-1,0,2,Y(0));
+  x.font=`700 ${Math.round(u*.3)}px system-ui`;x.textAlign='center';x.textBaseline='middle';
+  for(const o of lv.objs){if(o.x<x0-2||o.x>x0+W/u+2)continue;
+    if(o.t==='b'){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(X(o.x),Y(o.y+1),u,u);x.strokeStyle=o.g?'#ffd23f':'rgba(255,255,255,.9)';x.lineWidth=2;x.strokeRect(X(o.x)+1,Y(o.y+1)+1,u-2,u-2)}
+    else if(o.t==='s'){x.beginPath();if(o.d!==-1){x.moveTo(X(o.x+.08),Y(o.y));x.lineTo(X(o.x+.5),Y(o.y+.9));x.lineTo(X(o.x+.92),Y(o.y))}else{x.moveTo(X(o.x+.08),Y(o.y+1));x.lineTo(X(o.x+.5),Y(o.y+.1));x.lineTo(X(o.x+.92),Y(o.y+1))}x.closePath();x.fillStyle='#111';x.fill();x.strokeStyle=o.g?'#ffd23f':'#fff';x.lineWidth=1.6;x.stroke()}
+    else if(o.t==='p'){const pc={cube:'#2fbf5b',ship:'#ff4fd8',ball:'#ff8a00',spider:'#a855f7',wave:'#22d3ee'}[o.m],top=o.ceil||6;x.save();x.globalAlpha=.85;x.strokeStyle=pc;x.lineWidth=u*.2;x.beginPath();x.ellipse(X(o.x+.5),Y(top/2),u*.45,top/2*u,0,0,Math.PI*2);x.stroke();x.restore();x.fillStyle='#fff';x.fillText(MODE_NAME[o.m],X(o.x+.5),Y(top)-10)}
+    else if(o.t==='tr'){x.fillStyle=GED_TRC[o.k]||'#fff';x.beginPath();x.arc(X(o.x+.5),Y(o.y+.5),u*.38,0,Math.PI*2);x.fill();x.fillStyle='#111';x.fillText(o.k==='move'?'M':o.k==='alpha'?'A':'C',X(o.x+.5),Y(o.y+.5));
+      x.strokeStyle=GED_TRC[o.k];x.globalAlpha=.35;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(o.x+.5),0);x.lineTo(X(o.x+.5),Y(0));x.stroke();x.setLineDash([]);x.globalAlpha=1}
+    if(o.g&&(o.t!=='p')){x.fillStyle='#ffd23f';x.font=`700 ${Math.round(u*.26)}px system-ui`;x.fillText(String(o.g),X(o.x+.8),Y(o.y+.82));x.font=`700 ${Math.round(u*.3)}px system-ui`}}
+  x.textBaseline='alphabetic';const n=lv.objs.length;x.fillStyle='rgba(255,255,255,.75)';x.textAlign='left';x.font='600 12px system-ui';x.fillText(`Объектов: ${n} · x ${Math.floor(GED.camX)}`,10,H-10)}
+function gedTap(cx,cy){const lv=GED.lv,O=lv.objs,t=GED.tool;if(cy<0||cy>30||cx<0||cx>5000)return;const i=gedAt(cx,cy);
+  if(t==='del'){if(i>=0)O.splice(i,1);gedDraw();return}
+  if(t==='sel'){if(i>=0)gedProps(O[i]);return}
+  if(i>=0){gedProps(O[i]);return}
+  if(O.length>=4000){toast('Слишком много объектов (максимум 4000)');return}
+  if(t==='b')O.push({t:'b',x:cx,y:cy,w:1,h:1,g:GED.grp||0});
+  else if(t==='s'||t==='sd')O.push({t:'s',x:cx,y:cy,d:t==='sd'?-1:1,g:GED.grp||0});
+  else if(t==='p'){gedPop(`<b>Портал</b><div class="gedrow">${Object.keys(GED_PCEIL).map(m=>`<button type="button" class="btn kwb" data-pm="${m}">${MODE_NAME[m]}</button>`).join('')}</div>`,p=>{p.addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b)return;const m=b.dataset.pm;O.push({t:'p',x:cx,y:0,m,ceil:GED_PCEIL[m]});gedPopClose();gedDraw()})});return}
+  else if(t==='move'||t==='alpha'||t==='color'){const tr={t:'tr',x:cx,y:cy,k:t,g:GED.grp||1,dur:.5};if(t==='move'){tr.dx=0;tr.dy=2}if(t==='alpha')tr.a=0;if(t==='color'){tr.tg='bg1';tr.c='#ff3366'}O.push(tr);gedProps(tr);return}
+  gedDraw()}
+function gedPop(html,init){gedPopClose();const p=document.createElement('div');p.className='gedpop';p.innerHTML=html+'<button type="button" class="gedx" data-gpc="1">Закрыть</button>';$('#gjEd').appendChild(p);GED.pop=p;p.addEventListener('click',e=>{if(e.target.closest('[data-gpc]'))gedPopClose()});if(init)init(p)}
+function gedPopClose(){if(GED.pop){GED.pop.remove();GED.pop=null}}
+const gedNum=(v,a,b,d)=>{v=Number(String(v).replace(',','.'));return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
+function gedProps(o){const lv=GED.lv,tr=o.t==='tr';let h=`<b>${tr?'Триггер '+o.k[0].toUpperCase()+o.k.slice(1):o.t==='b'?'Блок':o.t==='s'?'Шип':'Портал'}</b>`;
+  if(o.t!=='p')h+=`<label>${tr?'Целевая группа':'Группа (0 — без группы)'}<input type="number" min="0" max="999" id="gpG" value="${o.g||0}"></label>`;
+  if(tr)h+=`<label>Длительность, сек<input type="number" step="0.1" min="0" max="30" id="gpD" value="${o.dur}"></label>`;
+  if(tr&&o.k==='move')h+=`<div class="gedrow"><label>Сдвиг X<input type="number" step="0.5" id="gpX" value="${o.dx}"></label><label>Сдвиг Y<input type="number" step="0.5" id="gpY" value="${o.dy}"></label></div>`;
+  if(tr&&o.k==='alpha')h+=`<label>Прозрачность (0–1)<input type="number" step="0.1" min="0" max="1" id="gpA" value="${o.a}"></label>`;
+  if(tr&&o.k==='color')h+=`<label>Что красить<select id="gpT">${[['bg1','Фон (верх)'],['bg2','Фон (низ)'],['gr','Пол'],['obj','Контуры объектов']].map(([k,n])=>`<option value="${k}"${o.tg===k?' selected':''}>${n}</option>`).join('')}</select></label><label>Цвет<input type="color" id="gpC" value="${o.c}"></label>`;
+  h+=`<div class="gedrow"><button type="button" class="btn" data-gp="ok">Готово</button><button type="button" class="btn kwb" data-gp="del">Удалить</button></div>`;
+  gedPop(h,p=>p.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;
+    if(b.dataset.gp==='del'){const i=lv.objs.indexOf(o);if(i>=0)lv.objs.splice(i,1)}
+    else{const q=id=>p.querySelector(id);if(q('#gpG'))o.g=Math.round(gedNum(q('#gpG').value,0,999,0));if(tr){o.g=Math.max(1,o.g);o.dur=gedNum(q('#gpD').value,0,30,.5)}
+      if(q('#gpX')){o.dx=gedNum(q('#gpX').value,-200,200,0);o.dy=gedNum(q('#gpY').value,-30,30,0)}if(q('#gpA'))o.a=gedNum(q('#gpA').value,0,1,0);if(q('#gpT')){o.tg=q('#gpT').value;o.c=/^#[0-9a-f]{6}$/i.test(q('#gpC').value)?q('#gpC').value:'#ffffff'}}
+    gedPopClose();gedDraw()}))}
+function gedSettings(){const lv=GED.lv;gedPop(`<b>Настройки уровня</b><label>Скорость<select id="gsS">${[[8,'Медленно'],[10,'Обычно'],[12,'Быстро'],[14,'Очень быстро']].map(([v,n])=>`<option value="${v}"${Number(lv.speed)===v?' selected':''}>${n}</option>`).join('')}</select></label>
+    <div class="gedrow"><label>Цвет 1<input type="color" id="gsC1" value="${lv.col[0]}"></label><label>Цвет 2<input type="color" id="gsC2" value="${lv.col[1]}"></label></div>
+    <label>Музыка: ID песни с newgrounds.com<div class="gedrow"><input type="number" min="0" id="gsM" value="${lv.song||''}" placeholder="например 467339"><button type="button" class="btn kwb" data-gs="chk">Проверить</button></div></label><small id="gsMT">${lv.songT?esc(lv.songT):'ID — число из адреса песни: newgrounds.com/audio/listen/<b>ID</b>'}</small>
+    <div class="gedrow"><button type="button" class="btn" data-gs="ok">Сохранить</button><button type="button" class="btn kwb" data-gs="share">Код уровня</button></div><div class="gedrow"><button type="button" class="btn kwb" data-gs="imp">Вставить код</button><button type="button" class="btn kwb" data-gs="rm">Удалить уровень</button></div>`,
+    p=>p.addEventListener('click',async e=>{const b=e.target.closest('[data-gs]');if(!b)return;const k=b.dataset.gs,q=id=>p.querySelector(id);
+      if(k==='chk'){const id=Math.round(gedNum(q('#gsM').value,0,99999999,0));if(!id){q('#gsMT').textContent='Введите ID';return}q('#gsMT').textContent='Ищем песню…';const s=await ngSong(id);q('#gsMT').textContent=s?'🎵 '+s.title+(s.artist?' — '+s.artist:''):'Не нашли эту песню (или Newgrounds не отвечает)';if(s){lv.songT=s.title+(s.artist?' — '+s.artist:'');gjMusicPreview(s)}return}
+      if(k==='ok'){lv.speed=Number(q('#gsS').value)||10;const c=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#3a7bd5';lv.col=[c(q('#gsC1').value),c(q('#gsC2').value)];const sid=Math.round(gedNum(q('#gsM').value,0,99999999,0));if(sid!==Number(lv.song))lv.songT='';lv.song=sid;gjMusicStop();gedPopClose();gedStore();gedDraw();toast('Сохранено');return}
+      if(k==='share'){const code='GJL1:'+btoa(unescape(encodeURIComponent(JSON.stringify({...lv,id:undefined}))));try{await navigator.clipboard.writeText(code);toast('Код уровня скопирован — отправьте его другу')}catch(x){gedPop(`<b>Код уровня</b><textarea readonly style="height:120px">${esc(code)}</textarea>`)}return}
+      if(k==='imp'){gedPop(`<b>Вставьте код уровня</b><textarea id="gsI" style="height:120px" placeholder="GJL1:…"></textarea><button type="button" class="btn" data-gi="1">Загрузить</button>`,pp=>pp.addEventListener('click',e2=>{if(!e2.target.closest('[data-gi]'))return;const lv2=gedImport(pp.querySelector('#gsI').value);if(!lv2){toast('Код не подошёл');return}GED.lv=lv2;$('#gedName').value=lv2.name;gedStore();gedPopClose();gedDraw();toast('Уровень загружен')}));return}
+      if(k==='rm'){if(!await ask({title:'Удалить уровень?',text:'«'+lv.name+'» пропадёт насовсем.',ok:'Удалить'}))return;LS.set('gjMy',GJMY().filter(x=>x.id!==lv.id));gedClose(false)}}))}
+/* код уровня: проверяем каждое поле, чтобы чужой код не сломал игру */
+function gedImport(code){try{const s=String(code||'').trim().replace(/^GJL1:/,'');const o=JSON.parse(decodeURIComponent(escape(atob(s))));if(!o||!Array.isArray(o.objs))return null;
+    const n=(v,a,b,d)=>gedNum(v,a,b,d),col=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#3a7bd5',objs=[];
+    for(const q of o.objs.slice(0,4000)){if(!q||typeof q!=='object')continue;const x=Math.round(n(q.x,0,5000,0)),y=Math.round(n(q.y,0,30,0)),g=Math.round(n(q.g,0,999,0));
+      if(q.t==='b')objs.push({t:'b',x,y,w:1,h:1,g});else if(q.t==='s')objs.push({t:'s',x,y,d:q.d===-1?-1:1,g});
+      else if(q.t==='p'&&q.m in GED_PCEIL)objs.push({t:'p',x,y:0,m:q.m,ceil:GED_PCEIL[q.m]});
+      else if(q.t==='tr'&&GED_TRC[q.k]){const t={t:'tr',x,y,k:q.k,g:Math.max(1,g),dur:n(q.dur,0,30,.5)};if(q.k==='move'){t.dx=n(q.dx,-200,200,0);t.dy=n(q.dy,-30,30,0)}if(q.k==='alpha')t.a=n(q.a,0,1,0);if(q.k==='color'){t.tg=['bg1','bg2','gr','obj'].includes(q.tg)?q.tg:'bg1';t.c=col(q.c)}objs.push(t)}}
+    return {id:'L'+Date.now().toString(36),name:String(o.name||'Уровень').slice(0,40),speed:[8,10,12,14].includes(Number(o.speed))?Number(o.speed):10,col:[col(o.col&&o.col[0]),col(o.col&&o.col[1])],song:Math.round(n(o.song,0,99999999,0)),songT:String(o.songT||'').slice(0,120),objs}}catch(e){return null}}
+function gedView(){let v=$('#gjEd');if(v)return v;v=document.createElement('div');v.className='gjed';v.id='gjEd';v.hidden=true;
+  v.innerHTML=`<div class="gedtop"><button type="button" class="gjb" data-ge="x" aria-label="Выйти">✕</button><input id="gedName" maxlength="40" placeholder="Название уровня"><button type="button" class="gjb" data-ge="set" aria-label="Настройки">⚙</button><button type="button" class="gjb gedplay" data-ge="test">▶ Тест</button></div>
+    <canvas id="gedc"></canvas><div class="gedbot"><div class="gedgrp"><span>Группа</span><button type="button" data-ge="g-">−</button><b id="gedGrp">нет</b><button type="button" data-ge="g+">+</button></div><div class="gedtools" id="gedTools"></div></div>`;
+  document.body.appendChild(v);const c=v.querySelector('#gedc');
+  v.addEventListener('click',e=>{const t=e.target.closest('[data-gt]');if(t){GED.tool=t.dataset.gt;gedBar();return}const b=e.target.closest('[data-ge]');if(!b)return;const k=b.dataset.ge;
+    if(k==='x')gedClose();else if(k==='set')gedSettings();else if(k==='test'){if(!GED.lv.objs.length){toast('Поставьте хотя бы один объект');return}gedTest()}
+    else if(k==='g-'){GED.grp=Math.max(0,GED.grp-1);gedBar()}else if(k==='g+'){GED.grp=Math.min(999,GED.grp+1);gedBar()}});
+  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);GED.drag={x:e.clientX,y:e.clientY,cx:GED.camX,cy:GED.camY,moved:false}});
+  c.addEventListener('pointermove',e=>{const d=GED.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)>8)d.moved=true;if(d.moved){GED.camX=Math.max(-4,d.cx-dx/GED.u);GED.camY=Math.max(0,Math.min(24,d.cy+dy/GED.u));gedDraw()}});
+  c.addEventListener('pointerup',e=>{const d=GED.drag;GED.drag=null;if(!d||d.moved)return;const r=c.getBoundingClientRect();const [cx,cy]=gedCell(e.clientX-r.left,e.clientY-r.top);gedTap(cx,cy)});
+  c.addEventListener('wheel',e=>{e.preventDefault();GED.camX=Math.max(-4,GED.camX+(e.deltaX||e.deltaY)/GED.u);gedDraw()},{passive:false});
+  return v}
+/* ---------- музыка Newgrounds: ID → адрес песни узнаёт воркер, играет обычный <audio> ---------- */
+const GJMU={a:null,id:0};
+async function ngSong(id){id=Number(id)||0;if(!id)return null;const cache=LS.get('ngSongs',{})||{};if(cache[id]&&cache[id].url)return cache[id];
+  const C=window.LEO_CONFIG;if(!C||!C.aiUrl||!window.leoAuth||S.mode!=='cloud')return null;
+  try{const t=await window.leoAuth.token(),r=await fetch(C.aiUrl.replace(/\/+$/,'')+'/ng',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({id})});if(!r.ok)return null;
+    const j=await r.json();if(!j||!/^https:\/\/[a-z0-9.-]*ngfiles\.com\//i.test(j.url||''))return null;const s={url:j.url,title:String(j.title||'Песня '+id).slice(0,80),artist:String(j.artist||'').slice(0,40)};cache[id]=s;const ks=Object.keys(cache);if(ks.length>40)delete cache[ks[0]];LS.set('ngSongs',cache);return s}catch(e){return null}}
+function gjMusicStop(){if(GJMU.a){try{GJMU.a.pause()}catch(e){}}}
+function gjMusicPreview(s){gjMusicStop();GJMU.a=new Audio(s.url);GJMU.id=-1;GJMU.a.volume=.6;GJMU.a.play().catch(()=>{});setTimeout(()=>{if(GJMU.id===-1)gjMusicStop()},12000)}
+async function gjMusicStart(lv){if(!lv||!lv.song||SET.snd===false){gjMusicStop();return}if(GJMU.id!==lv.song||!GJMU.a){const s=await ngSong(lv.song);if(!s||!GJS.on||GJS.lv!==lv)return;gjMusicStop();GJMU.a=new Audio(s.url);GJMU.a.loop=false;GJMU.a.volume=.7;GJMU.id=lv.song}
+  try{GJMU.a.currentTime=0;await GJMU.a.play()}catch(e){}}
+/* список своих уровней на экране Geometry Jump */
+function gjMyHTML(){const my=GJMY(),b=GJB();return `<div class="gjmy"><button type="button" class="gjlv gjednew" data-gjed="new" style="--g1:#f7971e;--g2:#ffd200"><span class="gjn">🛠</span><span><b>Редактор уровней</b><small>Блоки, шипы, порталы, группы и триггеры Move / Alpha / Color</small></span></button>
+  ${my.map(lv=>{const r=b['c:'+lv.id]||{};return `<div class="gjmyr"><button type="button" class="gjlv" data-gjmy="${esc(lv.id)}" style="--g1:${lv.col[0]};--g2:${lv.col[1]}"><span class="gjn">★</span><span><b>${esc(lv.name)}</b><small>Мой уровень · ${lv.objs.length} объектов${lv.song?' · 🎵':''}</small></span><span class="gjr">${r.done?'✓':Math.round(r.pct||0)+'%'}</span></button><button type="button" class="gjme" data-gjed="${esc(lv.id)}" aria-label="Редактировать">✎</button></div>`}).join('')}</div>`}
+window.__ged={GED,open:id=>gedOpen(id),tap:(x,y)=>gedTap(x,y),toPlay:t=>gedToPlay(GED.lv,t),imp:c=>gedImport(c),test:()=>gedTest(),close:s=>gedClose(s),my:()=>GJMY()};
+
+/* ---------- Моды (Кодер → Лео страйк / Лео Крафт) ----------
+   Код мода работает в «песочнице»: отдельная страница mod-sandbox.html без доступа к сайту (другой origin, без хранилища и сети),
+   внутри — Worker, который можно остановить, если мод завис. С игрой мод общается только командами ниже, их значения проверяются здесь. */
+const MODG={strike:'Лео страйк',craft:'Лео Крафт'};
+const MOD={fr:null,game:null,mod:null,G:null,tickT:0,errAt:0,logAt:0,cmdN:0,cmdT:0,hud:{},imgs:{},blkN:0};
+/* проверка кода: запрещённые обращения (хранилище, аккаунт, сеть, скрытый код) */
+const MOD_BAD=[[/\blocalStorage\b/,'localStorage — хранилище'],[/\bsessionStorage\b/,'sessionStorage — хранилище'],[/\bindexedDB\b/i,'indexedDB — хранилище'],[/document\s*\.\s*cookie/,'document.cookie'],[/\bcaches\b/,'caches — хранилище'],
+  [/serviceWorker|navigator\s*\.\s*storage/,'хранилище браузера'],[/\b(parent|top|opener|frameElement|globalThis|self|window)\s*(\.|\[)/,'доступ к странице'],[/\b(firebase|leoAuth|LEO_CONFIG|firestore)\b/i,'доступ к аккаунту'],
+  [/\b(fetch|XMLHttpRequest|WebSocket|EventSource|importScripts|sendBeacon|postMessage)\b/,'сеть'],[/\beval\s*\(|\bFunction\s*\(|constructor\s*\(|\[\s*['"`]constructor['"`]\s*\]/,'eval — скрытый код'],[/\bimport\s*\(/,'import()'],
+  [/\batob\s*\(|\bunescape\s*\(|String\s*\.\s*fromCharCode/,'скрытый код'],[/\\u\{?[0-9a-f]{2,}|\\x[0-9a-f]{2}/i,'скрытые символы']];
+function modScan(code){const L=String(code||'').split('\n'),out=[];L.forEach((ln,i)=>{const t=ln.replace(/\/\/.*$/,'');for(const [re,w] of MOD_BAD)if(re.test(t)){out.push({line:i+1,what:w,text:ln.trim().slice(0,80)});break}});return out}
+const cdBanLeft=()=>Math.max(0,(Number(LS.get('cdBan',0))||0)-Date.now());
+/* при сохранении и публикации: первый раз — предупреждение, повторно с тем же кодом — блок Кодера на 30 минут */
+async function modGuard(code){const bad=modScan(code);if(!bad.length){LS.set('cdWarn',null);return true}
+  const b=bad[0],w=LS.get('cdWarn',null);
+  if(w&&Date.now()-w.at<30*60e3){LS.set('cdBan',Date.now()+30*60e3);LS.set('cdWarn',null);modStop();await ask({title:'Кодер заблокирован на 30 минут',text:`Запрещённый код в строке ${b.line} так и не удалили.`,ok:'Понятно',cancel:false});dropHTML='';renderDrop();return false}
+  LS.set('cdWarn',{at:Date.now(),line:b.line});const t=$('#mdSrc');if(t){const L=t.value.split('\n');let p=0;for(let i=0;i<b.line-1;i++)p+=L[i].length+1;t.focus();t.setSelectionRange(p,p+L[b.line-1].length)}
+  await ask({title:'Неизвестная ошибка',text:`Строка ${b.line}: «${b.text}». Здесь запрещённая команда (${b.what}). Удалите эту строку — если сохранить или опубликовать код с ней ещё раз, Кодер заблокируется на 30 минут.`,ok:'Понятно',cancel:false});return false}
+function modSprites(){const v=LS.get('cdSprites',{});return v&&typeof v==='object'?v:{}}
+const spriteOk=u=>typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<=40000;
+/* какой мод включён для игры: тестовый из редактора важнее установленного */
+function modActive(game){if(CODER.testMod&&CODER.testMod.game===game)return CODER.testMod;const on=LS.get('modsOn',{})||{};const m=on[game];return m&&typeof m.code==='string'?m:null}
+function modUrl(){return new URL('mod-sandbox.html',location.href).href}
+function modStart(game,G){const mod=modActive(game);if(!mod)return;if(modScan(mod.code).length){toast('Мод «'+mod.name+'» содержит запрещённый код и не запущен');return}
+  if(!window.LEO_SITE){toast('Моды работают на сайте Leopulse');return}
+  MOD.game=game;MOD.mod=mod;MOD.G=G;MOD.imgs={};
+  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.cssText='position:fixed;width:1px;height:1px;left:-9px;top:-9px;border:0;opacity:0;pointer-events:none';f.src=modUrl();document.body.appendChild(f);MOD.fr=f;
+  if(game==='strike'){G.mod={grav:1,speed:1,jump:1};G.onKill=(k,v,h)=>modEmit('kill',{killer:k?k.name||'':'',victim:v?v.name||'':'',head:!!h,me:k===SHS.me,died:v===SHS.me})}
+  clearInterval(MOD.tickT);MOD.tickT=setInterval(modTick,100);toast('🧩 Мод «'+mod.name+'» включён')}
+function modStop(){clearInterval(MOD.tickT);if(MOD.fr){try{MOD.fr.contentWindow.postMessage({t:'stop'},'*')}catch(e){}MOD.fr.remove()}MOD.fr=null;if(MOD.G&&MOD.game==='strike'){MOD.G.mod=null;MOD.G.onKill=null}MOD.game=null;MOD.mod=null;MOD.G=null;modHudClear(null)}
+function modEmit(n,d){if(MOD.fr&&MOD.ready)try{MOD.fr.contentWindow.postMessage({t:'ev',n,d},'*')}catch(e){}}
+function modState(){if(MOD.game==='strike'){const G=SHS.G,me=SHS.me;if(!G||!me)return null;const r=v=>Math.round(v*100)/100;
+    return {me:{x:r(me.x),y:r(me.y),z:r(me.z),hp:me.hp,money:me.money||0,kills:me.kills||0,deaths:me.deaths||0,weapon:me.cur||'',alive:!!me.alive,team:me.team||''},players:G.players.slice(0,16).map(p=>({name:p.name||'',team:p.team||'',hp:p.hp,alive:!!p.alive,bot:!!p.bot,x:r(p.x),y:r(p.y),z:r(p.z)})),mode:G.mode||''}}
+  if(MOD.game==='craft')return LEOCRAFT.mod.state();return null}
+function modTick(){const on=MOD.game==='strike'?(SHS.on&&SHS.G===MOD.G):MOD.game==='craft'?(LEOCRAFT.on&&LEOCRAFT.G===MOD.G):false;if(!on){modStop();return}
+  if(MOD.game==='strike'&&(SHS.paused||SHS.ended))return;modEmit('tick',modState())}
+/* следим за играми: одиночная игра началась — включаем мод; закончилась — выключаем */
+setInterval(()=>{try{
+  if(SHS.on&&!SHS.net&&SHS.G&&SHS.G!==MOD.G&&modActive('strike')){modStop();modStart('strike',SHS.G)}
+  else if(LEOCRAFT.on&&LEOCRAFT.mod&&LEOCRAFT.mod.solo&&LEOCRAFT.G&&LEOCRAFT.G!==MOD.G&&modActive('craft')){modStop();modStart('craft',LEOCRAFT.G)}
+  else if(MOD.game)modTick()}catch(e){}},700);
+addEventListener('message',e=>{if(!MOD.fr||e.source!==MOD.fr.contentWindow)return;const m=e.data;if(!m||typeof m!=='object')return;
+  if(m.t==='boot'){MOD.ready=true;MOD.fr.contentWindow.postMessage({t:'init',code:MOD.mod.code},'*');return}
+  if(m.t==='ready'){modEmit('start',MOD.game==='strike'?{map:SHS.G&&SHS.G.mapId||'',mode:SHS.G&&SHS.G.mode||''}:LEOCRAFT.mod.state());return}
+  if(m.t==='err'){const now=Date.now();if(now-MOD.errAt>4000){MOD.errAt=now;toast('🧩 Ошибка мода'+(m.line?' (строка '+m.line+')':'')+': '+String(m.msg||'').slice(0,120))}return}
+  if(m.t==='cmd'){const now=Date.now();if(now-MOD.cmdT>1000){MOD.cmdT=now;MOD.cmdN=0;MOD.blkN=0}if(++MOD.cmdN>200)return;try{modCmd(String(m.c),Array.isArray(m.a)?m.a:[])}catch(x){console.warn('mod cmd',x)}}});
+MOD.ready=false;
+const clampN=(v,a,b)=>{v=Number(v);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):a};
+function modSprite(name){const s=MOD.mod&&MOD.mod.sprites&&MOD.mod.sprites[name];return spriteOk(s)?s:null}
+function modCmd(c,a){const st=MOD.game==='strike',G=MOD.G;
+  if(c==='msg'){toast('🧩 '+String(a[0]||'').slice(0,120));return}
+  if(c==='log'){const now=Date.now();if(now-MOD.logAt>800){MOD.logAt=now;console.log('[мод]',a[0])}return}
+  if(c==='hud'){const src=modSprite(a[1]);if(!src)return;modHud(String(a[0]).slice(0,20),src,clampN(a[2],0,100),clampN(a[3],0,100),clampN(a[4],4,256));return}
+  if(c==='hudClear'){modHudClear(a[0]);return}
+  if(st){const me=SHS.me;if(!G||!G.mod||!me)return;
+    if(c==='setGravity')G.mod.grav=clampN(a[0],.1,3);else if(c==='setSpeed')G.mod.speed=clampN(a[0],.3,3);else if(c==='setJump')G.mod.jump=clampN(a[0],.3,3);
+    else if(c==='setHp'){if(me.alive)me.hp=Math.round(clampN(a[0],1,500))}else if(c==='giveMoney')me.money=Math.round(clampN((me.money||0)+clampN(a[0],-16000,16000),0,16000));return}
+  const M=LEOCRAFT.mod;if(!M||!LEOCRAFT.on)return;
+  if(c==='give')M.give(a[0],a[1]);else if(c==='setBlock'){if(++MOD.blkN>120)return;M.setBlock(a[0],a[1],a[2],a[3])}else if(c==='setTime')M.setTime(a[0]);else if(c==='heal')M.heal(a[0]);
+  else if(c==='getBlock'){const v=M.getBlock(a[0],a[1],a[2]);try{MOD.fr.contentWindow.postMessage({t:'reply',id:a[3],v},'*')}catch(e){}}
+  else if(c==='texture'){const src=modSprite(a[1]);if(!src)return;const img=new Image();img.onload=()=>M.texture(a[0],img);img.src=src}}
+function modHud(k,src,x,y,z){let h=$('#modHud');if(!h){h=document.createElement('div');h.id='modHud';h.style.cssText='position:fixed;inset:0;z-index:2100;pointer-events:none';document.body.appendChild(h)}
+  let i=MOD.hud[k];if(!i){i=MOD.hud[k]=document.createElement('img');i.alt='';i.style.cssText='position:absolute;transform:translate(-50%,-50%);image-rendering:pixelated';h.appendChild(i)}
+  if(i.dataset.src!==src){i.src=src;i.dataset.src=src}i.style.left=x+'%';i.style.top=y+'%';i.style.width=z+'px';i.style.height='auto'}
+function modHudClear(k){if(k==null){for(const n in MOD.hud)MOD.hud[n].remove();MOD.hud={};return}const i=MOD.hud[k];if(i){i.remove();delete MOD.hud[k]}}
+
+/* ---------- редактор мода, спрайты, каталог ---------- */
+const MOD_EX={strike:[{n:'Лунная гравитация',code:`// Лео страйк: прыжки как на Луне и деньги за каждое убийство
+game.on('start', () => {
+  game.setGravity(0.35);
+  game.setJump(1.6);
+  game.msg('🌙 Лунная гравитация!');
+});
+
+game.on('kill', e => {
+  if (e.me) {
+    game.giveMoney(500);
+    game.msg('+500 за ' + e.victim + (e.head ? ' (в голову!)' : ''));
+  }
+});
+`},{n:'Лечение каждые 5 секунд',code:`// Лео страйк: каждые 5 секунд +10 здоровья
+let t = 0;
+game.on('tick', s => {
+  t++;
+  if (t % 50 === 0 && s.me.alive && s.me.hp < 100) {
+    game.setHp(Math.min(100, s.me.hp + 10));
+  }
+});
+`}],craft:[{n:'Золотая дорожка',code:`// Лео Крафт: под ногами появляется золотой блок (id 47)
+let last = '';
+game.on('tick', async s => {
+  if (s.dead) return;
+  const x = Math.floor(s.x), y = Math.floor(s.y) - 1, z = Math.floor(s.z);
+  const key = x + ',' + y + ',' + z;
+  if (key === last) return;
+  last = key;
+  const b = await game.getBlock(x, y, z);
+  if (b !== 0 && b !== 15 && b !== 16) game.setBlock(x, y, z, 47);
+});
+`},{n:'Своя текстура травы',code:`// Лео Крафт: нарисуйте спрайт «трава» в 🖼 Спрайты (16×16)
+// и мод заменит им текстуру блока травы (id 1)
+game.on('start', () => {
+  game.texture(1, 'трава');
+  game.give(48, 10); // 10 алмазных блоков
+  game.msg('Новая трава и 10 алмазных блоков!');
+});
+`}]};
+const MOD_HELP=`<h3 class="gsh2">API модов</h3><div class="sec" style="font-size:13px;line-height:1.5"><p><b>События</b>: <code>game.on('start'|'tick'|'kill', f)</code>. tick — 10 раз в секунду, последнее состояние лежит в <code>game.state</code>.</p>
+<p><b>Везде</b>: <code>game.msg(текст)</code>, <code>game.hud(ключ, спрайт, x%, y%, размер)</code>, <code>game.hudClear(ключ)</code>, <code>game.crosshair(спрайт)</code>, <code>log(...)</code>.</p>
+<p><b>Лео страйк</b>: <code>setGravity(0.1–3)</code>, <code>setSpeed(0.3–3)</code>, <code>setJump(0.3–3)</code>, <code>setHp(1–500)</code>, <code>giveMoney(n)</code>. В tick: <code>s.me</code> {x,y,z,hp,money,kills,weapon,alive}, <code>s.players</code>. В kill: {killer, victim, head, me, died}.</p>
+<p><b>Лео Крафт</b>: <code>give(id, n)</code>, <code>setBlock(x,y,z,id)</code>, <code>await getBlock(x,y,z)</code>, <code>setTime(t)</code>, <code>heal(n)</code>, <code>texture(idБлока, спрайт)</code>. В tick: {x,y,z,hp,food,dim,time,held,dead}.</p>
+<p>Моды работают только в одиночной игре и в изолированной песочнице: без доступа к аккаунту, перепискам, хранилищу и сети.</p></div>`;
+function mdInit(){const C=CODER;if(!C.md){C.md={sub:'ed',game:LS.get('modGame','strike')==='craft'?'craft':'strike',code:LS.get('modCode',null),name:LS.get('modName','Мой мод'),list:null}}if(C.md.code==null)C.md.code=MOD_EX[C.md.game][0].code;return C.md}
+function mdHTML(){const D=mdInit(),on=LS.get('modsOn',{})||{},ban=cdBanLeft();
+  const sub=`<div class="seg cdtabs"><button type="button" data-md="sub:ed" class="${D.sub==='ed'?'on':''}">✏️ Мой мод</button><button type="button" data-md="sub:cat" class="${D.sub==='cat'?'on':''}">📦 Каталог модов</button></div>`;
+  const act=Object.keys(MODG).map(g=>on[g]?`<small class="mdon">${MODG[g]}: включён «${esc(on[g].name)}» <button type="button" class="lnk" data-md="off:${g}">выключить</button></small>`:'').join('');
+  if(D.sub==='cat'){const L=D.list;return sub+`<div class="sec">${act}${!window.LEO_SITE?'<p class="mute sm">Каталог работает на сайте Leopulse.</p>':L==null?'<p class="mute sm">Загружаем…</p>':!L.length?'<p class="empty">Модов пока нет — опубликуйте первый!</p>':
+    L.map(m=>`<div class="cgrow"><div><b>${esc(m.name)}</b><small>${MODG[m.game]||''} · ${esc(m.bn||'')}</small></div><div class="cgb"><button type="button" class="btn${on[m.game]&&on[m.game].id===m.id?' kwb':''}" data-md="inst:${esc(m.id)}">${on[m.game]&&on[m.game].id===m.id?'✓ Включён':'Включить'}</button><button type="button" class="btn kwb" data-md="open:${esc(m.id)}" title="Открыть код">{ }</button>${m.by===S.me||isAdminViewer()?`<button type="button" class="btn kwb" data-md="del:${esc(m.id)}">🗑</button>`:''}</div></div>`).join('')}
+    ${window.LEO_SITE?'<button type="button" class="btn kwb" data-md="reload" style="width:100%;margin-top:8px">Обновить список</button>':''}</div>`}
+  if(ban)return sub+`<div class="sec schlock"><div class="schbig">🔒</div><h3>Кодер заблокирован</h3><p class="mute sm">В коде был запрещённый фрагмент. Осталось ${Math.ceil(ban/60000)} мин.</p></div>`;
+  return sub+`<div class="sec cded">${act}<div class="cdbar"><select id="mdGame" class="fld" style="width:auto">${Object.keys(MODG).map(g=>`<option value="${g}"${D.game===g?' selected':''}>${MODG[g]}</option>`).join('')}</select><input id="mdName" class="fld" maxlength="40" value="${esc(D.name)}" placeholder="Название мода" style="flex:1;min-width:120px"></div>
+   <div class="cdbar"><button type="button" class="btn" data-md="test">▶ Проверить в игре</button><button type="button" class="btn kwb" data-md="ex">📚 Примеры</button><button type="button" class="btn kwb" data-md="spr">🖼 Спрайты</button><button type="button" class="btn kwb" data-md="save">💾 Сохранить</button><button type="button" class="btn kwb" data-md="pub">⬆ Опубликовать</button><button type="button" class="btn kwb" data-md="help">❔ API</button></div>
+   ${CODER.testMod?`<small class="mdon">Тестовый мод «${esc(CODER.testMod.name)}» включится в одиночной игре «${MODG[CODER.testMod.game]}» <button type="button" class="lnk" data-md="untest">убрать</button></small>`:''}
+   <textarea id="mdSrc" class="cdsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>`}
+function mdMount(){const t=$('#mdSrc'),D=CODER.md;if(!t||!D)return;t.value=D.code;t.oninput=()=>{D.code=t.value};const g=$('#mdGame');if(g)g.onchange=()=>{D.game=g.value;LS.set('modGame',D.game)};const n=$('#mdName');if(n)n.oninput=()=>{D.name=n.value}}
+function mdUsed(code){const S0=modSprites(),out={};let n=0;for(const k in S0)if(code.includes("'"+k+"'")||code.includes('"'+k+'"')||code.includes('`'+k+'`')){if(++n>12)break;out[k]=S0[k]}return out}
+async function mdAct(k){const D=mdInit(),[a,...r]=k.split(':'),v=r.join(':');const t=$('#mdSrc');if(t)D.code=t.value;const nm2=($('#mdName')&&$('#mdName').value.trim()||D.name||'Мой мод').slice(0,40);D.name=nm2;
+  const rr=()=>{dropHTML='';renderDrop()};
+  if(a==='sub'){D.sub=v;if(v==='cat'&&D.list==null)mdLoad();rr();return}
+  if(a==='help'){sheet(MOD_HELP,()=>{});return}
+  if(a==='off'){const on=LS.get('modsOn',{})||{};delete on[v];LS.set('modsOn',on);modStop();rr();return}
+  if(a==='untest'){CODER.testMod=null;modStop();rr();return}
+  if(a==='ex'){const L=MOD_EX[D.game];sheet(`<h3 class="gsh2">Примеры для «${MODG[D.game]}»</h3><div class="fwl">${L.map((x,i)=>`<button type="button" class="arow" data-a="${i}"><span class="ai"><b>${esc(x.n)}</b></span></button>`).join('')}</div>`,i=>{sheetClose();const x=L[+i];if(!x)return;D.code=x.code;D.name=x.n;LS.set('modCode',D.code);LS.set('modName',D.name);rr()});return}
+  if(a==='save'){if(!await modGuard(D.code))return;LS.set('modCode',D.code);LS.set('modName',D.name);LS.set('modGame',D.game);toast('Мод сохранён');return}
+  if(a==='test'){if(!await modGuard(D.code))return;LS.set('modCode',D.code);LS.set('modName',D.name);CODER.testMod={id:'test',name:D.name,game:D.game,code:D.code,sprites:mdUsed(D.code)};modStop();
+    toast('Запустите одиночную игру «'+MODG[D.game]+'» — мод включится сам');FUN.game=D.game==='strike'?'strike':'craft';rr();return}
+  if(a==='spr'){spriteManager();return}
+  if(a==='pub'){if(!window.LEO_SITE||!window.firebase){toast('Публикация работает на сайте Leopulse');return}if(!await modGuard(D.code))return;
+    if(!D.code.trim()){toast('Пустой мод');return}if(D.code.length>20000){toast('Код длиннее 20 000 символов');return}
+    if(!await ask({title:'Опубликовать мод «'+D.name+'»?',text:'Его увидят и смогут включить все игроки. Спрайты из кода опубликуются вместе с ним.',ok:'Опубликовать'}))return;
+    try{const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await firebase.firestore().doc('mods/'+id).set({name:D.name,game:D.game,code:D.code,sprites:mdUsed(D.code),by:S.me,bn:String(nm(S.me)).slice(0,40),at:Date.now(),v:1});toast('Мод опубликован 🎉');D.list=null;D.sub='cat';mdLoad();rr()}
+    catch(e){toast('Не удалось опубликовать: '+String(e&&(e.code||e.message)||e).slice(0,60))}return}
+  const m=D.list&&D.list.find(x=>x.id===v);
+  if(a==='inst'&&m){const on=LS.get('modsOn',{})||{};if(on[m.game]&&on[m.game].id===m.id){delete on[m.game]}else{if(modScan(m.code).length){toast('В этом моде запрещённый код — включить нельзя');return}const sp={};for(const n in (m.sprites||{}))if(spriteOk(m.sprites[n]))sp[n]=m.sprites[n];on[m.game]={id:m.id,name:String(m.name).slice(0,40),game:m.game,code:String(m.code),sprites:sp,bn:m.bn||''};toast('Мод включён — он заработает в одиночной игре «'+MODG[m.game]+'»')}LS.set('modsOn',on);modStop();rr();return}
+  if(a==='open'&&m){if(D.code.trim()&&!await ask({title:'Открыть код мода?',text:'Текущий код в редакторе мода заменится.',ok:'Открыть'}))return;D.code=String(m.code);D.name=String(m.name);D.game=m.game;const S0=modSprites();for(const n in (m.sprites||{}))if(spriteOk(m.sprites[n])&&!S0[n])S0[n]=m.sprites[n];LS.set('cdSprites',S0);D.sub='ed';rr();return}
+  if(a==='del'&&m){if(!await ask({title:'Удалить мод?',text:'«'+m.name+'» пропадёт из каталога.',ok:'Удалить'}))return;try{await firebase.firestore().doc('mods/'+m.id).delete();D.list=D.list.filter(x=>x.id!==m.id);rr()}catch(e){toast('Не удалось удалить')}return}
+  if(a==='reload'){D.list=null;mdLoad();rr();return}}
+async function mdLoad(){const D=mdInit();if(!window.LEO_SITE||!window.firebase){D.list=[];return}try{const s=await firebase.firestore().collection('mods').orderBy('at','desc').limit(60).get();D.list=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>MODG[m.game]&&typeof m.code==='string')}catch(e){console.warn(e);D.list=[]}if(TAB==='drop'&&FUN.game==='coder'&&CODER.tab==='md'){dropHTML='';renderDrop()}}
+/* ---------- спрайты: рисовалка по клеткам и загрузка картинки; хранятся в «Мои файлы» (cdSprites) ---------- */
+function spriteManager(){const S0=modSprites(),names=Object.keys(S0).sort();
+  sheet(`<h3 class="gsh2">🖼 Спрайты</h3><div class="sprgrid">${names.map(n=>`<div class="sprcell"><img src="${S0[n]}" alt=""><b>${esc(n)}</b><div><button type="button" class="lnk" data-a="e:${esc(n)}">✎</button> <button type="button" class="lnk" data-a="d:${esc(n)}">🗑</button></div></div>`).join('')||'<p class="empty">Спрайтов пока нет</p>'}</div>
+    <div class="dbtn"><button type="button" class="btn" data-a="new16">Нарисовать 16×16</button><button type="button" class="btn kwb" data-a="new32">32×32</button><button type="button" class="btn kwb" data-a="up">Загрузить картинку</button></div><p class="mute sm" style="padding:0 16px 12px">В коде мода спрайт указывается по имени, например <code>game.texture(1, 'трава')</code>.</p>`,
+    async x=>{if(x.startsWith('d:')){const n=x.slice(2);if(!await ask({title:'Удалить спрайт «'+n+'»?',ok:'Удалить'}))return;const S1=modSprites();delete S1[n];LS.set('cdSprites',S1);sheetClose();spriteManager();return}
+      if(x.startsWith('e:')){sheetClose();spriteEditor(x.slice(2),S0[x.slice(2)]);return}
+      if(x==='new16'||x==='new32'){sheetClose();spriteEditor('',null,x==='new16'?16:32);return}
+      if(x==='up'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;try{const img=await loadImg(URL.createObjectURL(file));const z=Math.min(64,Math.max(16,Math.max(img.naturalWidth,img.naturalHeight)<=16?16:img.naturalWidth<=32?32:64));
+        const c=document.createElement('canvas');c.width=c.height=z;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const k=Math.min(z/img.naturalWidth,z/img.naturalHeight);g.drawImage(img,(z-img.naturalWidth*k)/2,(z-img.naturalHeight*k)/2,img.naturalWidth*k,img.naturalHeight*k);sheetClose();spriteEditor('',c.toDataURL('image/png'),z)}catch(e){toast('Не удалось открыть картинку')}};f.click()}})}
+function spriteEditor(name,src,size){const P=['#000000','#ffffff','#7f7f7f','#c3c3c3','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#6d4c41','#f48fb1','#26c6da','#2e7d32','#5d4037','transparent'];
+  const st={c:'#43a047',tool:'pen',z:size||16,px:null};
+  sheet(`<h3 class="gsh2">${name?'Спрайт «'+esc(name)+'»':'Новый спрайт'}</h3><div class="spred"><canvas id="sprC" width="320" height="320"></canvas><div class="sprpal">${P.map(c=>`<button type="button" data-sc="${c}" style="background:${c==='transparent'?'repeating-conic-gradient(#999 0 25%,#ddd 0 50%) 0/10px 10px':c}"></button>`).join('')}<input type="color" id="sprCol" value="#43a047"></div>
+    <div class="dbtn"><button type="button" class="btn kwb" data-st="pen">✏️</button><button type="button" class="btn kwb" data-st="fill">🪣</button><button type="button" class="btn kwb" data-st="clr">Очистить</button></div>
+    <input class="fld" id="sprN" maxlength="24" placeholder="Имя спрайта (латиница или кириллица)" value="${esc(name||'')}"><div class="dbtn"><button type="button" class="btn" data-a="ok">💾 Сохранить в файлы</button></div></div>`,async x=>{if(x!=='ok')return;
+      const n=($('#sprN').value||'').trim().replace(/[^\wа-яё -]/gi,'').slice(0,24);if(!n){toast('Введите имя спрайта');return}const c=document.createElement('canvas');c.width=c.height=st.z;const g=c.getContext('2d'),im=g.createImageData(st.z,st.z);
+      st.px.forEach((v,i)=>{if(v==='transparent')return;const h=parseInt(v.slice(1),16);im.data[i*4]=h>>16&255;im.data[i*4+1]=h>>8&255;im.data[i*4+2]=h&255;im.data[i*4+3]=255});g.putImageData(im,0,0);const url=c.toDataURL('image/png');
+      if(!spriteOk(url)){toast('Спрайт слишком большой');return}const S1=modSprites();if(name&&name!==n)delete S1[name];S1[n]=url;if(Object.keys(S1).length>60){toast('Не больше 60 спрайтов');return}LS.set('cdSprites',S1);sheetClose();toast('Спрайт «'+n+'» сохранён в «Мои файлы»');spriteManager()});
+  const cv=$('#sprC'),g=cv.getContext('2d');st.px=Array(st.z*st.z).fill('transparent');
+  const draw=()=>{const k=cv.width/st.z;g.clearRect(0,0,cv.width,cv.height);for(let y=0;y<st.z;y++)for(let x=0;x<st.z;x++){const v=st.px[y*st.z+x];g.fillStyle=v==='transparent'?((x+y)%2?'#cfcfcf':'#e9e9e9'):v;g.fillRect(x*k,y*k,k,k)}g.strokeStyle='rgba(0,0,0,.12)';for(let i=0;i<=st.z;i++){g.beginPath();g.moveTo(i*k,0);g.lineTo(i*k,cv.height);g.stroke();g.beginPath();g.moveTo(0,i*k);g.lineTo(cv.width,i*k);g.stroke()}};
+  if(src){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');st.z=Math.max(16,Math.min(64,img.width));c.width=c.height=st.z;const cg=c.getContext('2d');cg.drawImage(img,0,0,st.z,st.z);const d=cg.getImageData(0,0,st.z,st.z).data;st.px=Array(st.z*st.z).fill('transparent');for(let i=0;i<st.z*st.z;i++)if(d[i*4+3]>40)st.px[i]='#'+((1<<24)|(d[i*4]<<16)|(d[i*4+1]<<8)|d[i*4+2]).toString(16).slice(1);draw()};img.src=src}
+  const at=e=>{const r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*st.z),Math.floor((e.clientY-r.top)/r.height*st.z)]};
+  const paint=e=>{const [x,y]=at(e);if(x<0||y<0||x>=st.z||y>=st.z)return;const i=y*st.z+x;
+    if(st.tool==='fill'){const from=st.px[i];if(from===st.c)return;const q=[i];while(q.length){const j=q.pop();if(st.px[j]!==from)continue;st.px[j]=st.c;const jx=j%st.z,jy=Math.floor(j/st.z);if(jx>0)q.push(j-1);if(jx<st.z-1)q.push(j+1);if(jy>0)q.push(j-st.z);if(jy<st.z-1)q.push(j+st.z)}}else st.px[i]=st.c;draw()};
+  let down=false;cv.style.touchAction='none';cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);paint(e)});cv.addEventListener('pointermove',e=>{if(down&&st.tool==='pen')paint(e)});cv.addEventListener('pointerup',()=>{down=false});
+  const box=cv.closest('.spred');box.addEventListener('click',e=>{const c=e.target.closest('[data-sc]');if(c){st.c=c.dataset.sc;return}const t=e.target.closest('[data-st]');if(t){if(t.dataset.st==='clr'){st.px.fill('transparent');draw()}else st.tool=t.dataset.st}});
+  $('#sprCol').oninput=e=>{st.c=e.target.value};draw()}
+window.__mod={MOD,scan:c=>modScan(c),guard:c=>modGuard(c),start:(g,G)=>modStart(g,G),stop:()=>modStop(),act:k=>mdAct(k),sprites:()=>modSprites()};
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));

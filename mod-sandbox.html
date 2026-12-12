@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4iStFeDx34KgVgWdBhI+1Q8iyBy2r9iltB3mudEGZFA='; worker-src blob:; img-src data:; connect-src 'none'"><title>Leopulse mods</title></head><body><script>(()=>{'use strict';let w=null,hb=0,off=0;
+const RUNNER=`'use strict';
+for(const k of ['fetch','XMLHttpRequest','WebSocket','EventSource','importScripts','indexedDB','caches','WebTransport']){try{Object.defineProperty(self,k,{value:undefined,writable:false,configurable:false})}catch(e){try{self[k]=undefined}catch(x){}}}
+const H={},R={};let N=0,RID=0;setInterval(()=>{N=0},1000);
+const post=(c,a)=>{if(++N>400)return;postMessage({t:'cmd',c,a})};
+const num=v=>Number.isFinite(+v)?+v:0,str=v=>String(v==null?'':v).slice(0,200);
+const game={state:null,on(n,f){if(typeof f==='function')(H[n]=H[n]||[]).push(f)},
+  msg:t=>post('msg',[str(t)]),hud:(k,s,x,y,z)=>post('hud',[str(k),str(s),num(x),num(y),num(z)||32]),hudClear:k=>post('hudClear',[k==null?null:str(k)]),crosshair:s=>post('hud',['__ch',str(s),50,50,32]),
+  setGravity:k=>post('setGravity',[num(k)]),setSpeed:k=>post('setSpeed',[num(k)]),setJump:k=>post('setJump',[num(k)]),setHp:n=>post('setHp',[num(n)]),giveMoney:n=>post('giveMoney',[num(n)]),
+  give:(id,n)=>post('give',[num(id),num(n)||1]),setBlock:(x,y,z,id)=>post('setBlock',[num(x),num(y),num(z),num(id)]),setTime:t=>post('setTime',[num(t)]),heal:n=>post('heal',[num(n)]),texture:(id,s)=>post('texture',[num(id),str(s)]),
+  getBlock:(x,y,z)=>new Promise(ok=>{const r=++RID;R[r]=ok;post('getBlock',[num(x),num(y),num(z),r])})};
+const log=(...a)=>post('log',[a.map(v=>typeof v==='object'?JSON.stringify(v):String(v)).join(' ').slice(0,300)]);
+const lineOf=x=>{const m=/blob:[^\\n]*?:(\\d+):\\d+/.exec(String(x&&x.stack||''));return m?Math.max(0,+m[1]-__OFF__):0};
+const fail=x=>postMessage({t:'err',msg:String(x&&x.message||x).slice(0,200),line:lineOf(x)});
+onmessage=e=>{const m=e.data;if(!m)return;if(m.t==='ping'){postMessage({t:'pong'});return}
+  if(m.t==='reply'){const f=R[m.id];delete R[m.id];if(f)f(m.v);return}
+  if(m.t==='ev'){if(m.n==='tick')game.state=m.d;for(const f of H[m.n]||[])try{const r=f(m.d);if(r&&r.catch)r.catch(fail)}catch(x){fail(x)}}};
+`;
+addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data;if(!m||typeof m!=='object')return;
+  if(m.t==='init'){if(w)w.terminate();const head=RUNNER;off=head.split('\n').length+1;
+    const src=head.replace('__OFF__',String(off))+'\ntry{(function(game,log){\n'+String(m.code||'')+'\n})(game,log)}catch(x){fail(x)}\npostMessage({t:"ready"});';
+    try{w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(x){parent.postMessage({t:'err',msg:'Песочница не запустилась: '+x.message,line:0},'*');return}
+    hb=Date.now();w.onmessage=ev=>{const d=ev.data;if(d&&d.t==='pong'){hb=Date.now();return}parent.postMessage(d,'*')};
+    w.onerror=ev=>{ev.preventDefault();parent.postMessage({t:'err',msg:String(ev.message||'Ошибка').slice(0,200),line:Math.max(0,(ev.lineno||0)-off)},'*')};return}
+  if(m.t==='stop'){if(w)w.terminate();w=null;return}
+  if(w)w.postMessage(m)});
+setInterval(()=>{if(!w)return;w.postMessage({t:'ping'});if(Date.now()-hb>3500){w.terminate();w=null;parent.postMessage({t:'err',msg:'Мод завис (бесконечный цикл?) и остановлен',line:0},'*')}},1000);
+parent.postMessage({t:'boot'},'*');})();</script></body></html>
