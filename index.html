@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-1XhlHekIlLvn4VVNqatEkymw/eb6EFjojuADJIWjOj4=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-MveJM5KPcnIPCmJh02KMhEW5U/pw6LbrDuHYpuauqbE=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -445,6 +445,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .gjprog{position:relative}.gjprog .gjo{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:#7cf;box-shadow:0 0 6px #7cf;left:0}
 .gjrot{position:absolute;left:50%;top:calc(92px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:4;padding:10px 16px;border-radius:999px;background:rgb(0 0 0/.75);color:#fff;font:inherit;font-weight:700;font-size:14px;border:2px solid rgb(255 255 255/.4)}
 .gjduel .gjlv.on{outline:3px solid var(--acc,#7c5cff);outline-offset:2px}
+html.inmouse .gjtouch{display:none!important}
 @media (hover:none) and (pointer:coarse){.gjtouch{display:block;position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2}
   .gjjump{width:96px;height:96px;border-radius:24px;background:rgb(255 255 255/.22);border:3px solid rgb(255 255 255/.7);color:#fff;font-size:40px;box-shadow:0 6px 20px rgb(0 0 0/.3);touch-action:none}.gjjump.on{background:rgb(255 255 255/.45);transform:scale(.94)}}
 .shv{position:fixed;inset:0;z-index:150;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;font-family:Inter,system-ui,sans-serif}
@@ -1003,6 +1004,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <script>
 {
 const $=s=>document.querySelector(s);
+
+/* ---------- ввод: мышь на телефоне ----------
+   Телефон с подключённой мышкой: как только мышь двинулась или кликнула — игры переходят на управление «как на компьютере»
+   (без сенсорных кнопок, обзор мышью). Коснулся экрана пальцем — снова сенсорное управление. */
+var INPM={mouse:false,noLock:false};
+const phoneUI=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
+try{INPM.mouse=phoneUI()&&sessionStorage.getItem('inpMouse')==='1'}catch(e){}
+document.documentElement.classList.toggle('inmouse',INPM.mouse);
+function inpSet(m){if(INPM.mouse===m)return;INPM.mouse=m;try{sessionStorage.setItem('inpMouse',m?'1':'0')}catch(e){}document.documentElement.classList.toggle('inmouse',m);
+  try{document.dispatchEvent(new CustomEvent('leo-input',{detail:{mouse:m}}))}catch(e){}}
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&phoneUI())inpSet(true)},{passive:true,capture:true});
+addEventListener('pointerdown',e=>{if(!phoneUI())return;if(e.pointerType==='mouse')inpSet(true);else if(e.pointerType==='touch')inpSet(false)},{passive:true,capture:true});
+// если браузер телефона не умеет «захват мыши» — обзор работает просто движением мыши
+document.addEventListener('pointerlockerror',()=>{if(INPM.mouse&&phoneUI())INPM.noLock=true});
+if(!('requestPointerLock' in Element.prototype))INPM.noLock=true;
 const app=$('#app'),listEl=$('#list'),msgsEl=$('#msgs'),col=$('#col'),sendB=$('#send'),mebar=$('#mebar'),ctx=$('#ctx'),main=$('#main'),downB=$('#down');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('golub:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('golub:'+k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -3365,7 +3381,7 @@ return {DT,VX,S,LEVELS,newState,step,clone}})();
 const GJB=()=>{const v=LS.get('gjBest',{});return v&&typeof v==='object'?v:{}};
 const MODE_NAME={cube:'Куб',ship:'Корабль',ball:'Шар',spider:'Паук',wave:'Волна'};
 function gjLevelsHTML(){const b=GJB();
-  return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="gjhead"><b>Geometry Jump</b><small>Куб, корабль, шар, паук и волна. ${matchMedia('(hover:none)').matches?'Жмите кнопку ▲ (или по экрану).':'Пробел, ↑ или клик мышью.'}</small>${touchUI()?oriBtnHTML():''}</div>${gjDuelHTML()}
+  return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="gjhead"><b>Geometry Jump</b><small>Куб, корабль, шар, паук и волна. ${matchMedia('(hover:none)').matches?'Жмите кнопку ▲ (или по экрану).':'Пробел, ↑ или клик мышью.'}</small>${oriBtnHTML()}</div>${gjDuelHTML()}
     <div class="glist"><button type="button" class="gjlv" data-gjinf="1" style="--g1:#11998e;--g2:#38ef7d"><span class="gjn">∞</span><span><b>Бесконечный</b><small>Уровень строится на ходу · койны за дистанцию (до 5000)</small></span><span class="gjr">${GJINF().best?Math.floor(GJINF().best):''}</span></button>${GJ.LEVELS.map((lv,i)=>{const r=b[i]||{};const modes=[...new Set(lv.objs.filter(o=>o.t==='p').map(o=>o.m).concat('cube'))];
       return `<button type="button" class="gjlv" data-gjl="${i}" style="--g1:${lv.col[0]};--g2:${lv.col[1]}"><span class="gjn">${i+1}</span><span><b>${esc(lv.name)}</b><small>${esc(lv.diff)} · ${modes.map(m=>MODE_NAME[m]).join(', ')}</small></span><span class="gjr">${r.done?'✓':Math.round(r.pct||0)+'%'}</span></button>`}).join('')}</div>`}
 /* бесконечный уровень: шаблоны, у каждого запас места после приземления; скорость растёт */
@@ -3856,9 +3872,9 @@ return {init,draw}})();
 
 /* ---------- Лео Страйк: экран, управление, HUD ---------- */
 const SHS=window.__SHS={on:false,G:null,me:null,acc:0,last:0,raf:0,keys:{},lock:false,look:null,joy:null,fireT:null,dpr:1,hurt:0,hitT:0,opt:LS.get('shOpt',{mode:'ffa',bots:5,skill:.6})};
-const touchUI=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
+const touchUI=()=>!INPM.mouse&&phoneUI();
 function shLobbyHTML(){const o=SHS.opt;if(NET.id&&(NET.game==='gj'||NET.game==='bat'))return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="sec"><p class="mute sm">Вы сейчас в лобби ${NET.game==='bat'?'батла':'дуэли Geometry Jump'}. Выйдите из него, чтобы играть в Лео Страйк по сети.</p><button type="button" class="btn kwb" data-shn="leave" style="width:100%">Выйти из лобби</button></div>`;if(!NET.id&&!NET.listed){NET.listed=1;setTimeout(()=>{NET.listed=0},15000);netListOpen()}
-  return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="gjhead"><b>Лео Страйк</b><small>3D-шутер. ${touchUI()?'Левый джойстик — бег, правая половина экрана — обзор, кнопки — огонь, прыжок, перезарядка. Огонь можно держать и водить пальцем — прицел поворачивается.':'WASD — бег, мышь — обзор, ЛКМ — огонь, пробел — прыжок, R — перезарядка, Tab — счёт, Esc — пауза.'}</small>${touchUI()?oriBtnHTML():''}</div>
+  return `<button type="button" class="gback" data-game="">‹ Все игры</button><div class="gjhead"><b>Лео Страйк</b><small>3D-шутер. ${touchUI()?'Левый джойстик — бег, правая половина экрана — обзор, кнопки — огонь, прыжок, перезарядка. Огонь можно держать и водить пальцем — прицел поворачивается.':'WASD — бег, мышь — обзор, ЛКМ — огонь, пробел — прыжок, R — перезарядка, Tab — счёт, Esc — пауза.'}</small>${oriBtnHTML()}</div>
   ${shopHTML()}
   ${NET.id?netLobbyHTML()+(NET.host?'':'<div hidden>')+'<div class="sec"><h3>Настройки раунда</h3>':'<div class="sec"><h3>Игра с ботами</h3>'}
     <span class="lbl">Режим</span><div class="seg three"><button type="button" data-sho="mode:ffa" class="${o.mode==='ffa'?'on':''}">Каждый сам за себя</button><button type="button" data-sho="mode:tdm" class="${o.mode==='tdm'?'on':''}">Командный бой</button><button type="button" data-sho="mode:bomb" class="${o.mode==='bomb'?'on':''}">Закладка бомбы</button></div>
@@ -3883,7 +3899,7 @@ function shBegin(G,me,net){if(net)setTimeout(streakLan,500);Object.assign(SHS,{o
   if(!LSR.init($('#shc'))){toast('Браузер не поддерживает 3D (WebGL)');shClose();return}
   shOrient(true);shResize();SHS.last=performance.now();cancelAnimationFrame(SHS.raf);SHS.raf=requestAnimationFrame(shLoop);if(!touchUI())shLockReq()}
 function shClose(){if(SHS.on&&SHS.net==='host'&&SHS.G&&!SHS.G.over){SHS.G.over=true;const op=NET.game==='bat'&&SHS.G.players.find(p=>!p.bot&&!p.gone&&p.id!==S.me);SHS.G.winner=op?op.id:'draw';netHostEnd(SHS.G)}if(SHS.on&&SHS.net==='client'&&SHS.G&&!SHS.G.over){SHS.on=false;netLeave(true)}SHS.on=false;shOrient(false);cancelAnimationFrame(SHS.raf);$('#shv').hidden=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}dropHTML='';renderDrop()}
-function shLockReq(){const c=$('#shc');try{const r=c.requestPointerLock&&c.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function shLockReq(){if(INPM.noLock)return;const c=$('#shc');try{const r=c.requestPointerLock&&c.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function shResize(){const c=$('#shc');if(!c)return;SHS.dpr=Math.min(1.5,devicePixelRatio||1);c.width=c.clientWidth*SHS.dpr;c.height=c.clientHeight*SHS.dpr}
 addEventListener('resize',()=>{if(SHS.on)shResize()});
 function shInput(){const me=SHS.me,k=SHS.keys,i=me.inp;if(SHS.paused){i.mx=i.mz=0;i.fire=i.jump=false;return}
@@ -3925,7 +3941,7 @@ function shPlay(ev){try{if(SET.snd===false)return;const me=SHS.me;if(!me)return;
 let shAC=null;function shBeep(f,d,v){try{if(SET.snd===false)return;const ac=tctx();beepAt(f,ac.currentTime,d,v)}catch(e){}}
 function shHUD(){const G=SHS.G,me=SHS.me;{const m='$'+(me.money|0);if($('#shMoney').textContent!==m)$('#shMoney').textContent=m;
     const own=WORDER.filter(k=>me.wp&&me.wp[k]),h=own.map(k=>`<button type="button" class="shwb${k===me.cur?' on':''}" data-wsel="${k}">${esc(WPN[k].n)}</button>`).join('');if(SHS.wsH!==h){$('#shWs').innerHTML=SHS.wsH=h}
-    const sc=$('.shscp');if(sc){const need=!!(WPN[me.cur]||{}).scope;if(sc.hidden===need)sc.hidden=!need;if(!need&&SHS.tScope){SHS.tScope=false;sc.classList.remove('on')}}}{const r=$('#shRot'),need=touchUI()&&innerHeight>innerWidth&&oriMode()==='land';if(r.hidden!==!need)r.hidden=!need}
+    const sc=$('.shscp');if(sc){const need=!!(WPN[me.cur]||{}).scope;if(sc.hidden===need)sc.hidden=!need;if(!need&&SHS.tScope){SHS.tScope=false;sc.classList.remove('on')}}}{const r=$('#shRot'),need=phoneUI()&&innerHeight>innerWidth&&oriMode()==='land';if(r.hidden!==!need)r.hidden=!need}
   $('#shHp').textContent=me.alive?Math.max(0,Math.ceil(me.hp)):'—';$('#shHpBar').style.width=Math.max(0,me.hp)+'%';{const Wm=WPN[me.cur]||WPN.glock;$('#shAmmo').textContent=Wm.melee?Wm.n:me.reload>0?'перезарядка…':me.ammo+' / '+Wm.mag}
   const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},TN=t=>`<span class="${t==='r'?'tr':'ct'}">${TEAM_SHORT[t]}</span>`;
   const B=G.bomb,bomb=G.mode==='bomb';let rh='',big=false;
@@ -3979,11 +3995,12 @@ function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;if(SHS.net&&SHS.pause
     if(e.code==='KeyB'){shShop();return}const me=SHS.me;if(me&&me.wp){const map={Digit1:['akr','m4','awm','xm','nova'],Digit2:['glock','usp','deagle'],Digit3:['knife'],Digit4:['zeus'],KeyQ:null};const l=map[e.code];if(l){const k=l.find(x=>me.wp[x]);if(k)SHS.swReq=k}}if(['Space','Tab','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();SHS.keys[e.code]=true});
   addEventListener('keyup',e=>{if(SHS.on)SHS.keys[e.code]=false});
   document.addEventListener('pointerlockchange',()=>{SHS.lock=document.pointerLockElement===c;if(SHS.on&&!SHS.lock&&!SHS.G.over&&!touchUI())shTogglePause(true)});
+  document.addEventListener('leo-input',()=>{if(!SHS.on)return;v.classList.toggle('touch',touchUI());if(touchUI()){SHS.mouse=false;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}}});
   c.addEventListener('mousedown',e=>{if(!SHS.on||touchUI())return;if(!SHS.lock&&!SHS.paused){shLockReq()}if(e.button===0)SHS.mouse=true});
   addEventListener('mouseup',e=>{if(e.button===0)SHS.mouse=false;if(e.button===2)SHS.mouseR=false});
   c.addEventListener('contextmenu',e=>e.preventDefault());c.addEventListener('mousedown',e=>{if(e.button===2)SHS.mouseR=true});
   c.addEventListener('wheel',e=>{if(!SHS.on||!SHS.me)return;const own=WORDER.filter(k=>SHS.me.wp&&SHS.me.wp[k]);const i=own.indexOf(SHS.me.cur);if(own.length)SHS.swReq=own[(i+(e.deltaY>0?1:own.length-1))%own.length]},{passive:true});
-  addEventListener('mousemove',e=>{if(!SHS.on||!SHS.lock||SHS.paused)return;const me=SHS.me;me.yaw+=e.movementX*0.0024;me.pitch=Math.max(-1.45,Math.min(1.45,me.pitch-e.movementY*0.0024))});
+  addEventListener('mousemove',e=>{if(!SHS.on||!(SHS.lock||(INPM.noLock&&INPM.mouse))||SHS.paused||touchUI())return;const me=SHS.me;me.yaw+=e.movementX*0.0024;me.pitch=Math.max(-1.45,Math.min(1.45,me.pitch-e.movementY*0.0024))});
   // сенсор: джойстик слева, обзор справа, кнопки
   const T={};const knob=v.querySelector('#shKnob'),joy=v.querySelector('#shJoy');
   v.addEventListener('pointerdown',e=>{if(!SHS.on||e.pointerType==='mouse')return;const b=e.target.closest('.shbtn');
@@ -4022,16 +4039,16 @@ function skinPickHTML(){const cur=shSkin(),rgb=c=>`rgb(${c.map(v=>Math.round(v*2
 /* ---------- ориентация экрана в играх: авто / горизонтально / вертикально ---------- */
 function oriName(m){return {auto:'авто',land:'горизонтально',port:'вертикально'}[m]||'авто'}
 function oriMode(){const m=LS.get('gOri','auto');return ['auto','land','port'].includes(m)?m:'auto'}
-async function oriApply(force){if(!touchUI())return;const m=force||oriMode();try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
+async function oriApply(force){if(!phoneUI())return;const m=force||oriMode();try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
   try{const o=screen.orientation;if(o){if(m==='land')await o.lock('landscape');else if(m==='port')await o.lock('portrait');else if(o.unlock)o.unlock()}}catch(e){}
   setTimeout(()=>{if(SHS.on)shResize();if(GJS.on)gjResize()},350)}
 function oriNext(){const o=['auto','land','port'],m=o[(o.indexOf(oriMode())+1)%3];LS.set('gOri',m);oriApply();document.querySelectorAll('[data-ori]').forEach(b=>b.textContent='📱 Экран: '+oriName(m));toast('Экран в играх: '+oriName(m));return m}
-function oriBtnHTML(){return `<button type="button" class="btn kwb" data-ori="1" style="width:100%;margin-top:8px">📱 Экран: ${oriName(oriMode())}</button>`}
+function oriBtnHTML(){if(!phoneUI())return '';return `<button type="button" class="btn kwb" data-ori="1" style="width:100%;margin-top:8px">📱 Экран: ${oriName(oriMode())}</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ori]');if(b){e.stopPropagation();oriNext()}},true);
-async function shOrient(on,force){if(!touchUI())return;if(on)return oriApply(force);try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch(e){}setTimeout(()=>{if(SHS.on)shResize();if(GJS.on)gjResize()},350)}
+async function shOrient(on,force){if(!phoneUI())return;if(on)return oriApply(force);try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch(e){}setTimeout(()=>{if(SHS.on)shResize();if(GJS.on)gjResize()},350)}
 /* после сворачивания приложения экран выходит из полноэкранного режима — даём вернуть его одним касанием */
 function gameOn(){return SHS.on||GJS.on||LEOCRAFT.on||(typeof DK!=='undefined'&&DK.on)||(typeof MS!=='undefined'&&MS.on)||(typeof MG!=='undefined'&&MG.on)||(typeof MP!=='undefined'&&MP.on)||(typeof DUO!=='undefined'&&DUO.on)}
-function gameResumeShow(){if(!touchUI()||!gameOn())return;if(LEOCRAFT.on)LEOCRAFT.pause();if(SHS.on&&!SHS.net&&!SHS.paused&&!SHS.ended)shTogglePause(true);
+function gameResumeShow(){if(!phoneUI()||!gameOn())return;if(LEOCRAFT.on)LEOCRAFT.pause();if(SHS.on&&!SHS.net&&!SHS.paused&&!SHS.ended)shTogglePause(true);
   let o=$('#gRes');if(!o){o=document.createElement('div');o.id='gRes';o.style.cssText='position:fixed;inset:0;z-index:500;background:rgb(0 0 0/.72);display:grid;place-content:center;gap:12px;text-align:center;color:#fff;padding:20px';
     o.innerHTML='<div style="font-size:44px">▶</div><b style="font-size:20px">Нажмите, чтобы продолжить</b><small style="opacity:.75">Экран вернётся в полноэкранный режим</small>';o.addEventListener('click',()=>{o.hidden=true;oriApply()});document.body.appendChild(o)}o.hidden=false}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(gameResumeShow,150)});
@@ -4054,7 +4071,7 @@ function gjHostStart(){const ids=Object.keys(NET.peers).filter(u=>NET.peers[u].o
   NET.round=(Number(NET.lob&&NET.lob.r)||0)+1;api.lobby.set(NET.id,{state:'play',r:NET.round}).catch(()=>{});
   netSendTo(opp,{gjs:{lv:li,hn:nm(S.me)}});gjOpen(li,gjNewDuel(opp,NET.peers[opp].name))}
 function gjDuelTick(D,dt){if(D.cd>0){D.cd-=dt;const c=$('#gjCd');const n=Math.ceil(D.cd);c.textContent=D.cd>0?(n>3?3:n):'Старт!';
-    const rot=$('#gjRot'),need=touchUI()&&innerHeight>innerWidth&&D.cd>0&&oriMode()==='land';if(rot.hidden!==!need)rot.hidden=!need;
+    const rot=$('#gjRot'),need=phoneUI()&&innerHeight>innerWidth&&D.cd>0&&oriMode()==='land';if(rot.hidden!==!need)rot.hidden=!need;
     if(D.cd<=0){setTimeout(()=>{if(GJS.duel===D)$('#gjCd').hidden=true},600);$('#gjRot').hidden=true;GJS.last=performance.now()}return false}
   if(!D.over){D.T-=dt;if(D.T<=0){D.T=0;if(NET.host){const a=D.best,b=D.opp.best;gjDuelEnd(Math.abs(a-b)<0.5?null:a>b?S.me:D.opp.id,'time')}else if(!D.wait){D.wait=1;gjDuelMsg('Время вышло','Подводим итоги…',false)}}}
   if(D.over&&!GJS.won&&!GJS.dead)return false;
@@ -4864,7 +4881,7 @@ const CSS=`.lc{position:fixed;inset:0;z-index:200;background:#000;touch-action:n
 .lc .lc-pan .lcs{touch-action:none}.lc .lcs.lc-dr{outline:2px solid #ffd23f;outline-offset:-2px}.lc .lc-one{padding:6px 10px;font-size:13px}.lc .lc-one.on{background:#3a8a3a}
 @media (max-width:420px){.lc .lcs{width:36px;height:36px}.lc .lc-pan .lcs{width:34px;height:34px}}`;
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
-const touch=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
+const touch=()=>!(typeof INPM!=='undefined'&&INPM.mouse)&&matchMedia('(hover:none) and (pointer:coarse)').matches;
 function msg(t,ms){const d=el('div','',t);UI.msgs.appendChild(d);setTimeout(()=>d.remove(),ms||3500);while(UI.msgs.children.length>5)UI.msgs.firstChild.remove()}
 function buildDOM(host){const root=el('div','lc');root.id='lcv';root.innerHTML=`<style>${CSS}</style><canvas></canvas><div class="lc-ch"></div><div class="lc-msgs"></div><div class="lc-dbg" hidden></div>
   <div class="lc-stat"><span class="lc-hp"></span><span class="lc-fd"></span><span class="lc-ar"></span><span class="lc-air"></span></div><div class="lc-hb"></div><div class="lc-eat" hidden><i></i></div>
@@ -4880,6 +4897,8 @@ function buildDOM(host){const root=el('div','lc');root.id='lcv';root.innerHTML=`
     ovw:root.querySelector('.lc-ovw'),cur:root.querySelector('.lc-cur'),dbg:root.querySelector('.lc-dbg'),eat:root.querySelector('.lc-eat'),joy:root.querySelector('.lc-joy'),screen:null,curS:null,keys:{},look:{dx:0,dy:0},mv:{x:0,z:0},btn:{}};
   const t=touch();for(const k of ['jump','sneak','sprint','drop'])root.querySelector(`[data-tb=${k}]`).hidden=!t;UI.joy.hidden=!t;root.querySelector('.lc-ch').style.display='block';
   if(SETS.coords)UI.dbg.hidden=false}
+document.addEventListener('leo-input',()=>{try{if(!UI||!UI.root||!UI.root.isConnected)return;const t=touch();for(const k of ['jump','sneak','sprint','drop']){const b=UI.root.querySelector(`[data-tb=${k}]`);if(b)b.hidden=!t}UI.joy.hidden=!t;
+  if(t){UI.btn={};UI.mouseL=UI.mouseR=false;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}}}catch(e){}});
 function hudUpdate(){const p=G.p;let h='';for(let i=0;i<10;i++){const v=p.hp-i*2;h+=`<span style="color:${v>=2?'#f33':v>=1?'#f99':'#555'}">♥</span>`}UI.hp.innerHTML=G.mode==='creative'?'':h;
   let f='';for(let i=9;i>=0;i--){const v=p.food-i*2;f+=`<span style="color:${v>=2?'#c8823a':v>=1?'#e8b27a':'#555'}">●</span>`}UI.fd.innerHTML=G.mode==='creative'?'':f;
   const ar=armorPts();UI.ar.innerHTML=G.mode==='creative'||!ar?'':Array.from({length:10},(_,i)=>`<span style="color:${ar-i*2>=1?'#ddd':'#555'}">◆</span>`).join('');
@@ -5397,10 +5416,10 @@ function bindInput(){const root=UI.root,cv=UI.cv;
     if(k==='KeyE'){openScreen('inv');UI.keys={}}else if(k==='Escape'){openMenu()}else if(k==='KeyQ')dropHeld(e.ctrlKey);else if(/^Digit[1-9]$/.test(k)){G.p.sel=+k.slice(5)-1;hudUpdate()}else if(k==='F3'){e.preventDefault();menuAct('coords');menuAct('resume')}};
   const ku=e=>{UI.keys[e.code]=false};addEventListener('keydown',kd);addEventListener('keyup',ku);R.off=[()=>removeEventListener('keydown',kd),()=>removeEventListener('keyup',ku)];
   // мышь
-  cv.addEventListener('mousedown',e=>{if(touch()||UI.screen||UI.menu||G.p.dead)return;if(document.pointerLockElement!==cv){cv.requestPointerLock&&cv.requestPointerLock();return}
+  cv.addEventListener('mousedown',e=>{if(touch()||UI.screen||UI.menu||G.p.dead)return;if(document.pointerLockElement!==cv&&!(typeof INPM!=='undefined'&&INPM.noLock)){cv.requestPointerLock&&cv.requestPointerLock();return}
     if(e.button===0){UI.mouseL=true}else if(e.button===2){UI.mouseR=true;useAction()}else if(e.button===1){const tg=R.tg&&R.tg.hit;if(tg&&G.mode==='creative'){const i=G.p.inv.findIndex(s=>s&&s.id===tg.id);if(i>=0&&i<9)G.p.sel=i;else G.p.inv[G.p.sel]=stackOf(tg.id,64);hudUpdate()}}});
   addEventListener('mouseup',e=>{if(e.button===0)UI.mouseL=false;if(e.button===2)UI.mouseR=false});
-  const mm=e=>{if(document.pointerLockElement===cv&&!UI.screen&&!UI.menu){const p=G.p,k=.0025*SETS.sens;p.yaw-=e.movementX*k;p.pitch=Math.max(-1.55,Math.min(1.55,p.pitch-e.movementY*k))}};addEventListener('mousemove',mm);R.off.push(()=>removeEventListener('mousemove',mm));
+  const mm=e=>{if((document.pointerLockElement===cv||(typeof INPM!=='undefined'&&INPM.noLock&&!touch()))&&!UI.screen&&!UI.menu){const p=G.p,k=.0025*SETS.sens;p.yaw-=e.movementX*k;p.pitch=Math.max(-1.55,Math.min(1.55,p.pitch-e.movementY*k))}};addEventListener('mousemove',mm);R.off.push(()=>removeEventListener('mousemove',mm));
   cv.addEventListener('wheel',e=>{if(UI.screen)return;G.p.sel=(G.p.sel+(e.deltaY>0?1:8))%9;hudUpdate()},{passive:true});
   const plc=()=>{if(document.pointerLockElement!==cv&&!UI.screen&&!UI.menu&&!touch()&&G&&!G.p.dead&&!UI.loading)openMenu()};document.addEventListener('pointerlockchange',plc);R.off.push(()=>document.removeEventListener('pointerlockchange',plc));
   // тач: джойстик, обзор, кнопки
