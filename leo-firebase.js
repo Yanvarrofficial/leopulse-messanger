@@ -2,6 +2,28 @@
    Gives the messenger the same small API it had on claude.ai (window.claude.use: db, user, assets, room),
    but backed by Firebase: Authentication (Google + login/password), Firestore (data, presence, files) and,
    optionally, Cloud Storage for files. Also draws the sign-in screen. */
+/* Сторож запуска: если основной скрипт мессенджера не запустился (старый браузер, ошибка), вместо вечной загрузки
+   показываем причину и кнопку «Обновить». Этот файл загружается раньше мессенджера, поэтому ловит и его ошибки. */
+(function () {
+  var errs = window.__leoErrs = [];
+  addEventListener('error', function (e) { errs.push(String(e && (e.message || (e.error && e.error.message)) || 'error') + (e && e.lineno ? ' (строка ' + e.lineno + ')' : '')); });
+  addEventListener('unhandledrejection', function (e) { var r = e && e.reason; errs.push('promise: ' + String(r && (r.message || r.code) || r)); });
+  window.__leoWatch = function () {
+    setTimeout(function () {
+      if (window.__leoUp) return;
+      var ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.');
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#111;color:#fff;font:15px/1.45 system-ui,-apple-system,sans-serif;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:12px;overflow:auto';
+      var h = '<b style="font-size:19px">Мессенджер не запустился в этом браузере</b>';
+      h += '<div>' + (!window.__leoMain ? 'Браузер не смог прочитать код приложения — обычно это слишком старая версия.' : 'Во время запуска произошла ошибка.') + '</div>';
+      if (ios) h += '<div>Версия iOS: ' + ios + (parseFloat(ios) < 15 ? ' — нужна iOS 15 или новее.' : '') + '</div>';
+      h += '<div style="opacity:.75;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;background:#222;padding:10px;border-radius:8px">' + (errs.length ? errs.slice(0, 5).join('\n') : 'ошибок не поймано') + '\n' + navigator.userAgent + '</div>';
+      h += '<div>Сделайте скриншот этого экрана и отправьте разработчику.</div><button type="button" style="font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:#7c5cff;color:#fff">Обновить</button>';
+      d.innerHTML = h; d.querySelector('button').onclick = function () { location.reload(); };
+      (document.body || document.documentElement).appendChild(d);
+    }, 9000);
+  };
+})();
 (function () {
   'use strict';
   const C = window.LEO_CONFIG || {};
@@ -532,7 +554,7 @@
       console.warn('profile', e); }
     const a = document.getElementById('leoAuth'); if (a) a.remove();
     entering = false;
-    if (!started) { started = true; readyRes(); try { pushStart(); } catch (e) {} }
+    if (!started) { started = true; readyRes(); try { pushStart(); } catch (e) {} try { window.__leoWatch && window.__leoWatch(); } catch (e) {} }
   }
   auth.getRedirectResult().catch(e => { const p = document.getElementById('leoE'); if (p) p.textContent = ERR[e && e.code] || ''; });
 })();
