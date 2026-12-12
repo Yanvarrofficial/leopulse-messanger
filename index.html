@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-MveJM5KPcnIPCmJh02KMhEW5U/pw6LbrDuHYpuauqbE=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-qwd6Obp9mFszwYmt5H8azSyBCFtQEgcKsMmakNBLhl0=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1016,9 +1016,20 @@ function inpSet(m){if(INPM.mouse===m)return;INPM.mouse=m;try{sessionStorage.setI
   try{document.dispatchEvent(new CustomEvent('leo-input',{detail:{mouse:m}}))}catch(e){}}
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&phoneUI())inpSet(true)},{passive:true,capture:true});
 addEventListener('pointerdown',e=>{if(!phoneUI())return;if(e.pointerType==='mouse')inpSet(true);else if(e.pointerType==='touch')inpSet(false)},{passive:true,capture:true});
-// если браузер телефона не умеет «захват мыши» — обзор работает просто движением мыши
-document.addEventListener('pointerlockerror',()=>{if(INPM.mouse&&phoneUI())INPM.noLock=true});
-if(!('requestPointerLock' in Element.prototype))INPM.noLock=true;
+// захват мыши: курсор прячется, движение считается бесконечно (как на ПК). Просим при каждом клике, пока не получится.
+function lockReq(el){if(!el)return;if(document.pointerLockElement===el)return;
+  try{if(phoneUI()&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
+  if(!el.requestPointerLock){lockFail();return}
+  try{const r=el.requestPointerLock();if(r&&r.catch)r.catch(e=>lockFail(e))}catch(e){lockFail(e)}}
+function lockFail(e){INPM.noLock=true;if(INPM.failToast||!INPM.mouse)return;INPM.failToast=true;
+  toast('Браузер не дал захватить мышь — камера крутится движением мыши без кнопок, но у края экрана упрётся. Обновите Chrome и разрешите сайту «Управление мышью».')}
+document.addEventListener('pointerlockerror',()=>lockFail());
+// без захвата: на телефоне с мышью камера всё равно следует за мышью (без зажатых кнопок)
+const freeLook=()=>INPM.mouse&&phoneUI()&&!document.pointerLockElement;
+// смещение мыши: movementX, а если браузер его не даёт — разница координат курсора
+addEventListener('mousemove',e=>{let dx=e.movementX||0,dy=e.movementY||0;
+  if(!document.pointerLockElement&&!dx&&!dy&&INPM.lx!=null){dx=e.clientX-INPM.lx;dy=e.clientY-INPM.ly}
+  INPM.lx=e.clientX;INPM.ly=e.clientY;e.__d=[dx,dy]},{capture:true,passive:true});
 const app=$('#app'),listEl=$('#list'),msgsEl=$('#msgs'),col=$('#col'),sendB=$('#send'),mebar=$('#mebar'),ctx=$('#ctx'),main=$('#main'),downB=$('#down');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('golub:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('golub:'+k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -3899,7 +3910,7 @@ function shBegin(G,me,net){if(net)setTimeout(streakLan,500);Object.assign(SHS,{o
   if(!LSR.init($('#shc'))){toast('Браузер не поддерживает 3D (WebGL)');shClose();return}
   shOrient(true);shResize();SHS.last=performance.now();cancelAnimationFrame(SHS.raf);SHS.raf=requestAnimationFrame(shLoop);if(!touchUI())shLockReq()}
 function shClose(){if(SHS.on&&SHS.net==='host'&&SHS.G&&!SHS.G.over){SHS.G.over=true;const op=NET.game==='bat'&&SHS.G.players.find(p=>!p.bot&&!p.gone&&p.id!==S.me);SHS.G.winner=op?op.id:'draw';netHostEnd(SHS.G)}if(SHS.on&&SHS.net==='client'&&SHS.G&&!SHS.G.over){SHS.on=false;netLeave(true)}SHS.on=false;shOrient(false);cancelAnimationFrame(SHS.raf);$('#shv').hidden=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}dropHTML='';renderDrop()}
-function shLockReq(){if(INPM.noLock)return;const c=$('#shc');try{const r=c.requestPointerLock&&c.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function shLockReq(){lockReq($('#shc'))}
 function shResize(){const c=$('#shc');if(!c)return;SHS.dpr=Math.min(1.5,devicePixelRatio||1);c.width=c.clientWidth*SHS.dpr;c.height=c.clientHeight*SHS.dpr}
 addEventListener('resize',()=>{if(SHS.on)shResize()});
 function shInput(){const me=SHS.me,k=SHS.keys,i=me.inp;if(SHS.paused){i.mx=i.mz=0;i.fire=i.jump=false;return}
@@ -4000,7 +4011,7 @@ function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;if(SHS.net&&SHS.pause
   addEventListener('mouseup',e=>{if(e.button===0)SHS.mouse=false;if(e.button===2)SHS.mouseR=false});
   c.addEventListener('contextmenu',e=>e.preventDefault());c.addEventListener('mousedown',e=>{if(e.button===2)SHS.mouseR=true});
   c.addEventListener('wheel',e=>{if(!SHS.on||!SHS.me)return;const own=WORDER.filter(k=>SHS.me.wp&&SHS.me.wp[k]);const i=own.indexOf(SHS.me.cur);if(own.length)SHS.swReq=own[(i+(e.deltaY>0?1:own.length-1))%own.length]},{passive:true});
-  addEventListener('mousemove',e=>{if(!SHS.on||!(SHS.lock||(INPM.noLock&&INPM.mouse))||SHS.paused||touchUI())return;const me=SHS.me;me.yaw+=e.movementX*0.0024;me.pitch=Math.max(-1.45,Math.min(1.45,me.pitch-e.movementY*0.0024))});
+  addEventListener('mousemove',e=>{if(!SHS.on||!(SHS.lock||freeLook())||SHS.paused||touchUI())return;const me=SHS.me,d=e.__d||[e.movementX||0,e.movementY||0];me.yaw+=d[0]*0.0024;me.pitch=Math.max(-1.45,Math.min(1.45,me.pitch-d[1]*0.0024))});
   // сенсор: джойстик слева, обзор справа, кнопки
   const T={};const knob=v.querySelector('#shKnob'),joy=v.querySelector('#shJoy');
   v.addEventListener('pointerdown',e=>{if(!SHS.on||e.pointerType==='mouse')return;const b=e.target.closest('.shbtn');
@@ -5416,10 +5427,10 @@ function bindInput(){const root=UI.root,cv=UI.cv;
     if(k==='KeyE'){openScreen('inv');UI.keys={}}else if(k==='Escape'){openMenu()}else if(k==='KeyQ')dropHeld(e.ctrlKey);else if(/^Digit[1-9]$/.test(k)){G.p.sel=+k.slice(5)-1;hudUpdate()}else if(k==='F3'){e.preventDefault();menuAct('coords');menuAct('resume')}};
   const ku=e=>{UI.keys[e.code]=false};addEventListener('keydown',kd);addEventListener('keyup',ku);R.off=[()=>removeEventListener('keydown',kd),()=>removeEventListener('keyup',ku)];
   // мышь
-  cv.addEventListener('mousedown',e=>{if(touch()||UI.screen||UI.menu||G.p.dead)return;if(document.pointerLockElement!==cv&&!(typeof INPM!=='undefined'&&INPM.noLock)){cv.requestPointerLock&&cv.requestPointerLock();return}
+  cv.addEventListener('mousedown',e=>{if(touch()||UI.screen||UI.menu||G.p.dead)return;if(document.pointerLockElement!==cv){const fl=typeof freeLook==='function'&&freeLook();if(typeof lockReq==='function')lockReq(cv);else if(cv.requestPointerLock)cv.requestPointerLock();if(!fl)return}
     if(e.button===0){UI.mouseL=true}else if(e.button===2){UI.mouseR=true;useAction()}else if(e.button===1){const tg=R.tg&&R.tg.hit;if(tg&&G.mode==='creative'){const i=G.p.inv.findIndex(s=>s&&s.id===tg.id);if(i>=0&&i<9)G.p.sel=i;else G.p.inv[G.p.sel]=stackOf(tg.id,64);hudUpdate()}}});
   addEventListener('mouseup',e=>{if(e.button===0)UI.mouseL=false;if(e.button===2)UI.mouseR=false});
-  const mm=e=>{if((document.pointerLockElement===cv||(typeof INPM!=='undefined'&&INPM.noLock&&!touch()))&&!UI.screen&&!UI.menu){const p=G.p,k=.0025*SETS.sens;p.yaw-=e.movementX*k;p.pitch=Math.max(-1.55,Math.min(1.55,p.pitch-e.movementY*k))}};addEventListener('mousemove',mm);R.off.push(()=>removeEventListener('mousemove',mm));
+  const mm=e=>{if((document.pointerLockElement===cv||(typeof freeLook==='function'&&freeLook()&&!touch()&&G&&!G.p.dead))&&!UI.screen&&!UI.menu){const p=G.p,k=.0025*SETS.sens,d=e.__d||[e.movementX||0,e.movementY||0];p.yaw-=d[0]*k;p.pitch=Math.max(-1.55,Math.min(1.55,p.pitch-d[1]*k))}};addEventListener('mousemove',mm);R.off.push(()=>removeEventListener('mousemove',mm));
   cv.addEventListener('wheel',e=>{if(UI.screen)return;G.p.sel=(G.p.sel+(e.deltaY>0?1:8))%9;hudUpdate()},{passive:true});
   const plc=()=>{if(document.pointerLockElement!==cv&&!UI.screen&&!UI.menu&&!touch()&&G&&!G.p.dead&&!UI.loading)openMenu()};document.addEventListener('pointerlockchange',plc);R.off.push(()=>document.removeEventListener('pointerlockchange',plc));
   // тач: джойстик, обзор, кнопки
