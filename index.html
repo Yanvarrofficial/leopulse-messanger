@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-PNdmMy2pGiJWxfWIY9PhJsQ/z5Jit4Y3rYDa+Vu7iiA=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-dlV4npkcPYH27pH5yTzbtL49abqOq+DTeCqQAaj0FRU=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -365,6 +365,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .gedpop label{display:grid;gap:4px;font-size:13px;opacity:.95}.gedpop input,.gedpop select,.gedpop textarea{font:inherit;background:#2a2a33;color:#fff;border:1px solid #3a3a46;border-radius:8px;padding:7px 8px;width:100%;box-sizing:border-box}.gedpop input[type=color]{height:36px;padding:2px}
 .gedrow{display:flex;gap:8px;align-items:end}.gedrow>*{flex:1}.gedpop .btn{margin:0}.gedx{background:none;border:0;color:#aaa;font:inherit;padding:4px}.gedpop small{opacity:.7;font-size:12px}
 .gjyt{position:absolute;right:8px;bottom:8px;width:200px;height:200px;border:0;border-radius:10px;z-index:5;background:#000}#gsYT .gjyt{position:static;width:100%;height:200px}
+.gedcol{display:grid;gap:6px}.gedcol .btn{text-align:left;justify-content:flex-start}.gedpm{display:flex;gap:6px}.gedpm .btn{width:44px;flex:0 0 44px;padding:0}
 .gjmy{display:grid;gap:8px;margin-top:10px}.gjmyr{display:flex;gap:6px;align-items:stretch}.gjmyr .gjlv{flex:1}.gjme{width:46px;border:0;border-radius:14px;background:var(--hov);color:inherit;font-size:18px}
 .mdon{display:block;font-size:12px;margin:2px 0 8px;opacity:.85}.lnk{background:none;border:0;color:var(--acc,#4a8cff);font:inherit;padding:0;cursor:pointer;text-decoration:underline}
 .sprgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:0 16px 8px}.sprcell{display:grid;justify-items:center;gap:4px;background:var(--hov);border-radius:12px;padding:8px;font-size:12px}.sprcell img{width:48px;height:48px;image-rendering:pixelated;background:repeating-conic-gradient(#999 0 25%,#ddd 0 50%) 0/8px 8px;border-radius:6px}
@@ -3403,8 +3404,8 @@ const solid=(s,b)=>b.t==='b';
 function hb(s){const z=s.m==='wave'?WS:HB,o=(S-z)/2;return [s.x+o,s.y+o,z]}
 function step(lv,s,hold){if(s.dead||s.win)return s;const O=lv.objs;s.t++;if(s.an)trigTick(s);
   const press=hold&&!s.ph;s.ph=hold;if(press)s.buf=0.12;else s.buf=Math.max(0,s.buf-DT);
-  const V=lv.speed||VX,py=s.y;s.x+=V*DT;
-  if(s.m==='cube'){if(s.gr&&hold){s.vy=JV*s.g;s.gr=false}s.vy-=G*s.g*DT;s.vy=Math.max(-30,Math.min(30,s.vy))}
+  const V=s.spd||lv.speed||VX,py=s.y;s.x+=V*DT;
+  if(s.m==='cube'){if(s.gr&&hold){s.vy=JV*s.g;s.gr=false}s.vy-=G*s.g*DT;s.vy=s.g===1?Math.max(-30,Math.min(40,s.vy)):Math.max(-40,Math.min(30,s.vy))}
   else if(s.m==='ship'){s.vy+=(hold?SHIPA:-SHIPA)*DT;s.vy=Math.max(-SHIPV,Math.min(SHIPV,s.vy))}
   else if(s.m==='ball'){if(s.gr&&s.buf>0){s.g=-s.g;s.gr=false;s.buf=0;s.vy=-4*s.g}s.vy-=BG*s.g*DT;s.vy=Math.max(-20,Math.min(20,s.vy))}
   else if(s.m==='spider'){if(s.gr&&s.buf>0){s.buf=0;const t=spiderTarget(lv,s);if(t!=null){s.y=t;s.g=-s.g;s.vy=0}}s.vy-=BG*s.g*DT;s.vy=Math.max(-20,Math.min(20,s.vy))}
@@ -3415,6 +3416,9 @@ function step(lv,s,hold){if(s.dead||s.win)return s;const O=lv.objs;s.t++;if(s.an
   if(s.ceil!=null&&s.y+S>s.ceil){s.y=s.ceil-S;s.vy=0;if(s.g===-1)s.gr=true}
   while(s.i0<O.length&&O[s.i0].x+(O[s.i0].w||1)<s.x-2)s.i0++;
   for(let i=s.i0;i<O.length;i++){const b=O[i];if(b.x>s.x+S+0.5)break;
+    if(b.t==='sp'){if(s.fired&&!s.fired[i]&&s.x+S/2>=b.x){s.fired[i]=1;s.spd=SPDV[b.v]||s.spd}continue}
+    if(b.t==='o'){if(s.fired&&!s.fired[i]&&s.buf>0){const cx=b.x+.5,cy=b.y+.5,px=s.x+S/2,pyc=s.y+S/2;if(Math.abs(px-cx)<.85&&Math.abs(pyc-cy)<.85){s.fired[i]=1;s.buf=0;bump(s,b.c,ORBK)}}continue}
+    if(b.t==='pd'){if(s.fired&&!s.fired[i]){const y0=b.d===-1?b.y+.72:b.y,y1=y0+.28;if(s.x<b.x+.9&&s.x+S>b.x+.1&&s.y<y1&&s.y+S>y0){s.fired[i]=1;bump(s,b.c,PADK)}}continue}
     if(b.t==='tr'){if(s.fired&&!s.fired[i]&&s.x+S/2>=b.x){s.fired[i]=1;trigFire(lv,s,b)}continue}
     if(b.t==='p'){if(!b.done&&s.x+S/2>=b.x){if(s.lastP!==i){s.lastP=i;if(s.m!==b.m){s.m=b.m;s.g=1;s.vy=b.m==='cube'?0:s.vy*0.4}s.ceil=b.ceil}}continue}
     if(b.t==='s'){const [hx,hy,hz]=hb(s);const sx=b.x+0.35,sw=0.3,sy=b.d===1?b.y:b.y+0.55,sh=0.45;
@@ -3433,11 +3437,18 @@ function step(lv,s,hold){if(s.dead||s.win)return s;const O=lv.objs;s.t++;if(s.an
       else if(py+S<=by+0.25&&s.vy>=-0.5){s.y=by-S;s.vy=Math.max(0,s.vy);if(s.g===-1||s.m==='ship')s.gr=true}
       else{const [hx2,hy2,hz]=hb(s);if(hx2<bx+b0.w&&hx2+hz>bx&&hy2<by+b0.h&&hy2+hz>by){s.dead=true;return s}}}}
   if(s.m==='cube'&&!s.gr)s.rot+=DT*400*s.g;else if(s.m==='cube')s.rot=Math.round(s.rot/90)*90;
+  if(s.y>60||s.y<-5){s.dead=true;return s}
   if(s.x>=lv.len-8)s.win=true;return s}
 function spiderTarget(lv,s){const O=lv.objs,up=s.g===1;let best=up?(s.ceil!=null?s.ceil-S:null):0;
   for(let i=s.i0;i<O.length;i++){const b=O[i];if(b.x>s.x+S)break;if(b.t!=='b'||b.x+b.w<=s.x||b.x>=s.x+S)continue;
     if(up&&b.y>=s.y+S-0.01){const t=b.y-S;if(best==null||t<best)best=t}if(!up&&b.y+b.h<=s.y+0.01){const t=b.y+b.h;if(t>best)best=t}}
   return best}
+/* орбы и пады: розовый — слабо, жёлтый — обычный прыжок, красный — высоко, синий — переворачивает гравитацию */
+const SPDV={slow:8.4,normal:10.4,fast:12.9,vfast:15.6,sfast:19.2};
+const ORBK={pink:.72,yellow:1,red:1.38},PADK={pink:.85,yellow:1.38,red:1.75};
+function bump(s,c,K){if(s.m==='wave')return;
+  if(c==='blue'){if(s.m==='ship'){s.vy=-s.vy*.5;return}s.g=-s.g;s.vy=-s.g*8;s.gr=false;return}
+  const k=K[c]||1;if(s.m==='cube'){s.vy=JV*k*s.g}else if(s.m==='ship'){s.vy=Math.max(-SHIPV,Math.min(SHIPV,SHIPV*.9*k))}else{s.vy=JV*.75*k*s.g}s.gr=false}
 const clone=s=>({...s,fired:s.fired?{...s.fired}:{},go:s.go?JSON.parse(JSON.stringify(s.go)):{},an:s.an?s.an.map(a=>({...a})):[],cl:s.cl?JSON.parse(JSON.stringify(s.cl)):{}});
 return {DT,VX,S,LEVELS,newState,step,clone}})();
 
@@ -3476,7 +3487,7 @@ async function gjInfStart(){const d=W.d;if(!d)return;try{await walletWrite({...d
 async function gjInfEnd(x){const lv=GJS.lv,n=gjInfCoins(x),bt=GJINF().best,rec=x>bt;if(rec)LS.set('gjInfBest',Math.floor(x));lbSubmit('gjinf',Math.max(bt,Math.floor(x)));const m=$('#gjMsg');
   m.innerHTML=`<b>${rec?'🏆 Новый рекорд!':'Конец забега'}</b><small>Дистанция ${Math.floor(x)} · рекорд ${Math.floor(Math.max(bt,x))}</small><small id="gjInfC">${n?'Начисляем '+n+' койнов…':'Койны дают за дистанцию больше 18'}</small><div class="dbtn"><button type="button" class="btn" data-gja="again">Ещё раз</button><button type="button" class="btn kwb" data-gja="list">К уровням</button></div>`;m.hidden=false;
   if(!n||!W.d)return;await clkFlush();const d=W.d,nd={...d,coins:(Number(d.coins)||0)+n,gjs:0};try{await walletWrite(nd,{coins:nd.coins,gjs:fsZero()});const c=$('#gjInfC');if(c)c.textContent='+'+n+' койнов 🪙'}catch(e){console.warn(e);const c=$('#gjInfC');if(c)c.textContent='Не удалось начислить койны'}}
-const GJS=window.__GJS={on:false,lv:null,li:0,s:null,hold:false,acc:0,last:0,raf:0,att:1,dead:0,parts:[],trail:[],camX:0,camY:0,paused:false,won:false,t0:0,duel:null};
+window.__GJ=GJ;const GJS=window.__GJS={on:false,lv:null,li:0,s:null,hold:false,acc:0,last:0,raf:0,att:1,dead:0,parts:[],trail:[],camX:0,camY:0,paused:false,won:false,t0:0,duel:null};
 function gjOpen(i,duel){const lv=typeof i==='object'?i:GJ.LEVELS[i];if(!lv)return;Object.assign(GJS,{on:true,lv,li:typeof i==='object'?(i.li||'t'):i,att:1,paused:false,won:false,duel:duel||null,hold:false});
   $('#gjPs').hidden=!!duel;$('#gjO').hidden=!duel;$('#gjCd').hidden=!duel;$('#gjRot').hidden=true;
   const v=$('#gjv');v.hidden=false;try{shOrient(true)}catch(e){}v.style.setProperty('--g1',lv.col[0]);v.style.setProperty('--g2',lv.col[1]);$('#gjMsg').hidden=true;$('#gjAtt').textContent='Попытка 1';
@@ -3500,6 +3511,14 @@ function gjWin(){const m=$('#gjMsg');m.innerHTML=`<b>Уровень пройде
 let gjW=0,gjH=0,gjU=30,gjDpr=1;
 function gjResize(){const c=$('#gjc');if(!c)return;gjDpr=Math.min(2,devicePixelRatio||1);gjW=c.clientWidth;gjH=c.clientHeight;c.width=gjW*gjDpr;c.height=gjH*gjDpr;gjU=Math.min(gjW/15,gjH/11)}
 addEventListener('resize',()=>{if(GJS.on)gjResize()});
+const GJC={pink:'#ff5fd2',yellow:'#ffd23f',red:'#ff3b3b',blue:'#3fa9ff'},GJSP={slow:['#ff9f1a','<'],normal:['#3fa9ff','>'],fast:['#2fbf5b','>>'],vfast:['#e04fff','>>>'],sfast:['#ff3b3b','>>>>']};
+/* орб, пад, портал скорости — общий рисунок для игры и редактора */
+function gjDrawX(x,o,X,Y,u,used){x.save();
+  if(o.t==='o'){const c=GJC[o.c]||'#fff',cx=X(o.x+.5),cy=Y(o.y+.5);x.globalAlpha=used?.35:1;x.fillStyle=c;x.beginPath();x.arc(cx,cy,u*.32,0,Math.PI*2);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.strokeStyle=c;x.lineWidth=2;x.globalAlpha*=.6;x.beginPath();x.arc(cx,cy,u*.46,0,Math.PI*2);x.stroke()}
+  else if(o.t==='pd'){const c=GJC[o.c]||'#fff',cx=X(o.x+.5);x.globalAlpha=used?.45:1;x.fillStyle=c;x.beginPath();if(o.d===-1){const y0=Y(o.y+1);x.ellipse(cx,y0,u*.42,u*.2,0,0,Math.PI)}else{const y0=Y(o.y);x.ellipse(cx,y0,u*.42,u*.2,0,Math.PI,0)}x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke()}
+  else if(o.t==='sp'){const [c,a]=GJSP[o.v]||GJSP.normal,cx=X(o.x+.5),top=5;x.globalAlpha=.9;x.fillStyle=c;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(cx-u*.32,Y(top),u*.64,top*u,u*.3):x.rect(cx-u*.32,Y(top),u*.64,top*u);x.fill();x.stroke();
+    x.fillStyle='#fff';x.font=`900 ${Math.round(u*.34)}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.fillText(a,cx,Y(top/2));x.textBaseline='alphabetic'}
+  x.restore()}
 function gjDraw(){const c=$('#gjc'),x=c.getContext('2d'),s=GJS.s,lv=GJS.lv,u=gjU,W=gjW,H=gjH;x.setTransform(gjDpr,0,0,gjDpr,0,0);
   const bot=H*0.22;GJS.camX+=((s.x-W/u*0.28)-GJS.camX)*.25;
   const tY=s.ceil!=null?s.ceil/2-(H/2-bot)/u:Math.max(0,s.y-(H-bot)/u*0.45);GJS.camY+=(tY-GJS.camY)*.08;
@@ -3520,6 +3539,7 @@ function gjDraw(){const c=$('#gjc'),x=c.getContext('2d'),s=GJS.s,lv=GJS.lv,u=gjU
   if(lv.dyn)for(const o of lv.dyn){const G0=s.go&&s.go[o.g],ox=G0?G0.x:0,oy=G0?G0.y:0;if(o.x+ox+(o.w||1)<x0||o.x+ox>x1)continue;const al=G0?G0.a:1;if(al<=0.01)continue;x.save();x.globalAlpha=Math.min(1,al);drawBS(o,ox,oy);x.restore()}
   for(const o of lv.objs){if(o.x+(o.w||1)<x0)continue;if(o.x>x1)break;
     if(o.t==='b'||o.t==='s')drawBS(o,0,0)
+    else if(o.t==='o'||o.t==='pd'||o.t==='sp')gjDrawX(x,o,X,Y,u,s.fired&&s.fired[lv.objs.indexOf(o)]);
     else if(o.t==='p'){const pc={cube:'#2fbf5b',ship:'#ff4fd8',ball:'#ff8a00',spider:'#a855f7',wave:'#22d3ee'}[o.m],top=o.ceil||6;
       x.save();x.globalAlpha=.85;x.strokeStyle=pc;x.lineWidth=u*.22;x.beginPath();x.ellipse(X(o.x),Y(top/2),u*.45,top/2*u,0,0,Math.PI*2);x.stroke();x.restore();
       x.fillStyle='#fff';x.font=`700 ${Math.round(u*.42)}px system-ui`;x.textAlign='center';x.fillText(MODE_NAME[o.m],X(o.x),Y(top)-6)}}
@@ -7295,7 +7315,7 @@ window.__e2e={E2E,state:c=>e2eState(c||S.chats.find(x=>x.id===S.cur)),code:c=>e2
 const GED={on:false,lv:null,tool:'b',grp:0,camX:-2,camY:0,u:34,drag:null,pop:null};
 const GJMY=()=>{const v=LS.get('gjMy',[]);return Array.isArray(v)?v:[]};
 function gjMySave(lv){const a=GJMY().filter(x=>x.id!==lv.id);a.unshift(lv);LS.set('gjMy',a.slice(0,50))}
-const GED_TOOLS=[['b','🧱','Блок'],['s','▲','Шип'],['sd','▼','Шип вниз'],['p','🌀','Портал'],['move','➡️','Move'],['alpha','👻','Alpha'],['color','🎨','Color'],['sel','✋','Выбор'],['del','🧽','Ластик']];
+const GED_TOOLS=[['b','🧱','Блок'],['s','▲','Шип'],['sd','▼','Шип вниз'],['o','🟡','Орб'],['pd','⏏️','Пад'],['p','🌀','Портал'],['sp','⏩','Скорость'],['move','➡️','Move'],['alpha','👻','Alpha'],['color','🎨','Color'],['sel','✋','Выбор'],['del','🧽','Ластик']];
 const GED_PCEIL={cube:null,ship:10,ball:8,spider:8,wave:10};
 const GED_TRC={move:'#4ade80',alpha:'#a5b4fc',color:'#f472b6'};
 function gedNew(){return {id:'L'+Date.now().toString(36),name:'Мой уровень',speed:10,col:['#3a7bd5','#00d2ff'],song:0,songT:'',objs:[]}}
@@ -7315,7 +7335,7 @@ function gedResize(){const c=$('#gedc');if(!c)return;gedDpr=Math.min(2,devicePix
 addEventListener('resize',()=>{if(GED.on){gedResize();gedDraw()}});
 const gedBot=()=>gedH*0.18;
 function gedCell(px,py){const u=GED.u;return [Math.floor(px/u+GED.camX),Math.floor((gedH-gedBot()-py)/u+GED.camY)]}
-function gedAt(cx,cy){const O=GED.lv.objs;for(let i=O.length-1;i>=0;i--){const o=O[i];if(o.t==='p'){if(o.x===cx)return i;continue}if(o.x===cx&&o.y===cy)return i}return -1}
+function gedAt(cx,cy){const O=GED.lv.objs;for(let i=O.length-1;i>=0;i--){const o=O[i];if(o.t==='p'||o.t==='sp'){if(o.x===cx)return i;continue}if(o.x===cx&&o.y===cy)return i}return -1}
 function gedDraw(){const c=$('#gedc');if(!c||!GED.on)return;const x=c.getContext('2d'),u=GED.u,W=gedW,H=gedH,bot=gedBot(),lv=GED.lv;x.setTransform(gedDpr,0,0,gedDpr,0,0);
   const X=wx=>(wx-GED.camX)*u,Y=wy=>H-bot-(wy-GED.camY)*u;
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,lv.col[0]);g.addColorStop(1,lv.col[1]);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,0,W,H);
@@ -7327,6 +7347,7 @@ function gedDraw(){const c=$('#gedc');if(!c||!GED.on)return;const x=c.getContext
   for(const o of lv.objs){if(o.x<x0-2||o.x>x0+W/u+2)continue;
     if(o.t==='b'){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(X(o.x),Y(o.y+1),u,u);x.strokeStyle=o.g?'#ffd23f':'rgba(255,255,255,.9)';x.lineWidth=2;x.strokeRect(X(o.x)+1,Y(o.y+1)+1,u-2,u-2)}
     else if(o.t==='s'){x.beginPath();if(o.d!==-1){x.moveTo(X(o.x+.08),Y(o.y));x.lineTo(X(o.x+.5),Y(o.y+.9));x.lineTo(X(o.x+.92),Y(o.y))}else{x.moveTo(X(o.x+.08),Y(o.y+1));x.lineTo(X(o.x+.5),Y(o.y+.1));x.lineTo(X(o.x+.92),Y(o.y+1))}x.closePath();x.fillStyle='#111';x.fill();x.strokeStyle=o.g?'#ffd23f':'#fff';x.lineWidth=1.6;x.stroke()}
+    else if(o.t==='o'||o.t==='pd'||o.t==='sp')gjDrawX(x,o,X,Y,u,false);
     else if(o.t==='p'){const pc={cube:'#2fbf5b',ship:'#ff4fd8',ball:'#ff8a00',spider:'#a855f7',wave:'#22d3ee'}[o.m],top=o.ceil||6;x.save();x.globalAlpha=.85;x.strokeStyle=pc;x.lineWidth=u*.2;x.beginPath();x.ellipse(X(o.x+.5),Y(top/2),u*.45,top/2*u,0,0,Math.PI*2);x.stroke();x.restore();x.fillStyle='#fff';x.fillText(MODE_NAME[o.m],X(o.x+.5),Y(top)-10)}
     else if(o.t==='tr'){x.fillStyle=GED_TRC[o.k]||'#fff';x.beginPath();x.arc(X(o.x+.5),Y(o.y+.5),u*.38,0,Math.PI*2);x.fill();x.fillStyle='#111';x.fillText(o.k==='move'?'M':o.k==='alpha'?'A':'C',X(o.x+.5),Y(o.y+.5));
       x.strokeStyle=GED_TRC[o.k];x.globalAlpha=.35;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(o.x+.5),0);x.lineTo(X(o.x+.5),Y(0));x.stroke();x.setLineDash([]);x.globalAlpha=1}
@@ -7339,20 +7360,26 @@ function gedTap(cx,cy){const lv=GED.lv,O=lv.objs,t=GED.tool;if(cy<0||cy>30||cx<0
   if(O.length>=4000){toast('Слишком много объектов (максимум 4000)');return}
   if(t==='b')O.push({t:'b',x:cx,y:cy,w:1,h:1,g:GED.grp||0});
   else if(t==='s'||t==='sd')O.push({t:'s',x:cx,y:cy,d:t==='sd'?-1:1,g:GED.grp||0});
+  else if(t==='o'||t==='pd'){const CN={pink:'Розовый — слабо',yellow:'Жёлтый — обычный прыжок',red:'Красный — высоко',blue:'Синий — гравитация'};
+    gedPop(`<b>${t==='o'?'Орб — срабатывает от нажатия в воздухе':'Пад — срабатывает от касания'}</b>${t==='pd'?'<div class="gedrow"><button type="button" class="btn" data-pdd="1">На полу</button><button type="button" class="btn kwb" data-pdd="-1">На потолке</button></div>':''}<div class="gedcol">${Object.keys(CN).map(c=>`<button type="button" class="btn kwb" data-oc="${c}" style="border-left:6px solid ${GJC[c]}">${CN[c]}</button>`).join('')}</div>`,p=>{let d=1;
+      p.addEventListener('click',e=>{const dd=e.target.closest('[data-pdd]');if(dd){d=Number(dd.dataset.pdd);p.querySelectorAll('[data-pdd]').forEach(b=>b.classList.toggle('kwb',b!==dd));return}const b=e.target.closest('[data-oc]');if(!b)return;
+        O.push(t==='o'?{t:'o',x:cx,y:cy,c:b.dataset.oc}:{t:'pd',x:cx,y:cy,c:b.dataset.oc,d});gedPopClose();gedDraw()})});return}
+  else if(t==='sp'){const SN={slow:'Медленная',normal:'Обычная',fast:'Быстрая',vfast:'Очень быстрая',sfast:'Супер быстрая'};
+    gedPop(`<b>Портал скорости</b><div class="gedcol">${Object.keys(SN).map(v=>`<button type="button" class="btn kwb" data-spv="${v}" style="border-left:6px solid ${GJSP[v][0]}">${GJSP[v][1]} ${SN[v]}</button>`).join('')}</div>`,p=>p.addEventListener('click',e=>{const b=e.target.closest('[data-spv]');if(!b)return;O.push({t:'sp',x:cx,y:0,v:b.dataset.spv});gedPopClose();gedDraw()}));return}
   else if(t==='p'){gedPop(`<b>Портал</b><div class="gedrow">${Object.keys(GED_PCEIL).map(m=>`<button type="button" class="btn kwb" data-pm="${m}">${MODE_NAME[m]}</button>`).join('')}</div>`,p=>{p.addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b)return;const m=b.dataset.pm;O.push({t:'p',x:cx,y:0,m,ceil:GED_PCEIL[m]});gedPopClose();gedDraw()})});return}
   else if(t==='move'||t==='alpha'||t==='color'){const tr={t:'tr',x:cx,y:cy,k:t,g:GED.grp||1,dur:.5};if(t==='move'){tr.dx=0;tr.dy=2}if(t==='alpha')tr.a=0;if(t==='color'){tr.tg='bg1';tr.c='#ff3366'}O.push(tr);gedProps(tr);return}
   gedDraw()}
 function gedPop(html,init){gedPopClose();const p=document.createElement('div');p.className='gedpop';p.innerHTML=html+'<button type="button" class="gedx" data-gpc="1">Закрыть</button>';$('#gjEd').appendChild(p);GED.pop=p;p.addEventListener('click',e=>{if(e.target.closest('[data-gpc]'))gedPopClose()});if(init)init(p)}
 function gedPopClose(){if(GED.pop){GED.pop.remove();GED.pop=null}}
-const gedNum=(v,a,b,d)=>{v=Number(String(v).replace(',','.'));return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
-function gedProps(o){const lv=GED.lv,tr=o.t==='tr';let h=`<b>${tr?'Триггер '+o.k[0].toUpperCase()+o.k.slice(1):o.t==='b'?'Блок':o.t==='s'?'Шип':'Портал'}</b>`;
-  if(o.t!=='p')h+=`<label>${tr?'Целевая группа':'Группа (0 — без группы)'}<input type="number" min="0" max="999" id="gpG" value="${o.g||0}"></label>`;
+const gedNum=(v,a,b,d)=>{v=Number(String(v).trim().replace(',','.').replace(/[−–—]/g,'-'));return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
+function gedProps(o){const lv=GED.lv,tr=o.t==='tr';let h=`<b>${tr?'Триггер '+o.k[0].toUpperCase()+o.k.slice(1):o.t==='b'?'Блок':o.t==='s'?'Шип':o.t==='o'?'Орб':o.t==='pd'?'Пад':o.t==='sp'?'Портал скорости':'Портал'}</b>`;
+  if(o.t==='b'||o.t==='s'||tr)h+=`<label>${tr?'Целевая группа':'Группа (0 — без группы)'}<input type="number" min="0" max="999" id="gpG" value="${o.g||0}"></label>`;
   if(tr)h+=`<label>Длительность, сек<input type="number" step="0.1" min="0" max="30" id="gpD" value="${o.dur}"></label>`;
-  if(tr&&o.k==='move')h+=`<div class="gedrow"><label>Сдвиг X<input type="number" step="0.5" id="gpX" value="${o.dx}"></label><label>Сдвиг Y<input type="number" step="0.5" id="gpY" value="${o.dy}"></label></div>`;
+  if(tr&&o.k==='move')h+=`<div class="gedrow"><label>Сдвиг X (минус — влево)<span class="gedpm"><input type="text" inputmode="decimal" id="gpX" value="${o.dx}"><button type="button" class="btn kwb" data-pm2="gpX">±</button></span></label><label>Сдвиг Y (минус — вниз)<span class="gedpm"><input type="text" inputmode="decimal" id="gpY" value="${o.dy}"><button type="button" class="btn kwb" data-pm2="gpY">±</button></span></label></div>`;
   if(tr&&o.k==='alpha')h+=`<label>Прозрачность (0–1)<input type="number" step="0.1" min="0" max="1" id="gpA" value="${o.a}"></label>`;
   if(tr&&o.k==='color')h+=`<label>Что красить<select id="gpT">${[['bg1','Фон (верх)'],['bg2','Фон (низ)'],['gr','Пол'],['obj','Контуры объектов']].map(([k,n])=>`<option value="${k}"${o.tg===k?' selected':''}>${n}</option>`).join('')}</select></label><label>Цвет<input type="color" id="gpC" value="${o.c}"></label>`;
   h+=`<div class="gedrow"><button type="button" class="btn" data-gp="ok">Готово</button><button type="button" class="btn kwb" data-gp="del">Удалить</button></div>`;
-  gedPop(h,p=>p.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;
+  gedPop(h,p=>p.addEventListener('click',e=>{const pm=e.target.closest('[data-pm2]');if(pm){const i=p.querySelector('#'+pm.dataset.pm2),v=String(i.value).trim();i.value=v.startsWith('-')||v.startsWith('−')?v.slice(1):'-'+(v||'0');return}const b=e.target.closest('[data-gp]');if(!b)return;
     if(b.dataset.gp==='del'){const i=lv.objs.indexOf(o);if(i>=0)lv.objs.splice(i,1)}
     else{const q=id=>p.querySelector(id);if(q('#gpG'))o.g=Math.round(gedNum(q('#gpG').value,0,999,0));if(tr){o.g=Math.max(1,o.g);o.dur=gedNum(q('#gpD').value,0,30,.5)}
       if(q('#gpX')){o.dx=gedNum(q('#gpX').value,-200,200,0);o.dy=gedNum(q('#gpY').value,-30,30,0)}if(q('#gpA'))o.a=gedNum(q('#gpA').value,0,1,0);if(q('#gpT')){o.tg=q('#gpT').value;o.c=/^#[0-9a-f]{6}$/i.test(q('#gpC').value)?q('#gpC').value:'#ffffff'}}
@@ -7378,6 +7405,7 @@ function gedImport(code){try{const s=String(code||'').trim().replace(/^GJL1:/,''
     for(const q of o.objs.slice(0,4000)){if(!q||typeof q!=='object')continue;const x=Math.round(n(q.x,0,5000,0)),y=Math.round(n(q.y,0,30,0)),g=Math.round(n(q.g,0,999,0));
       if(q.t==='b')objs.push({t:'b',x,y,w:1,h:1,g});else if(q.t==='s')objs.push({t:'s',x,y,d:q.d===-1?-1:1,g});
       else if(q.t==='p'&&q.m in GED_PCEIL)objs.push({t:'p',x,y:0,m:q.m,ceil:GED_PCEIL[q.m]});
+      else if(q.t==='o'&&GJC[q.c])objs.push({t:'o',x,y,c:q.c});else if(q.t==='pd'&&GJC[q.c])objs.push({t:'pd',x,y,c:q.c,d:q.d===-1?-1:1});else if(q.t==='sp'&&GJSP[q.v])objs.push({t:'sp',x,y:0,v:q.v});
       else if(q.t==='tr'&&GED_TRC[q.k]){const t={t:'tr',x,y,k:q.k,g:Math.max(1,g),dur:n(q.dur,0,30,.5)};if(q.k==='move'){t.dx=n(q.dx,-200,200,0);t.dy=n(q.dy,-30,30,0)}if(q.k==='alpha')t.a=n(q.a,0,1,0);if(q.k==='color'){t.tg=['bg1','bg2','gr','obj'].includes(q.tg)?q.tg:'bg1';t.c=col(q.c)}objs.push(t)}}
     return {id:'L'+Date.now().toString(36),name:String(o.name||'Уровень').slice(0,40),speed:[8,10,12,14].includes(Number(o.speed))?Number(o.speed):10,col:[col(o.col&&o.col[0]),col(o.col&&o.col[1])],mus:(()=>{const m=typeof o.mus==='string'?o.mus:(Number(o.song)>0?'ng:'+Math.floor(Number(o.song)):'');const t=m.startsWith('ng:')?m.slice(3):m.startsWith('yt:')?'https://youtu.be/'+m.slice(3):m.startsWith('url:')?m.slice(4):'';const r=t?musParse(t):{};return r.mus||''})(),songT:String(o.songT||'').slice(0,120),objs}}catch(e){return null}}
 function gedView(){let v=$('#gjEd');if(v)return v;v=document.createElement('div');v.className='gjed';v.id='gjEd';v.hidden=true;
