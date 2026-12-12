@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-B9PP0KwYjA4NaJHSmUilm9g5rUgdFMQihBaZ16ipiOY=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-d8TaODzzaZDGqY9YFLbjDsn9HHTNrJuxb93mfXxdErg=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -7429,7 +7429,7 @@ function gedImport(code){try{const s=String(code||'').trim().replace(/^GJL1:/,''
       else if(q.t==='st')objs.push({t:'st',x,y:0});
       else if(q.t==='o'&&GJC[q.c])objs.push({t:'o',x,y,c:q.c});else if(q.t==='pd'&&GJC[q.c])objs.push({t:'pd',x,y,c:q.c,d:q.d===-1?-1:1});else if(q.t==='sp'&&GJSP[q.v])objs.push({t:'sp',x,y:0,v:q.v});
       else if(q.t==='tr'&&GED_TRC[q.k]){const t={t:'tr',x,y,k:q.k,g:Math.max(1,g),dur:n(q.dur,0,30,.5)};if(q.k==='move'){t.dx=n(q.dx,-200,200,0);t.dy=n(q.dy,-30,30,0)}if(q.k==='alpha')t.a=n(q.a,0,1,0);if(q.k==='color'){t.tg=['bg1','bg2','gr','obj'].includes(q.tg)?q.tg:'bg1';t.c=col(q.c)}objs.push(t)}}
-    return {id:'L'+Date.now().toString(36),name:String(o.name||'Уровень').slice(0,40),speed:[8,10,12,14].includes(Number(o.speed))?Number(o.speed):10,col:[col(o.col&&o.col[0]),col(o.col&&o.col[1])],mus:(()=>{const m=typeof o.mus==='string'?o.mus:(Number(o.song)>0?'ng:'+Math.floor(Number(o.song)):'');const t=m.startsWith('ng:')?m.slice(3):m.startsWith('yt:')?'https://youtu.be/'+m.slice(3):m.startsWith('url:')?m.slice(4):'';const r=t?musParse(t):{};return r.mus||''})(),songT:String(o.songT||'').slice(0,120),objs}}catch(e){return null}}
+    return {id:'L'+Date.now().toString(36),name:String(o.name||'Уровень').slice(0,40),speed:[8,10,12,14].includes(Number(o.speed))?Number(o.speed):10,col:[col(o.col&&o.col[0]),col(o.col&&o.col[1])],mus:(()=>{const m=typeof o.mus==='string'?o.mus:(Number(o.song)>0?'ng:'+Math.floor(Number(o.song)):'');const t=m.startsWith('ng:')?m.slice(3):m.startsWith('yt:')?'https://youtu.be/'+m.slice(3):m.startsWith('url:')?m.slice(4):'';const r=t?musParse(t):{};return r.mus||(/^med:[A-Za-z0-9_-]{8,64}$/.test(m)?m:'')})(),songT:String(o.songT||'').slice(0,120),objs}}catch(e){return null}}
 function gedView(){let v=$('#gjEd');if(v)return v;v=document.createElement('div');v.className='gjed';v.id='gjEd';v.hidden=true;
   v.innerHTML=`<div class="gedtop"><button type="button" class="gjb" data-ge="x" aria-label="Выйти">✕</button><input id="gedName" maxlength="40" placeholder="Название уровня"><button type="button" class="gjb" data-ge="set" aria-label="Настройки">⚙</button><button type="button" class="gjb" data-ge="pv" id="gedPv" aria-label="Предпросмотр музыки">🎵</button><button type="button" class="gjb gedplay" data-ge="test">▶ Тест</button></div>
     <canvas id="gedc"></canvas><div class="gedbot"><div class="gedgrp"><span>Группа</span><button type="button" data-ge="g-">−</button><b id="gedGrp">нет</b><button type="button" data-ge="g+">+</button></div><div class="gedtools" id="gedTools"></div></div>`;
@@ -7463,7 +7463,7 @@ function musParse(t,lv){t=String(t||'').trim();if(!t)return {mus:''};
   if(/(^|\.)youtube\.com$|^youtu\.be$|youtube-nocookie\.com$/.test(h)){const id=h==='youtu.be'?u.pathname.slice(1):(u.searchParams.get('v')||(/\/(shorts|embed|live)\/([\w-]{11})/.exec(u.pathname)||[])[2]);if(/^[\w-]{11}$/.test(id||''))return {mus:'yt:'+id};return {err:'Не нашли ID видео в ссылке YouTube'}}
   if(MUS_NO.test(h)||MUS_NO.test(h+u.pathname))return {err:'Spotify, Звук, МТС Музыка, Яндекс и другие стриминги не дают проигрывать свои песни на других сайтах. Подойдёт YouTube, Newgrounds, прямая ссылка на mp3 или файл с телефона.'};
   if(u.protocol!=='https:')return {err:'Нужна ссылка https://'};if(t.length>500)return {err:'Слишком длинная ссылка'};return {mus:'url:'+u.href}}
-function musLabel(m){return !m?'':m.startsWith('ng:')?'Newgrounds '+m.slice(3):m.startsWith('yt:')?'YouTube '+m.slice(3):m.startsWith('file:')?'Свой файл':m.startsWith('url:')?'Ссылка: '+m.slice(4).replace(/^https:\/\//,'').slice(0,40):''}
+function musLabel(m){return !m?'':m.startsWith('ng:')?'Newgrounds '+m.slice(3):m.startsWith('yt:')?'YouTube '+m.slice(3):m.startsWith('file:')?'Свой файл':m.startsWith('med:')?'Песня автора':m.startsWith('url:')?'Ссылка: '+m.slice(4).replace(/^https:\/\//,'').slice(0,40):''}
 /* свои файлы — в IndexedDB этого устройства (в LS mp3 не помещается) */
 function musDb(){return new Promise((ok,no)=>{const r=indexedDB.open('leo-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function musFilePut(k,blob){const db=await musDb();return new Promise((ok,no)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(blob,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
@@ -7472,6 +7472,7 @@ async function musFileGet(k){const db=await musDb();return new Promise((ok,no)=>
 const musProxy=u=>{const C=window.LEO_CONFIG;return C&&C.aiUrl&&S.mode==='cloud'?C.aiUrl.replace(/\/+$/,'')+'/aud?u='+encodeURIComponent(u):u};
 async function musSrc(m){if(m.startsWith('ng:')){const s=await ngSong(Number(m.slice(3)));return s&&s.url?{url:s.url,title:s.title+(s.artist?' — '+s.artist:'')}:{error:s&&s.error||'Песня не найдена'}}
   if(m.startsWith('url:'))return {url:musProxy(m.slice(4)),direct:m.slice(4),title:'Песня по ссылке'};
+  if(m.startsWith('med:')){const id=m.slice(4);if(!/^[A-Za-z0-9_-]{8,64}$/.test(id))return {error:'Песня не найдена'};try{return {url:window.LEO_LOAD_MEDIA?await window.LEO_LOAD_MEDIA(id):'/_blob/'+id,title:'Песня автора'}}catch(e){return {error:'Песню автора не удалось загрузить'}}}
   if(m.startsWith('file:')){try{const b=await musFileGet(m.slice(5));if(!b)return {error:'Файл песни есть только на том устройстве, где его выбрали'};return {url:URL.createObjectURL(b),title:b.name||'Свой файл'}}catch(e){return {error:'Не удалось открыть файл'}}}
   return {error:'Неизвестный источник'}}
 /* YouTube: официальный встроенный плеер, видимый в углу (так требуют правила YouTube), управляем через postMessage */
@@ -7501,17 +7502,27 @@ const gjVerified=lv=>!!lv&&lv.vh===gjHash(lv);
 const gjCanPub=lv=>gjVerified(lv)||isAdminViewer();
 /* победа в тесте с начала уровня = верификация */
 function gjVerifyWin(){const L=GJS.lv;if(!L||!L.test||L.start||!GED.lv||GED.lv.id!==L.edId)return;GED.lv.vh=gjHash(GED.lv);gjMySave(GED.lv);toast('✅ Уровень пройден автором — его можно выложить в «Сообщество»')}
-function gjCmData(lv){const m=musOf(lv);return JSON.stringify({name:lv.name,speed:lv.speed,col:lv.col,mus:m.startsWith('file:')?'':m,songT:m.startsWith('file:')?'':(lv.songT||''),objs:lv.objs})}
+function gjCmData(lv,m){return JSON.stringify({name:lv.name,speed:lv.speed,col:lv.col,mus:m,songT:m.startsWith('file:')?'':(lv.songT||''),objs:lv.objs})}
+/* свой файл песни: загружаем в базу (как фото в чатах) один раз, пока файл не сменится */
+async function gjPubMus(lv){const m=musOf(lv);if(!m.startsWith('file:'))return m;
+  let b=null;try{b=await musFileGet(m.slice(5))}catch(e){}
+  if(!b){toast('Файл песни есть только на том устройстве, где его выбрали — уровень выложится без музыки');return ''}
+  if(b.size>15*1024*1024){toast('Файл песни больше 15 МБ — уровень выложится без музыки');return ''}
+  if(!S.assets){toast('Не получилось загрузить песню — уровень выложится без музыки');return ''}
+  const k=b.size+'|'+(b.name||'')+'|'+(b.lastModified||0);if(lv.musUp&&lv.musUp.k===k&&lv.musUp.id)return 'med:'+lv.musUp.id;
+  toast('🎵 Загружаю песню…');const t=b.type&&/^audio\//.test(b.type)?b.type:'audio/mpeg';
+  const r=await S.assets.upload(b,{type:t});const old=lv.musUp&&lv.musUp.id;lv.musUp={k,id:r.id};gjMySave(lv);
+  if(old&&old!==r.id)S.assets.delete(old).catch(()=>{});return 'med:'+r.id}
 async function gjPublish(){const lv=GED.lv;if(!lv)return;gedStore();
   if(!window.LEO_SITE||!window.firebase||S.mode!=='cloud'){toast('Уровни сообщества работают на сайте Leopulse');return}
   if(!lv.objs.length){toast('Уровень пустой');return}
   if(!gjCanPub(lv)){await ask({title:'Сначала пройдите уровень',text:'Выложить можно только уровень, который вы сами прошли: нажмите «▶ Тест» и дойдите до финиша с самого начала (уберите флаг «Старт», если он стоит). После каждой правки уровень нужно пройти заново.',ok:'Понятно',cancel:false});return}
-  if(musOf(lv).startsWith('file:'))toast('Свой файл песни не выкладывается — в сообществе уровень будет без музыки');
   const upd=!!lv.pubId;if(!await ask({title:upd?'Обновить уровень в сообществе?':'Выложить уровень?',text:upd?'Новая версия заменит прошлую у всех игроков.':'«'+lv.name+'» увидят все игроки во вкладке «Сообщество».',ok:upd?'Обновить':'Выложить'}))return;
-  const data=gjCmData(lv);if(data.length>300000){toast('Уровень слишком большой для публикации');return}
   const now=Date.now(),db=firebase.firestore();
-  try{if(upd){const ref=db.doc('gjlevels/'+lv.pubId),x=await ref.get();if(x.exists&&x.data().by===S.me){const d=x.data();await ref.set({...d,name:lv.name,data,n:lv.objs.length,mus:musOf(lv).startsWith('file:')?'':musOf(lv).slice(0,600),col:lv.col.join(','),speed:Number(lv.speed)||10,upd:now,v:(Number(d.v)||1)+1});toast('🔄 Уровень обновлён (версия '+((Number(d.v)||1)+1)+')');GJCM.list=null;return}}
-    const id='g'+now.toString(36)+Math.random().toString(36).slice(2,6);await db.doc('gjlevels/'+id).set({name:lv.name,by:S.me,bn:String(nm(S.me)).slice(0,40),at:now,upd:now,data,n:lv.objs.length,mus:musOf(lv).startsWith('file:')?'':musOf(lv).slice(0,600),col:lv.col.join(','),speed:Number(lv.speed)||10,v:1});
+  try{let pm='';try{pm=await gjPubMus(lv)}catch(e){toast('Песня не загрузилась: '+String(e&&(e.code||e.message)||e).slice(0,50)+' — уровень выложится без музыки')}
+    const data=gjCmData(lv,pm);if(data.length>300000){toast('Уровень слишком большой для публикации');return}
+    if(upd){const ref=db.doc('gjlevels/'+lv.pubId),x=await ref.get();if(x.exists&&x.data().by===S.me){const d=x.data();await ref.set({...d,name:lv.name,data,n:lv.objs.length,mus:pm.slice(0,600),col:lv.col.join(','),speed:Number(lv.speed)||10,upd:now,v:(Number(d.v)||1)+1});toast('🔄 Уровень обновлён (версия '+((Number(d.v)||1)+1)+')');GJCM.list=null;return}}
+    const id='g'+now.toString(36)+Math.random().toString(36).slice(2,6);await db.doc('gjlevels/'+id).set({name:lv.name,by:S.me,bn:String(nm(S.me)).slice(0,40),at:now,upd:now,data,n:lv.objs.length,mus:pm.slice(0,600),col:lv.col.join(','),speed:Number(lv.speed)||10,v:1});
     lv.pubId=id;gjMySave(lv);GJCM.list=null;toast('🌍 Уровень выложен в сообщество')}
   catch(e){toast('Не удалось выложить: '+String(e&&(e.code||e.message)||e).slice(0,60))}}
 async function gjCmLoad(){if(GJCM.loading)return;GJCM.loading=true;try{if(!window.LEO_SITE||!window.firebase)throw 0;const s=await firebase.firestore().collection('gjlevels').orderBy('upd','desc').limit(60).get();GJCM.list=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>typeof x.data==='string')}catch(e){GJCM.list=[]}GJCM.loading=false;if(TAB==='drop'&&FUN.game==='gj'){dropHTML='';renderDrop()}}
@@ -7523,7 +7534,7 @@ function gjCmPlay(id){const g=(GJCM.list||[]).find(x=>x.id===id);if(!g)return;le
   const lv=gedImport('GJL1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))));if(!lv){toast('Уровень повреждён');return}lv.name=String(g.name||lv.name).slice(0,40);const pl=gedToPlay(lv,false);pl.li='cm:'+g.id;pl.diff='Сообщество · '+(g.bn||'');gjOpen(pl)}
 async function gjCmAct(k){if(k==='main'||k==='cm'){GJCM.tab=k;dropHTML='';renderDrop();return}if(k==='reload'){GJCM.list=null;dropHTML='';renderDrop();return}}
 async function gjCmDel(id){const g=(GJCM.list||[]).find(x=>x.id===id);if(!g)return;if(!await ask({title:'Удалить уровень из сообщества?',text:'«'+g.name+'» пропадёт у всех.',ok:'Удалить',danger:true}))return;
-  try{await firebase.firestore().doc('gjlevels/'+id).delete();GJCM.list=GJCM.list.filter(x=>x.id!==id);const my=GJMY().find(x=>x.pubId===id);if(my){delete my.pubId;gjMySave(my)}dropHTML='';renderDrop()}catch(e){toast('Не удалось удалить')}}
+  try{await firebase.firestore().doc('gjlevels/'+id).delete();GJCM.list=GJCM.list.filter(x=>x.id!==id);const mm=String(g.mus||'');if(mm.startsWith('med:')&&S.assets)S.assets.delete(mm.slice(4)).catch(()=>{});const my=GJMY().find(x=>x.pubId===id);if(my){delete my.pubId;delete my.musUp;gjMySave(my)}dropHTML='';renderDrop()}catch(e){toast('Не удалось удалить')}}
 
 /* список своих уровней на экране Geometry Jump */
 function gjMyHTML(){const my=GJMY(),b=GJB();return `<div class="gjmy"><button type="button" class="gjlv gjednew" data-gjed="new" style="--g1:#f7971e;--g2:#ffd200"><span class="gjn">🛠</span><span><b>Редактор уровней</b><small>Блоки, шипы, порталы, группы и триггеры Move / Alpha / Color</small></span></button>
