@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-zaB7wCBnuswMRWISp3z0VsNkSSeAJIur9VD23sfbYPg=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-aAheUwocqGlpBxOBYx6gHVm0EgsMC57glsuxFqDwfRw=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1003,7 +1003,8 @@ html.inmouse .gjtouch{display:none!important}
 
 <script>
 window.__leoMain=1;
-{
+// весь код — внутри функции, а не голого блока { }: старый Safari (iOS 16) неправильно видел const из блока в функциях этого блока
+(function(){
 const $=s=>document.querySelector(s);
 
 /* ---------- ввод: мышь на телефоне ----------
@@ -4006,7 +4007,7 @@ function layEdit(){shTogglePause(false);SHS.paused=true;const v=$('#shv');v.clas
   const up=()=>{drag=null};SHS.layH=[down,move,up];v.addEventListener('pointerdown',down,true);v.addEventListener('pointermove',move,true);v.addEventListener('pointerup',up,true)}
 function layAct(k){const v=$('#shv');if(k==='reset'){LS.set('shLay',{});layApply();return}v.classList.remove('layedit');$('#shLay').hidden=true;if(SHS.layH){const [a,b,c]=SHS.layH;v.removeEventListener('pointerdown',a,true);v.removeEventListener('pointermove',b,true);v.removeEventListener('pointerup',c,true);SHS.layH=null}SHS.paused=false}
 function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;if(SHS.net&&SHS.paused){const q=$('#shPause b');if(q)q.textContent='Меню (игра идёт)'}$('#shPause').hidden=!SHS.paused;if(SHS.paused){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}}}
-{const v=document.createElement('div');v.className='shv';v.id='shv';v.hidden=true;
+;(()=>{const v=document.createElement('div');v.className='shv';v.id='shv';v.hidden=true;
   v.innerHTML=`<canvas id="shc"></canvas><div class="shhurt" id="shHurt"></div><div class="shscope" id="shScope" hidden></div><div class="shx" id="shX"></div>
    <div class="shtop"><button type="button" class="gjb" id="shQ" aria-label="Пауза">❚❚</button><div class="shsc" id="shScore"></div><span class="shtime" id="shTime"></span><button type="button" class="gjb shbb" id="shBB" aria-label="Счёт">☰</button></div>
    <div class="shfeed" id="shFeed"></div><div class="shdead" id="shDead" hidden></div><div class="shboard" id="shBoard" hidden></div>
@@ -4043,7 +4044,7 @@ function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;if(SHS.net&&SHS.pause
   v.querySelector('#shQ').onclick=()=>{if(!SHS.G.over)shTogglePause()};v.querySelector('#shBB').onclick=()=>{SHS.tBoard=!SHS.tBoard};
   v.addEventListener('click',e=>{const wb=e.target.closest('[data-wbuy]');if(wb){shBuy(wb.dataset.wbuy);return}if(e.target.closest('[data-shopx]')){$('#shShop').hidden=true;return}const lb=e.target.closest('[data-lay2]');if(lb){layAct(lb.dataset.lay2);return}
     const b=e.target.closest('[data-sha]');if(!b)return;const a=b.dataset.sha;if(a==='layout'){layEdit();return}if(a==='exit'){const n=SHS.net;shClose();if(n==='client'&&NET.id===null){}}else if(a==='again')shStart();else if(a==='resume'){shTogglePause(false);if(!touchUI())shLockReq()}});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&SHS.on&&!SHS.G.over)shTogglePause(true)})}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&SHS.on&&!SHS.G.over)shTogglePause(true)})})();
 
 /* горизонтальный экран на телефоне: полноэкранный режим + поворот (где браузер позволяет) */
 var SKINS=[
@@ -7353,7 +7354,8 @@ function syncNow(){if(S.mode!=='cloud'||document.hidden||!api||!api.getAdmin)ret
 setInterval(syncNow,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});addEventListener('focus',syncNow);
 start();
 window.__leoUp=1;
-}
+try{window.__MG=MG}catch(e){}
+})();
 </script>
 </body>
 </html>
