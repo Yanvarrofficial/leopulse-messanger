@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-PQIRz4XddXvYcBbnJKuoQheprzmZx6Qi7htmBJzgwGI=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-HlKs7Q2fwG578IrLSoPC9rCooPZlmsLDL93QvUOmMgQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1071,6 +1071,38 @@ const root=document.documentElement.style;
 root.setProperty('--cam',svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'));
 root.setProperty('--tail',svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 17"><path d="M9 0v17H1.6C.4 17-.4 15.6.4 14.6 5 9.5 8.4 6 9 0z"/></svg>'));
 root.setProperty('--pat',svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 40 60 22 48 62 41 47z"/><path d="M41 47 60 22"/><path d="M150 30c0-7 10-9 12-2 2-7 12-5 12 2 0 9-12 15-12 15s-12-6-12-15z"/><path d="M220 70l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/><circle cx="100" cy="110" r="12"/><path d="M94 108h.1M106 108h.1M95 115q5 4 10 0"/><path d="M30 150q10-14 22 0t22 0"/><path d="M180 150h30v22h-30zM187 150v-6h16v6M195 158v6"/><path d="M120 200c-8 0-12-10-4-14 0-9 13-10 15-3 8-2 12 9 4 12z"/><path d="M40 220l12 12M52 220l-12 12"/><path d="M230 210a10 10 0 1 0 0 .1M240 200v18"/><path d="M90 30v10M85 35h10"/></svg>'));
+
+/* ---------- геймпад: Xbox / PlayStation / обычные Bluetooth. Игры читают состояние через padRead(ключ) ---------- */
+const PAD={last:0,prev:{},seen:''};
+function padGet(){try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const g of L)if(g&&g.connected&&g.buttons&&g.buttons.length>=10)return g}catch(e){}return null}
+/* ключ — у каждой игры своя память «было нажато», чтобы ловить нажатия (dn) и отпускания (up) */
+function padRead(key){const g=padGet();if(!g)return null;const dz=v=>{v=+v||0;const a=Math.abs(v);return a<.18?0:Math.sign(v)*(a-.18)/.82};
+  const bv=i=>{const b=g.buttons[i];return b?(typeof b==='object'?(b.value||(b.pressed?1:0)):+b):0},b=[];for(let i=0;i<17;i++)b[i]=bv(i)>.45;
+  const s={lx:dz(g.axes[0]),ly:dz(g.axes[1]),rx:dz(g.axes[2]),ry:dz(g.axes[3]),b,lt:bv(6),rt:bv(7),id:g.id};
+  if(b[12])s.ly=-1;if(b[13])s.ly=1;if(b[14])s.lx=-1;if(b[15])s.lx=1;
+  const p=PAD.prev[key]||[];PAD.prev[key]=b;s.dn=i=>b[i]&&!p[i];s.up=i=>!b[i]&&p[i];
+  if(b.some(Boolean)||s.lx||s.ly||s.rx||s.ry)PAD.last=performance.now();return s}
+const padActive=()=>performance.now()-PAD.last<4000;
+function padRumble(ms,strong,weak){try{const g=padGet(),a=g&&g.vibrationActuator;if(a&&a.playEffect)a.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak}).catch(()=>{})}catch(e){}}
+addEventListener('gamepadconnected',e=>{const n=String(e.gamepad&&e.gamepad.id||'').replace(/\(.*\)/g,'').trim().slice(0,40);if(PAD.seen===n)return;PAD.seen=n;padLoop();
+  try{toast('🎮 Геймпад подключён'+(n?': '+n:'')+' · A — прыжок, курки — стрельба/действие, Start — меню')}catch(x){}});
+/* помощь в прицеливании: 0 — выкл, 1 — слабая, 2 — средняя (только геймпад и сенсор) */
+const aaLevel=()=>{const v=Number(LS.get('aimA',2));return v===0||v===1?v:2};
+const aaName=v=>['выкл','слабая','средняя'][v];
+/* остальные игры (Geometry Jump, мини-игры, Кодер…) — геймпад нажимает клавиши: стик/крестовина — стрелки, A/RT — пробел, Start — Esc */
+const PADK=[[0,' ','Space'],[7,' ','Space'],[9,'Escape','Escape'],[2,'Enter','Enter']],PADA=[['ArrowLeft',s=>s.lx<-.5],['ArrowRight',s=>s.lx>.5],['ArrowUp',s=>s.ly<-.5],['ArrowDown',s=>s.ly>.5]];
+const PADST={k:{},raf:0};
+function padKey(type,key,code){try{const t=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)?document.activeElement:document.body;t.dispatchEvent(new KeyboardEvent(type,{key,code,bubbles:true,cancelable:true}))}catch(e){}}
+function padOwnGame(){try{if(SHS.on)return true}catch(e){}try{if(window.LEOCRAFT&&LEOCRAFT.active&&LEOCRAFT.active())return true}catch(e){}return false}
+function padOtherGame(){let on=false;try{on=on||GJS.on}catch(e){}try{on=on||MG.on}catch(e){}try{on=on||MP.on}catch(e){}try{on=on||(TAB==='drop'&&FUN.game==='coder'&&!!CODER.run)}catch(e){}return on}
+function padLoop(){if(PADST.raf)return;const tick=()=>{PADST.raf=0;if(!padGet()){for(const c in PADST.k)if(PADST.k[c]){PADST.k[c]=0;padKey('keyup',c===' '?' ':c,c==='Space'?'Space':c)}return}
+    PADST.raf=requestAnimationFrame(tick);if(padOwnGame()||!padOtherGame()){padRead('gen');return}const s=padRead('gen');if(!s)return;
+    const want={};for(const [i,key,code] of PADK)if(s.b[i])want[code]=key;for(const [k,f] of PADA)if(f(s))want[k]=k;
+    for(const code in want)if(!PADST.k[code]){PADST.k[code]=1;padKey('keydown',want[code],code)}
+    for(const code in PADST.k)if(PADST.k[code]&&!(code in want)){PADST.k[code]=0;padKey('keyup',code==='Space'?' ':code,code)}};
+  PADST.raf=requestAnimationFrame(tick)}
+setTimeout(()=>{if(padGet())padLoop()},1500);
+try{window.__padT={padLoop,padRead,aaLevel,get st(){return PADST}}}catch(e){}
 
 /* ---------- stickers: an original pigeon, «Гуля» ---------- */
 const heart=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 5C0-1 9-3 10 3 11-3 20-1 20 5 20 12 10 18 10 18S0 12 0 5z" fill="${c}"/>`;
@@ -3881,7 +3913,7 @@ function step(G,dt){if(G.over)return;G.t+=dt;
   if(G.mode==='bomb')stepBomb(G,dt);
   else{if(G.t>=G.time){endGame(G);return}for(const p of G.players){if(p.gone)continue;if(!p.alive){if((p.rt-=dt)<=0)spawn(G,p);continue}stepPlayer(G,p,dt,false)}}
   for(const t of G.tracers)t.life-=dt;G.tracers=G.tracers.filter(t=>t.life>0);if(G.sfx.length>60)G.sfx.splice(0,G.sfx.length-60)}
-return {TICK,EYE,PH,get MAP(){return MAP||(MAP=makeMap('arena'))},TEAM_COL,BOMB,newGame,addPlayer,spawn,step,fwd,buy,bestW,setMap,setTeam,startRound,canBuy,navPath,makeMap}})();
+return {los,enemyOf,TICK,EYE,PH,get MAP(){return MAP||(MAP=makeMap('arena'))},TEAM_COL,BOMB,newGame,addPlayer,spawn,step,fwd,buy,bestW,setMap,setTeam,startRound,canBuy,navPath,makeMap}})();
 
 var MAP_NAMES={arena:'Арена',gates:'Песчаные ворота',oasis:'Оазис',fort:'Каменный форт',docks:'Порт',villa:'Вилла'};
 var TEAM_NAME={r:'Террористы',b:'Спецназ'},TEAM_SHORT={r:'Т',b:'КТ'};
@@ -3993,16 +4025,33 @@ function shClose(){if(SHS.on&&SHS.net==='host'&&SHS.G&&!SHS.G.over){SHS.G.over=t
 function shLockReq(){lockReq($('#shc'))}
 function shResize(){const c=$('#shc');if(!c)return;SHS.dpr=Math.min(1.5,devicePixelRatio||1);c.width=c.clientWidth*SHS.dpr;c.height=c.clientHeight*SHS.dpr}
 addEventListener('resize',()=>{if(SHS.on)shResize()});
-function shInput(){const me=SHS.me,k=SHS.keys,i=me.inp;if(SHS.paused){i.mx=i.mz=0;i.fire=i.jump=false;return}
+/* помощь в прицеливании: возле противника прицел замедляется, а при движении/стрельбе слегка доводится к цели */
+function shAimAssist(me,dt,pull,slowOnly){const lv=aaLevel();if(!lv||!SHS.G)return 1;const G=SHS.G,f=LS3.fwd(me.yaw,me.pitch),ey=me.y+LS3.EYE;let best=null,ba=9;
+  for(const p of G.players){if(p===me||!p.alive||p.gone||!LS3.enemyOf(G,me,p))continue;const dx=p.x-me.x,dy=p.y+1.2-ey,dz=p.z-me.z,L=Math.hypot(dx,dy,dz);if(L<.5||L>70)continue;
+    const a=Math.acos(Math.max(-1,Math.min(1,(f[0]*dx+f[1]*dy+f[2]*dz)/L))),win=Math.atan(.5/L)*(lv===2?3.2:2.3)+.025;if(a<win&&a<ba){try{if(!LS3.los(me,p))continue}catch(e){continue}best={dx,dy,dz,L};ba=a}}
+  if(!best)return 1;if(pull>0&&!slowOnly){const ty=Math.atan2(best.dx,-best.dz),tp=Math.asin(best.dy/best.L);let d=ty-me.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));
+    const k=Math.min(1,dt*(lv===2?2.6:1.5)*pull);me.yaw+=d*k;me.pitch=Math.max(-1.45,Math.min(1.45,me.pitch+(tp-me.pitch)*k*.7))}
+  return lv===2?.45:.65}
+function shPad(me,i){const s=padRead('sh');if(!s)return;const now=performance.now(),dt=Math.min(.05,(now-(SHS.padT||now))/1000);SHS.padT=now;
+  if(s.dn(9)&&!SHS.G.over){shTogglePause();return}if(SHS.paused){if(s.dn(0)||s.dn(1))shTogglePause(false);return}
+  if(s.dn(12)){shShop();return}if(!$('#shShop').hidden){if(s.dn(1))$('#shShop').hidden=true;return}
+  if(s.lx||s.ly){i.mx=s.lx;i.mz=-s.ly}if(s.b[0])i.jump=true;if(s.rt>.35)i.fire=true;if(s.lt>.35)i.scope=true;if(s.b[2])i.reload=true;if(s.b[1])i.use=true;
+  const own=WORDER.filter(k=>me.wp&&me.wp[k]),ci=own.indexOf(me.cur);if(own.length&&(s.dn(3)||s.dn(5)))SHS.swReq=own[(ci+1)%own.length];if(own.length&&s.dn(4))SHS.swReq=own[(ci+own.length-1)%own.length];
+  const sens=Number(LS.get('padSens',1))||1,cv=v=>v*Math.abs(v),zoom=i.scope?.45:1;let rx=cv(s.rx),ry=cv(s.ry);const mag=Math.hypot(s.rx,s.ry);
+  const slow=shAimAssist(me,dt,mag>.08||i.fire?1:0,false);me.yaw+=rx*3.4*sens*zoom*slow*dt;me.pitch=Math.max(-1.45,Math.min(1.45,me.pitch-ry*2.4*sens*zoom*slow*dt))}
+function shInput(){const me=SHS.me,k=SHS.keys,i=me.inp;if(SHS.paused){i.mx=i.mz=0;i.fire=i.jump=false;if(padGet())shPad(me,i);return}
   let mx=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0),mz=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0);
   if(SHS.joy){mx=SHS.joy.dx;mz=-SHS.joy.dy}i.mx=mx;i.mz=mz;i.jump=!!(k.Space||SHS.tJump);i.fire=!!(SHS.mouse||SHS.tFire);i.reload=!!(k.KeyR||SHS.tReload);i.scope=!!(SHS.mouseR||SHS.tScope);i.use=!!(k.KeyE||SHS.tUse);
+  if(padGet())shPad(me,i);
+  else if(touchUI()&&!SHS.paused){const now=performance.now(),dt=Math.min(.05,(now-(SHS.tAaT||now))/1000);SHS.tAaT=now;if(SHS.tFire||now-(SHS.tLookT||0)<160)shAimAssist(me,dt,.6,false)}
   if(SHS.swReq){i.sw=SHS.swReq;SHS.swReq=null}}
 function shLoop(now){if(!SHS.on)return;SHS.raf=requestAnimationFrame(shLoop);const dt=Math.min(.1,(now-SHS.last)/1000);SHS.last=now;const G=SHS.G,me=SHS.me;
+  if(SHS.paused&&!SHS.net&&me&&padGet())shPad(me,me.inp);
   if(SHS.net==='client'){shInput();netClientTick(dt)}
   else if((!SHS.paused||SHS.net)&&!G.over&&!document.hidden){shInput();SHS.acc+=dt;let n=0;const hp0=me.hp,k0=me.kills;
     while(SHS.acc>=LS3.TICK&&n<8){SHS.acc-=LS3.TICK;n++;LS3.step(G,LS3.TICK);me.inp.jump=false;
-      if(me.lastShotHit){SHS.hitT=.15;SHS.hitHead=me.lastShotHit.head;me.lastShotHit=null;shBeep(SHS.hitHead?1500:1100,.03,.03)}}
-    if(me.hp<hp0&&me.alive)SHS.hurt=.4;if(me.kills>k0)shBeep(1600,.08,.05);if(G.sfx.length){const ev=G.sfx.splice(0);for(const e of ev)shPlay(e);if(SHS.net==='host'){NET.sfxQ=NET.sfxQ||[];NET.sfxQ.push(...ev);if(NET.sfxQ.length>40)NET.sfxQ.splice(0,NET.sfxQ.length-40)}}if(SHS.net==='host')netHostTick(dt)}
+      if(me.lastShotHit){SHS.hitT=.15;SHS.hitHead=me.lastShotHit.head;me.lastShotHit=null;shBeep(SHS.hitHead?1500:1100,.03,.03);if(padActive())padRumble(50,.1,SHS.hitHead?.7:.4)}}
+    if(me.hp<hp0&&me.alive){SHS.hurt=.4;if(padActive())padRumble(140,.6,.3)}if(me.kills>k0)shBeep(1600,.08,.05);if(G.sfx.length){const ev=G.sfx.splice(0);for(const e of ev)shPlay(e);if(SHS.net==='host'){NET.sfxQ=NET.sfxQ||[];NET.sfxQ.push(...ev);if(NET.sfxQ.length>40)NET.sfxQ.splice(0,NET.sfxQ.length-40)}}if(SHS.net==='host')netHostTick(dt)}
   if(SHS.net==='client'){if(me.hp<(SHS.hp0==null?100:SHS.hp0)&&me.alive)SHS.hurt=.4;SHS.hp0=me.hp}
   if(SHS.net==='host'&&G.over&&!SHS.ended){SHS.ended=true;netHostEnd(G)}
   SHS.hurt=Math.max(0,SHS.hurt-dt);SHS.hitT=Math.max(0,SHS.hitT-dt);
@@ -4080,7 +4129,7 @@ function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;if(SHS.net&&SHS.pause
    <button type="button" class="shbtn shscp" data-t="scope" data-lay="scope" hidden>🔭</button><button type="button" class="shbtn shuse" data-t="use" data-lay="use" hidden>💣</button><div class="shround" id="shRound" hidden></div><div class="shprog" id="shProg" hidden><i></i><span></span></div><button type="button" class="shbtn shbuy" data-t="buy" data-lay="buy">🛒</button>
    <div class="shws" id="shWs" data-lay="ws"></div><div class="shmoney" id="shMoney"></div><div class="shshop" id="shShop" hidden></div><div class="shlay" id="shLay" hidden></div>
    <button type="button" class="shrot" id="shRot" hidden><b>📱↻</b>Нажмите, чтобы повернуть экран</button>
-   <div class="shpause" id="shPause" hidden><b>Пауза</b><div class="dbtn"><button type="button" class="btn" data-sha="resume">Продолжить</button><button type="button" class="btn kwb" data-sha="exit">Выйти</button></div>${touchUI()?oriBtnHTML()+'<button type="button" class="btn kwb" data-sha="layout" style="width:100%;margin-top:8px">✥ Расположение кнопок</button>':''}</div><div class="shend gjmsg" id="shEnd" hidden></div>`;
+   <div class="shpause" id="shPause" hidden><b>Пауза</b><div class="dbtn"><button type="button" class="btn" data-sha="resume">Продолжить</button><button type="button" class="btn kwb" data-sha="exit">Выйти</button></div><button type="button" class="btn kwb" data-sha="aa" style="width:100%;margin-top:8px">🎯 Помощь в прицеливании: ${aaName(aaLevel())}</button>${touchUI()?oriBtnHTML()+'<button type="button" class="btn kwb" data-sha="layout" style="width:100%;margin-top:8px">✥ Расположение кнопок</button>':''}</div><div class="shend gjmsg" id="shEnd" hidden></div>`;
   document.body.appendChild(v);const c=v.querySelector('#shc');
   addEventListener('keydown',e=>{if(!SHS.on)return;if(e.code==='Escape'){if(!$('#shShop').hidden){$('#shShop').hidden=true;return}if(!SHS.G.over)shTogglePause();return}
     if(e.code==='KeyB'){shShop();return}const me=SHS.me;if(me&&me.wp){const map={Digit1:['akr','m4','awm','xm','nova'],Digit2:['glock','usp','deagle'],Digit3:['knife'],Digit4:['zeus'],KeyQ:null};const l=map[e.code];if(l){const k=l.find(x=>me.wp[x]);if(k)SHS.swReq=k}}if(['Space','Tab','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();SHS.keys[e.code]=true});
@@ -4101,13 +4150,13 @@ function shTogglePause(p){SHS.paused=p==null?!SHS.paused:p;if(SHS.net&&SHS.pause
     if(e.clientX<innerWidth*.45){const r=joy.getBoundingClientRect();T[e.pointerId]={joy:true,cx:r.left+r.width/2,cy:r.top+r.height/2};SHS.joy={dx:0,dy:0};joyMove(e)}
     else T[e.pointerId]={look:true,x:e.clientX,y:e.clientY}},{passive:false});
   function joyMove(e){const t=T[e.pointerId];let dx=(e.clientX-t.cx)/50,dy=(e.clientY-t.cy)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}SHS.joy={dx,dy};knob.style.transform=`translate(${dx*40}px,${dy*40}px)`}
-  v.addEventListener('pointermove',e=>{const t=T[e.pointerId];if(!t)return;e.preventDefault();if(t.joy)joyMove(e);else if(t.look||t.btn==='fire'){const me=SHS.me;me.yaw+=(e.clientX-t.x)*0.006;me.pitch=Math.max(-1.45,Math.min(1.45,me.pitch-(e.clientY-t.y)*0.006));t.x=e.clientX;t.y=e.clientY}},{passive:false});
+  v.addEventListener('pointermove',e=>{const t=T[e.pointerId];if(!t)return;e.preventDefault();if(t.joy)joyMove(e);else if(t.look||t.btn==='fire'){const me=SHS.me,sl=shAimAssist(me,0,0,true);SHS.tLookT=performance.now();me.yaw+=(e.clientX-t.x)*0.006*sl;me.pitch=Math.max(-1.45,Math.min(1.45,me.pitch-(e.clientY-t.y)*0.006*sl));t.x=e.clientX;t.y=e.clientY}},{passive:false});
   const up=e=>{const t=T[e.pointerId];if(!t)return;delete T[e.pointerId];if(t.joy){SHS.joy=null;knob.style.transform=''}if(t.btn){t.el.classList.remove('on');if(t.btn==='fire')SHS.tFire=false;if(t.btn==='use')SHS.tUse=false;if(t.btn==='jump')SHS.tJump=false;if(t.btn==='reload')SHS.tReload=false}};
   v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
   v.querySelector('#shRot').addEventListener('click',e=>{e.stopPropagation();shOrient(true)});
   v.querySelector('#shQ').onclick=()=>{if(!SHS.G.over)shTogglePause()};v.querySelector('#shBB').onclick=()=>{SHS.tBoard=!SHS.tBoard};
   v.addEventListener('click',e=>{const wb=e.target.closest('[data-wbuy]');if(wb){shBuy(wb.dataset.wbuy);return}if(e.target.closest('[data-shopx]')){$('#shShop').hidden=true;return}const lb=e.target.closest('[data-lay2]');if(lb){layAct(lb.dataset.lay2);return}
-    const b=e.target.closest('[data-sha]');if(!b)return;const a=b.dataset.sha;if(a==='layout'){layEdit();return}if(a==='exit'){const n=SHS.net;shClose();if(n==='client'&&NET.id===null){}}else if(a==='again')shStart();else if(a==='resume'){shTogglePause(false);if(!touchUI())shLockReq()}});
+    const b=e.target.closest('[data-sha]');if(!b)return;const a=b.dataset.sha;if(a==='aa'){const n=(aaLevel()+2)%3;LS.set('aimA',n);b.textContent='🎯 Помощь в прицеливании: '+aaName(n);toast(n?'Помощь в прицеливании работает с геймпадом и сенсором, на мышь не действует':'Помощь в прицеливании выключена');return}if(a==='layout'){layEdit();return}if(a==='exit'){const n=SHS.net;shClose();if(n==='client'&&NET.id===null){}}else if(a==='again')shStart();else if(a==='resume'){shTogglePause(false);if(!touchUI())shLockReq()}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&SHS.on&&!SHS.G.over)shTogglePause(true)})})();
 
 /* горизонтальный экран на телефоне: полноэкранный режим + поворот (где браузер позволяет) */
@@ -5366,7 +5415,16 @@ function drawPlayerModel(o){const parts=[];const sk=[.95,.78,.62],sh=[.2,.6,.9],
   if(o.el)eBox(-.3,.6,.14,.3,1.4,.3,[.55,.55,.7]);R.gl.uniform1f(R.PE.u.uB,lightAt(o.x,o.y+1,o.z));eFlush(M4.trs(o.x,o.y,o.z,o.yaw,0,1),false,o.hurt?[1,.5,.5,1]:[1,1,1,1])}
 /* ---- главный кадр ---- */
 let last=0;
-function frame(now){if(!G)return;R.raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;R.ft+=dt;R.frames++;if(R.ft>1){R.fps=R.frames;R.frames=0;R.ft=0}
+/* геймпад: левый стик — ходьба, правый — обзор, A — прыжок, B — красться, RT — ломать, LT — ставить/использовать, LB/RB — слот, Y — инвентарь, X — выбросить, Start — меню, L3 — бег */
+function padTick(dt){if(typeof padRead!=='function')return;const s=padRead('lc');if(!s){if(R.padMv){R.padMv=0;UI.mv.x=UI.mv.z=0}return}const p=G.p;
+  if(UI.screen){if(s.dn(1)||s.dn(3))closeScreen();return}if(UI.menu){if(s.dn(9)||s.dn(1))menuAct('resume');return}if(p.dead||UI.loading)return;
+  if(s.lx||s.ly){UI.mv.x=s.lx;UI.mv.z=s.ly;R.padMv=1}else if(R.padMv){R.padMv=0;UI.mv.x=UI.mv.z=0}
+  const k=.0025*(SETS.sens||1)*900*dt,cv=v=>v*Math.abs(v);if(s.rx||s.ry){p.yaw-=cv(s.rx)*k*1.5;p.pitch=Math.max(-1.55,Math.min(1.55,p.pitch-cv(s.ry)*k))}
+  if(s.dn(0))UI.keys.Space=true;if(s.up(0))UI.keys.Space=false;if(s.dn(1))UI.keys.ShiftLeft=true;if(s.up(1))UI.keys.ShiftLeft=false;
+  if(s.rt>.35)UI.mouseL=true;else if(R.padL)UI.mouseL=false;R.padL=s.rt>.35;
+  if(s.lt>.35&&!R.padR){useAction();R.padUseT=0}else if(s.lt>.35){R.padUseT=(R.padUseT||0)+dt;if(R.padUseT>.3){R.padUseT=.1;useAction()}}R.padR=s.lt>.35;
+  if(s.dn(4)){p.sel=(p.sel+8)%9;hudUpdate()}if(s.dn(5)){p.sel=(p.sel+1)%9;hudUpdate()}if(s.dn(3)){openScreen('inv');UI.keys={}}if(s.dn(2))dropHeld(false);if(s.dn(9))openMenu();if(s.dn(10))p.sprint=!p.sprint}
+function frame(now){if(!G)return;R.raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;try{padTick(dt)}catch(e){}R.ft+=dt;R.frames++;if(R.ft>1){R.fps=R.frames;R.frames=0;R.ft=0}
   const paused=UI.menu||UI.screen&&false;const pending=chunkWork(UI.loading?40:7);
   if(UI.loading){const w=W_(),p=G.p;const ok=w.chunks.has((Math.floor(p.x)>>4)+','+(Math.floor(p.z)>>4))&&R.meshes.has((Math.floor(p.x)>>4)+','+(Math.floor(p.z)>>4));UI.loading.querySelector('small').textContent=`Генерация мира… ${w.chunks.size} чанков`;if(ok&&(pending<4||now-UI.lt>6000)){UI.loading.remove();UI.loading=null;settle()}render(0);return}
   if(!UI.menu||R.net){tick(dt)}render(dt)}
@@ -5542,7 +5600,7 @@ function useAction(){if(!G||G.p.dead||UI.screen||UI.menu)return;const tg=target(
 function saveGame(){if(!OPT||OPT.noSave)return;if(R.net&&!R.net.host)return;const p={...G.p};delete p._dt;const s={v:1,seed:G.seed,mode:G.mode,time:G.time,weather:G.weather,dim:G.dim,p,chests:G.chests,furn:G.furn,edits:G.edits,ws:G.worldSpawn};
   if(!LCS.set('w:'+OPT.id,s)){msg('⚠️ Не хватает места для сохранения мира');}const L=LCS.get('worlds',[]);const it=L.find(x=>x.id===OPT.id);if(it){it.at=Date.now();LCS.set('worlds',L)}}
 /* ---- публичное API ---- */
-const LC={open(host,o){OPT=o;if(ATL&&ATL.modded)ATL=null;ATL=ATL||buildAtlas();buildIcons();const save=o.save||null;G=makeGame(o.seed,o.mode||'survival',save);buildDOM(host);
+const LC={active(){return !!G},open(host,o){OPT=o;if(ATL&&ATL.modded)ATL=null;ATL=ATL||buildAtlas();buildIcons();const save=o.save||null;G=makeGame(o.seed,o.mode||'survival',save);buildDOM(host);
     try{initGL()}catch(e){UI.root.remove();G=null;throw e}
     if(o.net)R.net=o.net;if(save&&save.p){}else if(o.mode==='creative'){}else{}
     uiInput();bindInput();hudUpdate();UI.loading=el('div','lc-load',`<b>Лео Крафт</b><small>Генерация мира…</small>`);UI.lt=performance.now();UI.root.appendChild(UI.loading);
