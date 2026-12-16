@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-HlKs7Q2fwG578IrLSoPC9rCooPZlmsLDL93QvUOmMgQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-DYV6qZx6uJZ0eciLGM0aT7pwADCRuj0KIHQT9uXAlXE=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -225,7 +225,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <div class="sbody">
       <div class="stats" id="aStats"></div>
       <div class="sec">
-        <div class="seg" id="aTabs"><button data-t="sus">Сигналы</button><button data-t="ppl" class="on">Люди</button><button data-t="grp">Группы</button><button data-t="chk">Переписки</button><button data-t="drop">Дроп</button></div>
+        <div class="seg" id="aTabs"><button data-t="sus">Сигналы</button><button data-t="ppl" class="on">Люди</button><button data-t="grp">Группы</button><button data-t="chk">Переписки</button><button data-t="drop">Дроп</button><button data-t="pay">Оплаты</button></div>
         <label class="gsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="aq" type="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск в админ-панели"></label>
         <div class="alist" id="aList"></div>
       </div>
@@ -289,7 +289,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .pdl{display:grid;gap:6px;margin:4px 0}.pdr{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--hov)}.pdr b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--mute)}.pdr.ok b{background:#2fbf5b}.pdr.bad b{background:var(--red)}.pdr span{flex:1;font-size:14.5px}.pdr small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.pdr.bad small{color:var(--ink)}
 .coin{display:inline-grid;place-items:center;width:1.15em;height:1.15em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c542 45%,#c8901a);color:#7a4d00;font-size:.72em;font-weight:900;margin-right:.3em;vertical-align:-.12em;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.5),0 1px 2px rgb(0 0 0/.25)}
 .npx{display:inline-block;font-size:.68em;font-weight:800;letter-spacing:.04em;padding:1px 5px;border-radius:6px;margin-right:5px;vertical-align:.12em;color:#fff;background:linear-gradient(135deg,#3a3f47,#7c838e);line-height:1.35}
-.dcoins{display:flex;align-items:center;font-weight:800;font-size:18px;background:var(--side);padding:6px 12px;border-radius:18px}
+.dcoins{display:flex;align-items:center;font-weight:800;font-size:18px;background:var(--side);padding:6px 12px;border-radius:18px}button.dcoins{border:0;color:inherit;font-family:inherit;cursor:pointer}button.dcoins::after{content:'＋';margin-left:6px;font-size:14px;opacity:.7}
 .seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}.msbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 14px 10px}.msbar span{font-weight:700;min-width:70px}.msbar .btn{height:40px;padding:0 14px;font-size:20px}.msbar .btn.on{background:var(--acc);color:var(--accink)}
 .msw{display:flex;justify-content:center;margin:0 6px 10px;overflow:auto}.msg{display:grid;gap:2px;--msz:30px}.msc{width:var(--msz);height:var(--msz);border-radius:5px;background:linear-gradient(180deg,#c9d3e3,#9fb0c8);font:700 calc(var(--msz)*.52) system-ui;color:#333;padding:0;display:grid;place-items:center;box-shadow:inset 0 -2px 0 rgb(0 0 0/.15);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .msc.o{background:var(--side);box-shadow:none}.msc.f{background:linear-gradient(180deg,#ffe1a8,#f7b955)}.msc.boom{background:#ff5a5a}.msc.n1{color:#1f6feb}.msc.n2{color:#1a8f3a}.msc.n3{color:#d92d2d}.msc.n4{color:#5b2bc4}.msc.n5{color:#a0521d}.msc.n6{color:#138a8a}.msc.n7{color:#222}.msc.n8{color:#777}
@@ -1234,7 +1234,7 @@ const visible=c=>!(isDM(c)||c.type==='saved'||c.type==='ai')||(Array.isArray(c.m
 function h53(str){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);a=Math.imul(a^ch,2654435761);b=Math.imul(b^ch,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0')}
 const dmId=(a,b)=>'dm-'+h53([a,b].sort().join('|'));
 const online=id=>!hidSeen(id)&&others().some(p=>p.by===id);
-const PERMS=[['reports','Видеть сигналы о мошенничестве'],['mute','Запрещать писать'],['ban','Блокировать'],['profile','Менять имена и фото'],['delete','Удалять сообщения'],['drop','Лео дроп: статистика, выдача койнов и вещей'],['groups','Управлять группами']];
+const PERMS=[['reports','Видеть сигналы о мошенничестве'],['mute','Запрещать писать'],['ban','Блокировать'],['profile','Менять имена и фото'],['delete','Удалять сообщения'],['drop','Лео дроп: статистика, выдача койнов и вещей'],['groups','Управлять группами'],['pay','Покупки койнов: подтверждать оплату, реквизиты']];
 const isAdm=id=>!!id&&(id===S.adm.owner||!!(S.adm.admins&&S.adm.admins[id]&&S.adm.admins[id].on));
 const canA=p=>S.mode==='cloud'&&(S.isOwner||(isAdm(S.me)&&!!((S.adm.admins[S.me]||{}).perms||{})[p]));
 const adminUI=()=>S.mode==='cloud'&&(S.isOwner||isAdm(S.me));
@@ -2245,7 +2245,7 @@ function applyAdminUI(){const a=adminUI();$('#admItem').hidden=!a;$('#adm').hidd
       S.reports=r;adminBadge();if(TAB==='adm')renderAdmin()});
     unsubHand=api.handled(d=>{S.handled=d.ids&&typeof d.ids==='object'?d.ids:{};adminBadge();if(TAB==='adm')renderAdmin()})}
   if(!want&&unsubRep){unsubRep();unsubRep=null;if(unsubHand)unsubHand();unsubHand=null;S.reports={}}
-  adminBadge()}
+  adminBadge();try{paySub()}catch(e){}}
 function sigList(){const m={...S.scan,...S.reports};return Object.values(m).sort((a,b)=>(!!S.handled[a.id]-!!S.handled[b.id])||(b.at-a.at))}
 function adminBadge(){const n=canA('reports')?Object.values({...S.scan,...S.reports}).filter(x=>!S.handled[x.id]).length:0;const t=n?(n>99?'99+':String(n)):'';const el=$('#tbAdm');if(el&&el.textContent!==t)el.textContent=t}
 const chatLabel=id=>{const c=S.chats.find(x=>x.id===id)||S.chatMap[id];if(!c)return 'Чат';return isDM(c)?'Личка: '+(Array.isArray(c.members)?c.members.map(nm).join(' и '):''):(c.name||'Без названия')};
@@ -2253,13 +2253,14 @@ async function wa(p){try{return await p}catch(e){toast(S.isOwner?'Не полу�
 function renderAdmin(){
   const ppl=allPeople();resolve(ppl);const grp=S.chats.filter(c=>!isDM(c));const on=new Set(others().map(p=>p.by)).size;
   const nb=ppl.filter(banned).length,sig=sigList(),ns=sig.filter(x=>!S.handled[x.id]).length;
-  const okT={sus:canA('reports'),ppl:true,grp:canA('groups'),chk:canA('reports'),drop:canA('drop')};if(!okT[S.aTab])S.aTab='ppl';
+  const okT={sus:canA('reports'),ppl:true,grp:canA('groups'),chk:canA('reports'),drop:canA('drop'),pay:canA('pay')&&!!window.LEO_SITE};if(!okT[S.aTab])S.aTab='ppl';
   $('#aStats').innerHTML=[[ppl.length,'людей'],[on,'в сети'],[nb,'в бане'],[canA('reports')?ns:'—','новых сигналов']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
   document.querySelectorAll('#aTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===S.aTab);b.hidden=!okT[b.dataset.t]});
   $('#aTabs').style.gridTemplateColumns=`repeat(${Object.values(okT).filter(Boolean).length},minmax(0,1fr))`;
   const noEd=!S.isOwner&&!S.canEdit?`<div class="warn glass" style="margin-bottom:10px">${IWARN}<span><b>Ваши действия не сохранятся.</b> Чтобы права админа работали, владелец должен выдать вам доступ «Редактор» в меню «Поделиться».</span></div>`:'';
   const q=$('#aq').value.trim().toLowerCase();let h;
   if(S.aTab==='drop')h=adDropHTML();
+  else if(S.aTab==='pay')h=payAdmHTML();
   else if(S.aTab==='chk')h=chkListHTML(q);
   else if(S.aTab==='sus'){const l=sig.filter(x=>!q||nm(x.author).toLowerCase().includes(q)||x.text.toLowerCase().includes(q));
     h=`<button class="btn" id="susRun" style="width:100%;margin-bottom:10px"${S.susBusy?' disabled':''}>${S.susBusy?'Проверяем…':'Проверить все чаты'}</button><button class="btn kwb" data-kw="1">Свои фразы антимошенника · ${advWords().length}</button>`+
@@ -2334,7 +2335,7 @@ $('#afile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 $('#admX').onclick=()=>setTab('chats');
 $('#aTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.aTab=b.dataset.t;if(b.dataset.t==='chk'&&!S.allCBusy)S.allC=null;renderAdmin()}});
 $('#aq').addEventListener('input',renderAdmin);
-$('#aList').addEventListener('click',e=>{const r=e.target.closest('[data-u]'),g=e.target.closest('[data-g]'),rr=e.target.closest('[data-r]');if(r)openPerson(r.dataset.u);if(g)openGroup(g.dataset.g);
+$('#aList').addEventListener('click',e=>{const pya=e.target.closest('[data-pya]');if(pya){payAdmAct(pya.dataset.pya);return}const r=e.target.closest('[data-u]'),g=e.target.closest('[data-g]'),rr=e.target.closest('[data-r]');if(r)openPerson(r.dataset.u);if(g)openGroup(g.dataset.g);
   if(e.target.closest('#susRun'))scanSus();if(rr)openReport(rr.dataset.r);const kk=e.target.closest('[data-k]');if(kk)openCheck(kk.dataset.k);const ad=e.target.closest('[data-ad]');if(ad)adAct(ad.dataset.ad);if(e.target.closest('[data-kw]'))openWords()});
 async function scanSus(){if(S.susBusy)return;S.susBusy=true;renderAdmin();const out={};
   let chats=[];try{chats=await api.allChats()}catch(e){chats=S.chats}for(const c of chats)S.chatMap[c.id]=c;
@@ -3129,8 +3130,9 @@ function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const
     <div class="dlist">${cs.items.slice().sort((a,b)=>a[1]-b[1]).map(([it,w])=>{const r=rarity(cs,it);return `<div class="dli r-${r[0]}">${itemArt(it)}<span><b>${esc(itemLabel(it))}</b><small>${r[1]} · ${(w/tot*100).toFixed(w/tot<.1?1:0)}%</small></span></div>`}).join('')}</div>
     <button type="button" class="btn" data-a="go" style="width:100%;margin-top:12px"${coins<cs.price?' disabled':''}>Открыть за ${COIN}${cs.price}</button>${coins<cs.price?`<p class="mute sm" style="text-align:center;margin-top:6px">Не хватает ${coinFmt(cs.price-coins)} койнов</p>`:''}`,
   a=>{if(a==='go'){sheetClose();openCase(cs)}})}
-{const pg=document.createElement('section');pg.className='page';pg.id='drop';pg.innerHTML=`<div class="vh"><h2>Веселье</h2><span class="dcoins" id="dCoins">${COIN}…</span></div><div class="fcubes" id="fseg"><button type="button" class="fcube" data-fs="drop"><i>🎁</i><b>Лео дроп</b></button><button type="button" class="fcube" data-fs="games"><i>🎮</i><b>Игры<span id="gaLock"></span></b></button></div><div class="sbody" id="dropB"></div>`;
+{const pg=document.createElement('section');pg.className='page';pg.id='drop';pg.innerHTML=`<div class="vh"><h2>Веселье</h2><button type="button" class="dcoins" id="dCoins" aria-label="Купить койны">${COIN}…</button></div><div class="fcubes" id="fseg"><button type="button" class="fcube" data-fs="drop"><i>🎁</i><b>Лео дроп</b></button><button type="button" class="fcube" data-fs="games"><i>🎮</i><b>Игры<span id="gaLock"></span></b></button></div><div class="sbody" id="dropB"></div>`;
   const pp=$('#vPeople');pp.parentNode.insertBefore(pg,pp.nextSibling);
+  pg.querySelector('#dCoins').addEventListener('click',()=>coinShop());
   const b=document.createElement('button');b.dataset.tab='drop';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 6h18v3H3zM12 6v14"/><path d="M12 6c-1.5-3-5-3-5-.5S10 6 12 6zM12 6c1.5-3 5-3 5-.5S14 6 12 6z"/></svg>Веселье<span class="tb" id="tbDrop"></span>';
   const pb=document.querySelector('#tabbar [data-tab=people]');pb.parentNode.insertBefore(b,pb.nextSibling);
   const sp=document.createElement('div');sp.className='ov dspin';sp.id='dspin';sp.hidden=true;document.body.appendChild(sp);
@@ -5746,10 +5748,10 @@ function gaBadge(){if(adminUI())return '';const t=gaUntil();return t>Date.now()?
 function renderGamesLock(el){const coins=Math.floor(Number(W.d&&W.d.coins)||0);
   const h=`<div class="sec" style="text-align:center"><div style="font-size:46px">🔒</div><h3 style="margin:6px 0">Игры закрыты</h3><p class="mute sm">Лео Крафт, Лео Страйк и Geometry Jump откроются после покупки доступа. Лео дроп, кликер и батлы работают без него.</p></div>
   <div class="sec"><h3>За койны · у вас ${COIN}${coins}</h3>${GA_PLANS.map(([k,n,,pr])=>`<button type="button" class="arow" data-ga="buy:${k}"${coins<pr?' style="opacity:.55"':''}><span class="ai"><b>${n}</b><small>${coins<pr?'не хватает '+(pr-coins)+' койнов':'нажмите, чтобы купить'}</small></span><b style="white-space:nowrap">${COIN}${pr}</b></button>`).join('')}</div>
-  <div class="sec"><h3>За реальные деньги</h3><button type="button" class="btn" data-ga="donate" style="width:100%">💳 Купить доступ</button><p class="mute sm" style="margin-top:6px">Доступ также может выдать администратор.</p></div>`;
+  ${payBlocked()?'':`<div class="sec"><h3>За реальные деньги</h3><button type="button" class="btn" data-ga="donate" style="width:100%">💳 Купить доступ или койны</button><p class="mute sm" style="margin-top:6px">Доступ также может выдать администратор.</p></div>`}`;
   if(h!==dropHTML)el.innerHTML=dropHTML=h}
 async function gaAct(k){const [a,v]=k.split(':');
-  if(a==='donate'){sheet(`<h3 class="gsh2">💳 Покупка за деньги</h3><p class="mute sm">Оплата картой скоро появится. Пока доступ можно купить за койны или попросить у администратора.</p>${GA_PLANS.map(([k2,n])=>SRW('soon','🎮',n,'оплата скоро будет доступна')).join('')}${S.adm&&S.adm.owner&&S.adm.owner!==S.me?SRW('owner','✉️','Написать администратору',''):''}`,async x=>{if(x==='owner'){sheetClose();setTab('chats');openDM(S.adm.owner)}else toast('Оплата появится позже')});return}
+  if(a==='donate'){coinShop();return}if(a==='donate_old'){sheet(`<h3 class="gsh2">💳 Покупка за деньги</h3><p class="mute sm">Оплата картой скоро появится. Пока доступ можно купить за койны или попросить у администратора.</p>${GA_PLANS.map(([k2,n])=>SRW('soon','🎮',n,'оплата скоро будет доступна')).join('')}${S.adm&&S.adm.owner&&S.adm.owner!==S.me?SRW('owner','✉️','Написать администратору',''):''}`,async x=>{if(x==='owner'){sheetClose();setTab('chats');openDM(S.adm.owner)}else toast('Оплата появится позже')});return}
   if(a!=='buy')return;const pl=GA_PLANS.find(x=>x[0]===v);if(!pl||!W.d)return;const [,n,dur,pr]=pl,coins=Number(W.d.coins)||0;
   if(coins<pr){toast('Не хватает '+Math.ceil(pr-coins)+' койнов');return}
   if(!await ask({title:'Открыть игры '+n.toLowerCase()+'?',text:`Спишем ${pr} койнов.${gaUntil()>Date.now()&&dur?' Время добавится к текущему доступу.':''}`,ok:'Купить'}))return;
@@ -7786,6 +7788,74 @@ function spriteEditor(name,src,size){const P=['#000000','#ffffff','#7f7f7f','#c3
   const box=cv.closest('.spred');box.addEventListener('click',e=>{const c=e.target.closest('[data-sc]');if(c){st.c=c.dataset.sc;return}const t=e.target.closest('[data-st]');if(t){if(t.dataset.st==='clr'){st.px.fill('transparent');draw()}else st.tool=t.dataset.st}});
   $('#sprCol').oninput=e=>{st.c=e.target.value};draw()}
 window.__mod={MOD,scan:c=>modScan(c),guard:c=>modGuard(c),start:(g,G)=>modStart(g,G),stop:()=>modStop(),act:k=>mdAct(k),sprites:()=>modSprites()};
+
+/* ---------- магазин койнов: заявка → перевод по реквизитам → админ подтверждает, воркер начисляет одной транзакцией ---------- */
+const PAYP=[
+  {id:'c100',n:'100 койнов',rub:49,ic:'🪙'},
+  {id:'c500',n:'500 койнов + игры на день',rub:199,ic:'💰'},
+  {id:'c1000',n:'1 000 койнов + игры на неделю',rub:349,ic:'💎',tag:'Выгодно!'},
+  {id:'c5000',n:'5 000 койнов + игры на месяц',rub:999,old:2000,ic:'👑',tag:'Спецпредложение!'},
+  {id:'gday',n:'Игры на день',rub:49,ic:'🎮'},
+  {id:'gweek',n:'Игры на неделю',rub:249,ic:'🎮'},
+  {id:'gmonth',n:'Игры на месяц',rub:349,ic:'🎮'},
+  {id:'gforever',n:'Игры навсегда',rub:599,ic:'♾️'}];
+const PAY={mine:[],unsub:null,admUnsub:null,adm:null,cfg:null,seen:LS.get('paySeen',{})};
+const payOn=()=>!!(window.LEO_SITE&&S.mode==='cloud'&&window.firebase&&firebase.firestore);
+const payBlocked=()=>!!schRole();
+const payPk=id=>PAYP.find(p=>p.id===id);
+const payStName=s=>s==='ok'?'✅ Оплачено, начислено':s==='no'?'❌ Отклонено':'⏳ Ожидает подтверждения';
+async function payWorker(body){const C=window.LEO_CONFIG;if(!C||!C.aiUrl||!window.leoAuth)throw new Error('Воркер не настроен');
+  const t=await window.leoAuth.token();const r=await fetch(C.aiUrl.replace(/\/+$/,'')+'/pay',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('ошибка '+r.status));return j}
+/* свои заявки: следим, чтобы сообщить о решении админа */
+function paySub(){if(!payOn()||!S.me)return;if(PAY.uid!==S.me){if(PAY.unsub)PAY.unsub();if(PAY.admUnsub)PAY.admUnsub();PAY.unsub=PAY.admUnsub=null;PAY.mine=[];PAY.adm=null;PAY.uid=S.me}if(PAY.unsub&&(PAY.admUnsub||!canA('pay')))return;if(!PAY.unsub)try{PAY.unsub=firebase.firestore().collection('coinreq').where('uid','==',S.me).onSnapshot(s=>{
+  PAY.mine=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);let ch=false;
+  for(const r of PAY.mine){if(r.st!=='wait'&&PAY.seen[r.id]!==r.st){if(PAY.seen[r.id]!==undefined||Date.now()-(Number(r.done)||0)<7*864e5){const p=payPk(r.pkg);toast(r.st==='ok'?'💰 Оплата подтверждена: '+(p?p.n:'покупка')+' начислено':'❌ Заявка на «'+(p?p.n:'покупку')+'» отклонена'+(r.why?': '+r.why:''))}PAY.seen[r.id]=r.st;ch=true}
+    else if(r.st==='wait'&&PAY.seen[r.id]===undefined){PAY.seen[r.id]='wait';ch=true}}
+  if(ch)LS.set('paySeen',PAY.seen)},()=>{})}catch(e){}
+  if(canA('pay')&&!PAY.admUnsub){try{let first=true;PAY.admUnsub=firebase.firestore().collection('coinreq').where('st','==','wait').onSnapshot(s=>{
+    if(!first)for(const c of s.docChanges())if(c.type==='added'){const r=c.doc.data(),p=payPk(r.pkg);toast('💳 Новая заявка: '+(r.un||'')+' · '+(p?p.rub+' ₽ · '+p.n:''))}first=false;
+    PAY.waitN=s.size;if(TAB==='adm'&&S.aTab==='pay')renderAdmin()},()=>{})}catch(e){}}}
+function coinShop(){if(payBlocked()){toast('На школьных аккаунтах покупки отключены — койны выдаёт учитель');return}
+  if(!payOn()){toast('Покупка койнов работает на сайте Leopulse');return}paySub();
+  const wait=PAY.mine.filter(r=>r.st==='wait');
+  sheet(`<h3 class="gsh2">💳 Магазин койнов</h3><p class="mute sm">Выберите покупку — покажем реквизиты для перевода. Койны и доступ начислятся после проверки оплаты администратором.</p>
+    ${PAYP.map(p=>SRW(p.id,p.ic,p.n,(p.tag?p.tag+' · ':'')+(p.old?p.old+' ₽ → ':'')+p.rub+' ₽')).join('')}
+    ${PAY.mine.length?`<h3 class="gsh2" style="margin-top:14px">Мои заявки</h3>${PAY.mine.slice(0,8).map(r=>{const p=payPk(r.pkg);return SRW('r:'+r.id,r.st==='ok'?'✅':r.st==='no'?'❌':'⏳',(p?p.n:r.pkg)+' · '+(p?p.rub:'?')+' ₽',payStName(r.st)+(r.why?' · '+esc(r.why):''))}).join('')}`:''}`,
+  async k=>{if(k.startsWith('r:')){const r=PAY.mine.find(x=>'r:'+x.id===k);if(r&&r.st==='wait'){sheetClose();payShowReq(r)}return}
+    const p=payPk(k);if(!p)return;if(wait.length>=3){toast('У вас уже 3 заявки ждут проверки — дождитесь решения');return}sheetClose();payCreate(p)})}
+async function payCfg(){try{const x=await firebase.firestore().doc('paycfg/main').get();PAY.cfg=x.exists?x.data():{}}catch(e){PAY.cfg=PAY.cfg||{}}return PAY.cfg}
+async function payCreate(p){if(!await ask({title:'Купить «'+p.n+'» за '+p.rub+' ₽?',text:'Создадим заявку и покажем реквизиты для перевода. После перевода администратор проверит оплату и начислит покупку.',ok:'Продолжить'}))return;
+  const db=firebase.firestore(),id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),un=String(nm(S.me)).slice(0,40),u=String(((S.prof||{})[S.me]||{}).uname||'').slice(0,40);
+  const r={uid:S.me,un,u,pkg:p.id,at:Date.now(),st:'wait'};
+  try{await db.doc('coinreq/'+id).set(r)}catch(e){toast('Не удалось создать заявку: '+String(e&&(e.code||e.message)||e).slice(0,60));return}
+  PAY.seen[id]='wait';LS.set('paySeen',PAY.seen);payWorker({act:'new',id}).catch(()=>{});payShowReq({id,...r})}
+async function payShowReq(r){const p=payPk(r.pkg)||{n:r.pkg,rub:'?'},c=await payCfg(),txt=String(c&&c.text||'').trim();
+  sheet(`<h3 class="gsh2">⏳ Заявка ждёт оплаты</h3><p class="mute sm">«${esc(p.n)}» · <b>${p.rub} ₽</b></p>
+    <div class="sec" style="white-space:pre-wrap;user-select:text">${txt?esc(txt):'Реквизиты ещё не заданы — напишите администратору.'}</div>
+    <p class="mute sm">В комментарии к переводу укажите код заявки: <b style="user-select:all">${esc(r.id.slice(-6).toUpperCase())}</b>. После проверки придёт уведомление, койны начислятся сами.</p>
+    ${txt?SRW('copy','📋','Скопировать реквизиты',''):''}${SRW('cancel','🗑','Отменить заявку','','danger')}`,
+  async k=>{if(k==='copy'){try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){toast('Не удалось скопировать')}return}
+    if(k==='cancel'){if(!await ask({title:'Отменить заявку?',text:'Если вы уже перевели деньги, не отменяйте — напишите администратору.',ok:'Отменить',danger:true}))return;
+      try{await firebase.firestore().doc('coinreq/'+r.id).delete();sheetClose();toast('Заявка отменена')}catch(e){toast('Не удалось отменить')}}})}
+/* админка: вкладка «Оплаты» */
+async function payAdmLoad(){if(!payOn())return;PAY.admBusy=true;try{const s=await firebase.firestore().collection('coinreq').orderBy('at','desc').limit(150).get();PAY.adm=s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){PAY.adm=[];PAY.admErr=String(e&&(e.code||e.message)||e)}
+  await payCfg();PAY.admBusy=false;if(TAB==='adm'&&S.aTab==='pay')renderAdmin()}
+function payAdmHTML(){if(!payOn())return '<p class="mute sm">Покупки работают на сайте Leopulse.</p>';if(PAY.adm==null&&!PAY.admBusy)setTimeout(payAdmLoad,0);
+  const L=PAY.adm||[],w=L.filter(r=>r.st==='wait'),done=L.filter(r=>r.st!=='wait');
+  const row=(r,act)=>{const p=payPk(r.pkg)||{n:r.pkg,rub:'?'};return `<div class="sec" style="margin-bottom:8px"><b>${esc(r.un||'?')}</b>${r.u?' <span class="mute">@'+esc(r.u)+'</span>':''}<div class="mute sm">${esc(p.n)} · <b>${p.rub} ₽</b> · код ${esc(r.id.slice(-6).toUpperCase())} · ${new Date(r.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+    ${act?`<div class="dbtn" style="margin-top:8px"><button type="button" class="btn" data-pya="ok:${esc(r.id)}">✅ Подтвердить оплату</button><button type="button" class="btn kwb" data-pya="no:${esc(r.id)}">Отклонить</button></div>`:`<div class="sm" style="margin-top:4px">${payStName(r.st)}${r.why?' · '+esc(r.why):''}${r.byn?' · '+esc(r.byn):''}</div>`}</div>`};
+  return `<div class="sec"><h3>Реквизиты для перевода</h3><p class="mute sm">Видят только покупатели после создания заявки. В коде сайта их нет.</p><textarea id="payReq" rows="4" style="width:100%;box-sizing:border-box" placeholder="Например: Сбербанк, перевод по номеру +7…, получатель …">${esc(PAY.cfg&&PAY.cfg.text||'')}</textarea><button type="button" class="btn" data-pya="cfg" style="width:100%;margin-top:6px">Сохранить реквизиты</button></div>
+    <h3 style="margin:12px 4px 6px">Ждут проверки · ${w.length}</h3>${w.length?w.map(r=>row(r,true)).join(''):'<p class="mute sm">Новых заявок нет.</p>'}
+    <h3 style="margin:12px 4px 6px">История</h3>${done.length?done.slice(0,60).map(r=>row(r,false)).join(''):'<p class="mute sm">Пока пусто.</p>'}
+    <button type="button" class="btn kwb" data-pya="reload" style="width:100%">Обновить</button>${PAY.admErr?'<p class="mute sm">Ошибка: '+esc(PAY.admErr)+'</p>':''}`}
+async function payAdmAct(k){const [a,id]=k.split(':');
+  if(a==='reload'){PAY.adm=null;PAY.admErr='';renderAdmin();return}
+  if(a==='cfg'){const v=String(($('#payReq')||{}).value||'').slice(0,1500);try{await firebase.firestore().doc('paycfg/main').set({text:v,at:Date.now(),by:S.me});PAY.cfg={text:v};toast('Реквизиты сохранены')}catch(e){toast('Не удалось сохранить: '+String(e&&(e.code||e.message)||e).slice(0,50))}return}
+  const r=(PAY.adm||[]).find(x=>x.id===id);if(!r)return;const p=payPk(r.pkg)||{n:r.pkg,rub:'?'};let why='';
+  if(a==='ok'){if(!await ask({title:'Подтвердить оплату?',text:`${r.un}: «${p.n}» за ${p.rub} ₽. Проверьте, что деньги пришли — покупка начислится сразу.`,ok:'Подтвердить'}))return}
+  else if(a==='no'){why=await ask({title:'Отклонить заявку?',text:'Причину увидит покупатель (можно оставить пустой).',input:true,allowEmpty:true,ph:'Причина',ok:'Отклонить',danger:true});if(why==null)return;why=String(why).slice(0,120)}else return;
+  try{await payWorker({act:a,id,why});toast(a==='ok'?'✅ Начислено':'Заявка отклонена');PAY.adm=null;renderAdmin()}catch(e){toast('Не получилось: '+String(e.message||e).slice(0,80))}}
 
 /* ---------- settings ---------- */
 const FIRST=!('style' in (LS.get('set',{})||{}));
