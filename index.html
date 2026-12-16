@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-DYV6qZx6uJZ0eciLGM0aT7pwADCRuj0KIHQT9uXAlXE=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-+gEIGvqFwbgk3J25k734QFzx3b/SZ8uMI3kIIOzVw6A=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1102,6 +1102,7 @@ function padLoop(){if(PADST.raf)return;const tick=()=>{PADST.raf=0;if(!padGet())
     for(const code in PADST.k)if(PADST.k[code]&&!(code in want)){PADST.k[code]=0;padKey('keyup',code==='Space'?' ':code,code)}};
   PADST.raf=requestAnimationFrame(tick)}
 setTimeout(()=>{if(padGet())padLoop()},1500);
+try{window.__prf=u=>openProfile(u)}catch(e){}
 try{window.__padT={padLoop,padRead,aaLevel,get st(){return PADST}}}catch(e){}
 
 /* ---------- stickers: an original pigeon, «Гуля» ---------- */
@@ -1234,7 +1235,7 @@ const visible=c=>!(isDM(c)||c.type==='saved'||c.type==='ai')||(Array.isArray(c.m
 function h53(str){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);a=Math.imul(a^ch,2654435761);b=Math.imul(b^ch,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0')}
 const dmId=(a,b)=>'dm-'+h53([a,b].sort().join('|'));
 const online=id=>!hidSeen(id)&&others().some(p=>p.by===id);
-const PERMS=[['reports','Видеть сигналы о мошенничестве'],['mute','Запрещать писать'],['ban','Блокировать'],['profile','Менять имена и фото'],['delete','Удалять сообщения'],['drop','Лео дроп: статистика, выдача койнов и вещей'],['groups','Управлять группами'],['pay','Покупки койнов: подтверждать оплату, реквизиты']];
+const PERMS=[['reports','Видеть сигналы о мошенничестве'],['mute','Запрещать писать'],['ban','Блокировать'],['profile','Менять имена и фото'],['delete','Удалять сообщения'],['drop','Лео дроп: статистика, выдача койнов и вещей'],['groups','Управлять группами'],['pay','Покупки койнов: подтверждать оплату, реквизиты'],['keys','Выдавать и забирать ключи к кейсам']];
 const isAdm=id=>!!id&&(id===S.adm.owner||!!(S.adm.admins&&S.adm.admins[id]&&S.adm.admins[id].on));
 const canA=p=>S.mode==='cloud'&&(S.isOwner||(isAdm(S.me)&&!!((S.adm.admins[S.me]||{}).perms||{})[p]));
 const adminUI=()=>S.mode==='cloud'&&(S.isOwner||isAdm(S.me));
@@ -2185,7 +2186,7 @@ function openProfile(uid){if(!uid||uid==='system')return;closeMenus();const p=S.
   const callOk=!me&&S.mode==='cloud'&&api&&api.calls&&may('calls');
   $('#prfB').innerHTML=`${ava(nm(uid),uid)}<h2>${nmH(uid)}</h2><div class="pst${on||me?' on':''}">${me?'это вы':seenText(uid)}</div>${p.pron?`<span class="pron">${esc(p.pron)}</span>`:''}
     <div class="pacts">${me?`<button data-pa="edit">${IC.name}Изменить</button>`:`<button data-pa="msg" data-u="${esc(uid)}">${IC.msg}Написать</button>${S.mode==='cloud'&&e2eOk()&&!isDevice()?`<button data-pa="sec" data-u="${esc(uid)}">🔒 Секретный чат</button>`:''}${S.mode==='cloud'?`<button data-pa="${CONTACTS.has(uid)?'unc':'addc'}" data-u="${esc(uid)}">${CONTACTS.has(uid)?'✓ В контактах':'＋ В контакты'}</button>`:''}${callOk?`<button data-pa="call" data-u="${esc(uid)}">${I.phone}Звонок</button><button data-pa="video" data-u="${esc(uid)}">${I.vcam}Видео</button>`:''}`}</div>
-    ${!me&&canA('drop')?`<button type="button" class="btn kwb" data-pa="ga" data-u="${esc(uid)}" style="width:100%;margin:0 0 12px">🎮 Выдать доступ к играм</button>`:''}
+    ${!me&&canA('drop')?`<button type="button" class="btn kwb" data-pa="ga" data-u="${esc(uid)}" style="width:100%;margin:0 0 12px">🎮 Выдать доступ к играм</button>`:''}${!me&&canA('keys')?`<button type="button" class="btn kwb" data-pa="keys" data-u="${esc(uid)}" style="width:100%;margin:0 0 12px">🔑 Ключи к кейсам</button>`:''}
     ${info?`<div class="pinfo">${info}</div>`:(me?'<p class="about" style="margin:0 0 14px">Профиль пока пустой. Нажмите «Изменить», чтобы рассказать о себе.</p>':'')}
     <div class="bs"><button type="button" class="ghost" data-pa="close">Закрыть</button></div>`;
   prfAt=performance.now();$('#prf').hidden=false}
@@ -2195,6 +2196,7 @@ $('#prf').addEventListener('click',async e=>{if(performance.now()-prfAt<450)retu
   if(!b)return;const k=b.dataset.pa,u=b.dataset.u;$('#prf').hidden=true;
   if(k==='edit'){if(canProfile())openPE()}
   if(k==='ga'){gaGrant(u);return}
+  if(k==='keys'){keysGrant(u);return}
   if(k==='msg'){setTab('chats');openDM(u)}
   if(k==='sec'){startSecret(u);return}
   if(k==='addc')addContact(u);if(k==='unc'&&isDevice()){toast('На школьном устройстве нельзя менять контакты');return}if(k==='unc'){if(await ask({title:'Удалить из контактов?',text:nm(u)+' пропадёт из списка контактов. Переписка останется.',ok:'Удалить',danger:true}))delContact(u)}
@@ -3078,12 +3080,17 @@ async function walletDaily(){const d=W.d;if(!d||W.busy||!(Number(d.day)<dayNo())
   if(!ok)dailyFail=Date.now();W.busy=false}
 function dropToast(n,t){toast(`+${coinFmt(n)} койнов · ${t}`);const b=$('#tbDrop');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
 function pickItem(cs){const tot=cs.items.reduce((a,x)=>a+x[1],0);let r=(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296)*tot;for(const [id,w] of cs.items){if((r-=w)<0)return id}return cs.items[0][0]}
-async function openCase(cs){const d=W.d;if(!d||W.spin)return;const coins=Number(d.coins)||0;
-  if(coins<cs.price){toast(`Не хватает ${coinFmt(cs.price-coins)} койнов. Каждый день дают ${DAILY}.`);return}
+/* ключи к кейсам: wallet.keys = {any, color, prefix, skins}. Ключ открывает кейс бесплатно; «any» подходит к любому */
+const KEYT=[['any','Ключ к любому кейсу','🗝️'],['color','Ключ к цветному кейсу','🎨'],['prefix','Ключ к кейсу префиксов','🏷️'],['skins','Ключ к кейсу скинов','🔫']];
+const myKeys=(d)=>{const k=(d||W.d||{}).keys;return k&&typeof k==='object'?k:{}};
+const keyN=(k,d)=>Math.max(0,Math.floor(Number(myKeys(d)[k])||0));
+function keyFor(cs){return keyN(cs.id)>0?cs.id:keyN('any')>0?'any':''}
+async function openCase(cs,useKey){const d=W.d;if(!d||W.spin)return;const coins=Number(d.coins)||0;const key=useKey?keyFor(cs):'';if(useKey&&!key){toast('Нет ключа к этому кейсу');return}const price=key?0:cs.price;
+  if(coins<price){toast(`Не хватает ${coinFmt(cs.price-coins)} койнов. Каждый день дают ${DAILY}.`);return}
   const prize=pickItem(cs),isK=prize.startsWith('k:'),inv={...(d.inv||{})},dup=!isK&&!!inv[prize];
   const gain=isK?Number(prize.slice(2)):dup?cs.dup:0,n=(Number(d.n)||0)+1;if(!isK&&!dup)inv[prize]=true;
-  const nd={...d,coins:coins-cs.price+gain,n,inv,last:{c:cs.id,p:prize,n}};
-  const patch={coins:nd.coins,n,last:nd.last};if(!isK&&!dup)patch.inv={[prize]:true};
+  const nd={...d,coins:coins-price+gain,n,inv,last:key?{c:cs.id,p:prize,n,key}:{c:cs.id,p:prize,n}};
+  const patch={coins:nd.coins,n,last:nd.last};if(!isK&&!dup)patch.inv={[prize]:true};if(key){const ks={...myKeys(d)};ks[key]=keyN(key,d)-1;nd.keys=ks;patch.keys=ks}
   W.spin=true;spinShow(cs,prize);
   try{await walletWrite(nd,patch)}catch(e){W.spin=false;spinAbort();toast('Не получилось открыть кейс: '+(String(e&&(e.code||e.message)||e)).slice(0,80));return}
   W.pending={cs,prize,dup,gain}}
@@ -3114,7 +3121,7 @@ function renderLeoDrop(el){const d=W.d,me=S.prof[S.me]||{};
   const inv=Object.keys(d.inv||{}).filter(k=>d.inv[k]),cs=inv.filter(x=>x.startsWith('c:')),ps=inv.filter(x=>x.startsWith('p:'));
   const h=`<div class="dmerow"><div class="dme"><span class="dmen">${nmH(S.me)}</span><small>Так вас видят в чатах</small></div><button type="button" class="dclk" data-game="clicker"><span>🪙</span><b>Кликер</b><small>бесплатно</small></button></div>
     <div class="ddaily"><span class="ddi">🎁</span><span><b>Ежедневно ${DAILY} койнов</b><small>${Number(d.day)>=dayNo()?`Сегодня уже получены · следующие через ${hh} ч ${mm} мин`:'Начисляем…'}</small></span></div>
-    <div class="dcases">${CASES.map(c=>`<button type="button" class="dcase" data-case="${c.id}" style="--cg:${c.grad}"><span class="dci">${c.icon}</span><b>${esc(c.name)}</b><span class="dpr">${COIN}${c.price}</span></button>`).join('')}</div>
+    <div class="dcases">${CASES.map(c=>`<button type="button" class="dcase" data-case="${c.id}" style="--cg:${c.grad}"><span class="dci">${c.icon}</span><b>${esc(c.name)}</b><span class="dpr">${keyN(c.id)+keyN('any')?'🔑'+(keyN(c.id)+keyN('any'))+' · ':''}${COIN}${c.price}</span></button>`).join('')}</div>
     <div class="dacts"><button type="button" class="dact" data-game="market"><span>🏪</span><b>Рынок скинов</b><small>Продавай и покупай скины</small></button><button type="button" class="dact" data-dx="up"><span>⬆️</span><b>Апгрейд</b><small>Обменяй вещь на более редкую</small></button><button type="button" class="dact" data-dx="new"><span>🤝</span><b>Обмен</b><small>Меняйся вещами и койнами</small></button></div>
     <p class="dsoon">Скоро будут новые кейсы</p>
     ${batHTML()}
@@ -3128,8 +3135,10 @@ function openCaseSheet(id){const cs=CASES.find(c=>c.id===id);if(!cs)return;const
   sheet(`<div class="dch" style="--cg:${cs.grad}"><span>${cs.icon}</span><b>${esc(cs.name)}</b></div>
     <p class="mute sm">Что может выпасть. Если вещь уже есть — вернём ${cs.dup} койнов.</p>
     <div class="dlist">${cs.items.slice().sort((a,b)=>a[1]-b[1]).map(([it,w])=>{const r=rarity(cs,it);return `<div class="dli r-${r[0]}">${itemArt(it)}<span><b>${esc(itemLabel(it))}</b><small>${r[1]} · ${(w/tot*100).toFixed(w/tot<.1?1:0)}%</small></span></div>`}).join('')}</div>
-    <button type="button" class="btn" data-a="go" style="width:100%;margin-top:12px"${coins<cs.price?' disabled':''}>Открыть за ${COIN}${cs.price}</button>${coins<cs.price?`<p class="mute sm" style="text-align:center;margin-top:6px">Не хватает ${coinFmt(cs.price-coins)} койнов</p>`:''}`,
-  a=>{if(a==='go'){sheetClose();openCase(cs)}})}
+    ${keyFor(cs)?`<button type="button" class="btn" data-a="key" style="width:100%;margin-top:12px">🔑 Открыть ключом · ${keyFor(cs)==='any'?'универсальный':'для этого кейса'} (есть ${keyN(keyFor(cs))})</button>`:''}
+    <button type="button" class="btn${keyFor(cs)?' kwb':''}" data-a="go" style="width:100%;margin-top:${keyFor(cs)?8:12}px"${coins<cs.price?' disabled':''}>Открыть за ${COIN}${cs.price}</button>${coins<cs.price?`<p class="mute sm" style="text-align:center;margin-top:6px">Не хватает ${coinFmt(cs.price-coins)} койнов</p>`:''}
+    ${payBlocked()||!payOn()?'':`<button type="button" class="btn kwb" data-a="buykey" style="width:100%;margin-top:8px">💳 Купить ключи</button>`}`,
+  a=>{if(a==='go'){sheetClose();openCase(cs)}if(a==='key'){sheetClose();openCase(cs,true)}if(a==='buykey'){sheetClose();coinShop()}})}
 {const pg=document.createElement('section');pg.className='page';pg.id='drop';pg.innerHTML=`<div class="vh"><h2>Веселье</h2><button type="button" class="dcoins" id="dCoins" aria-label="Купить койны">${COIN}…</button></div><div class="fcubes" id="fseg"><button type="button" class="fcube" data-fs="drop"><i>🎁</i><b>Лео дроп</b></button><button type="button" class="fcube" data-fs="games"><i>🎮</i><b>Игры<span id="gaLock"></span></b></button></div><div class="sbody" id="dropB"></div>`;
   const pp=$('#vPeople');pp.parentNode.insertBefore(pg,pp.nextSibling);
   pg.querySelector('#dCoins').addEventListener('click',()=>coinShop());
@@ -5757,6 +5766,11 @@ async function gaAct(k){const [a,v]=k.split(':');
   if(!await ask({title:'Открыть игры '+n.toLowerCase()+'?',text:`Спишем ${pr} койнов.${gaUntil()>Date.now()&&dur?' Время добавится к текущему доступу.':''}`,ok:'Купить'}))return;
   const cur=gaUntil(),ga=dur?Math.round(Math.max(Date.now(),cur)+dur):GA_FOREVER;const nd={...W.d,coins:coins-pr,ga};
   try{await walletWrite(nd,{coins:nd.coins,ga});toast('🎮 Игры открыты '+gaText(ga));dropHTML='';renderDrop()}catch(e){console.warn('ga',e);toast('Не удалось купить доступ')}}
+async function keysGrant(uid){if(!canA('keys')||!api.wallet){toast('Нет прав');return}let wd=null;try{wd=await api.wallet.get(uid)}catch(e){}
+  sheet(`<h3 class="gsh2">🔑 Ключи · ${esc(nm(uid))}</h3><p class="mute sm">Нажмите на ключ и введите, сколько добавить (или с минусом — забрать).</p>${KEYT.map(([k,n,ic])=>SRW(k,ic,n,'сейчас: '+keyN(k,wd||{}))).join('')}`,async k=>{const t=KEYT.find(x=>x[0]===k);if(!t)return;sheetClose();
+    const v=await ask({title:t[1],text:'Сейчас у '+nm(uid)+': '+keyN(k,wd||{})+'. Сколько добавить? Чтобы забрать — число с минусом.',input:true,value:'1',ok:'Применить'});if(v==null)return;const d=Math.trunc(Number(String(v).replace(',','.')));if(!d||!isFinite(d)||Math.abs(d)>1000){toast('Введите число от -1000 до 1000');return}
+    try{wd=await api.wallet.get(uid)}catch(e){}const ks={...myKeys(wd||{})};ks[k]=Math.max(0,keyN(k,wd||{})+d);
+    try{if(wd)await api.wallet.adminSet(uid,{keys:ks});else await api.wallet.adminCreate(uid,{coins:0,day:0,n:0,inv:{},keys:ks});toast(`${t[2]} Теперь у ${nm(uid)}: ${ks[k]}`)}catch(e){console.warn(e);toast('Не удалось изменить ключи')}})}
 async function gaGrant(uid){if(!canA('drop')||!api.wallet){toast('Нет прав');return}let wd=null;try{wd=await api.wallet.get(uid)}catch(e){}const t=gaUntil(wd||{});
   sheet(`<h3 class="gsh2">🎮 Доступ к играм · ${esc(nm(uid))}</h3><p class="mute sm">${t>Date.now()?'Сейчас: доступ '+gaText(t):'Сейчас доступа нет'}</p>${GA_PLANS.map(([k,n])=>SRW(k,'🎮',n,'')).join('')}${t>Date.now()?SRW('off','⛔','Забрать доступ','','danger'):''}`,async k=>{sheetClose();
     const pl=GA_PLANS.find(x=>x[0]===k);let ga=0;if(pl)ga=pl[2]?Math.round(Math.max(Date.now(),t)+pl[2]):GA_FOREVER;else if(k!=='off')return;
@@ -7798,7 +7812,12 @@ const PAYP=[
   {id:'gday',n:'Игры на день',rub:49,ic:'🎮'},
   {id:'gweek',n:'Игры на неделю',rub:249,ic:'🎮'},
   {id:'gmonth',n:'Игры на месяц',rub:349,ic:'🎮'},
-  {id:'gforever',n:'Игры навсегда',rub:599,ic:'♾️'}];
+  {id:'gforever',n:'Игры навсегда',rub:599,ic:'♾️'},
+  {id:'kany',n:'Ключ к любому кейсу',rub:100,ic:'🗝️'},
+  {id:'kcolor',n:'Ключ к цветному кейсу',rub:20,ic:'🎨'},
+  {id:'kprefix',n:'Ключ к кейсу префиксов',rub:49,ic:'🏷️'},
+  {id:'kskins',n:'Ключ к кейсу скинов',rub:89,ic:'🔫'},
+  {id:'combo',n:'Комбо: 1 500 койнов, 3 ключа (цветной, префиксы, скины), игры на неделю',rub:799,old:955,ic:'🎁',tag:'Выгодно!'}];
 const PAY={mine:[],unsub:null,admUnsub:null,adm:null,cfg:null,seen:LS.get('paySeen',{})};
 const payOn=()=>!!(window.LEO_SITE&&S.mode==='cloud'&&window.firebase&&firebase.firestore);
 const payBlocked=()=>!!schRole();
