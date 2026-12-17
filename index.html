@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-18n6lJ+RGwrdJu85EFhtTNWhK9PKy4AwpR3qHN4CepY=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-Ew9EvnQWURtmLk/sT/CfkHYoOGtrVz1MeFguqhPlT7U=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -3433,7 +3433,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clkFlush()}
 /* ================= Geometry Jump ================= */
 /* Geometry Jump — движок (общий для игры и проверки проходимости) */
 const GJ=(()=>{
-const DT=1/120,VX=10,S=0.9,WS=0.36,JV=21,G=100,BG=80,SHIPA=34,SHIPV=8,HB=0.5,WAVEK=0.8;
+const DT=1/120,VX=10,S=1,WS=0.34,JV=21,G=100,BG=80,SHIPA=34,SHIPV=8,HB=0.3,WAVEK=0.8;
 // ---------- уровни ----------
 function build(spec){const o=[];let x=spec.start||12;
   const B=(x,y,w,h)=>o.push({t:'b',x,y,w,h}),Sp=(x,y,d)=>o.push({t:'s',x,y,d:d||1}),P=(x,m,ceil)=>o.push({t:'p',x,m,ceil:ceil==null?null:ceil,y:0,h:ceil||12});
@@ -3515,11 +3515,14 @@ function trigTick(s,dx,dy){if(!s.an||!s.an.length){if(s.cam.sh>0)s.cam.sh-=DT;re
     else if(a.k==='cz')s.cam.z=a.a0+(a.a1-a.a0)*k;else if(a.k==='cr')s.cam.r=a.a0+(a.a1-a.a0)*k;
     if(k>=1)s.an.splice(i,1)}}
 function hb(s){const z=s.m==='wave'?WS:HB,o=(S-z)/2;return [s.x+o,s.y+o,z]}
+/* хитбокс для шипов и опасностей — внешний квадрат (у волны — маленький) */
+function hzb(s){const z=s.m==='wave'?WS:S,o=(S-z)/2;return [s.x+o,s.y+o,z]}
 const ov=(ax,ay,aw,ah,bx,by,bw,bh)=>ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by;
 /* шип: rot 0 — вверх, 90 — вправо, 180 — вниз, 270 — влево (настенные). Хитбокс — узкая полоска у основания + острие */
-function spikeHit(s,b,bx,by){const [hx,hy,hz]=hb(s),r=((Number(b.rot)||(b.d===-1?180:0))%360+360)%360,k=Number(b.sc)||1;let x0,y0,w,h;
-  if(r===90){x0=bx;y0=by+.5-.15*k;w=.55*k;h=.3*k}else if(r===270){x0=bx+1-.55*k;y0=by+.5-.15*k;w=.55*k;h=.3*k}
-  else if(r===180){x0=bx+.5-.15*k;y0=by+1-.55*k;w=.3*k;h=.55*k}else{x0=bx+.5-.15*k;y0=by;w=.3*k;h=.55*k}
+function spikeHit(s,b,bx,by){const [hx,hy,hz]=hzb(s),r=((Number(b.rot)||(b.d===-1?180:0))%360+360)%360,k=Number(b.sc)||1;let x0,y0,w,h;
+  // как в GD: у шипа узкий хитбокс 0.2 × 0.42 у основания
+  if(r===90){x0=bx;y0=by+.5-.1*k;w=.42*k;h=.2*k}else if(r===270){x0=bx+1-.42*k;y0=by+.5-.1*k;w=.42*k;h=.2*k}
+  else if(r===180){x0=bx+.5-.1*k;y0=by+1-.42*k;w=.2*k;h=.42*k}else{x0=bx+.5-.1*k;y0=by;w=.2*k;h=.42*k}
   return ov(hx,hy,hz,hz,x0,y0,w,h)}
 function inZone(lv,s,k){if(!lv.zones)return false;const cx=s.x+S/2,cy=s.y+S/2;for(const z of lv.zones)if(z.k===k&&cx>=z.x&&cx<=z.x+(z.w||1)&&cy>=z.y&&cy<=z.y+(z.h||1))return true;return false}
 /* наклонный блок: d 1 — подъём «/», -1 — спуск «\»; f -1 — на потолке */
@@ -3716,7 +3719,11 @@ function gjDraw(){const c=$('#gjc'),x=c.getContext('2d'),s=GJS.s,lv=GJS.lv,W=gjW
   // соперник (призрак) и игрок
   const D=GJS.duel;if(D&&D.opp.s&&!D.opp.s.dead&&!D.opp.gone){const o=D.opp.s,ox3=X(o.x+GJ.S/2),oy3=Y(o.y+GJ.S/2);x.save();x.globalAlpha=.45;gjShape(x,ox3,oy3,GJ.S*u,o,'#7cf','#fff');x.restore();
     x.fillStyle='rgba(255,255,255,.85)';x.font=`700 ${Math.round(u*.36)}px system-ui`;x.textAlign='center';x.fillText(D.opp.n||'Соперник',ox3,oy3-GJ.S*u*.8)}
-  gjShape(x,X(s.x+GJ.S/2),Y(s.y+GJ.S/2),GJ.S*u,s,'#ffd23f','#1f6feb');x.restore()}
+  gjShape(x,X(s.x+GJ.S/2),Y(s.y+GJ.S/2),GJ.S*u,s,'#ffd23f','#1f6feb');
+  // показ хитбоксов (в тесте уровня, включается в ⚙): жёлтый — от шипов, синий — от стен блоков, красный — шипы
+  if(lv.test&&LS.get('gjHB',0)){const S1=GJ.S,ws=s.m==='wave',oz=ws?.34:S1,iz=ws?.34:.3;x.lineWidth=2;x.strokeStyle='#ffe600';x.strokeRect(X(s.x+(S1-oz)/2),Y(s.y+(S1+oz)/2),oz*u,oz*u);x.strokeStyle='#2f8bff';x.strokeRect(X(s.x+(S1-iz)/2),Y(s.y+(S1+iz)/2),iz*u,iz*u);
+    x.strokeStyle='#ff3b3b';for(const o of lv.objs){if(o.x<x0||o.x>x1)continue;if(o.t!=='s')continue;const r=((Number(o.rot)||(o.d===-1?180:0))%360+360)%360,k=Number(o.sc)||1,hor=r===90||r===270,w=(hor?.42:.2)*k,h=(hor?.2:.42)*k,sx=r===90?o.x:r===270?o.x+1-w:o.x+.5-w/2,sy=r===180?o.y+1-h:hor?o.y+.5-h/2:o.y;x.strokeRect(X(sx),Y(sy+h),w*u,h*u)}}
+  x.restore()}
 function gjShape(x,cx,cy,z,s,body,edge){x.save();x.translate(cx,cy);if(s.dir<0)x.scale(-1,1);
   if(s.m==='cube'||s.m==='robot'){if(s.m==='cube')x.rotate(s.rot*Math.PI/180);if(s.m==='robot'&&s.g===-1)x.scale(1,-1);x.fillStyle=body;x.fillRect(-z/2,-z/2,z,s.m==='robot'?z*.7:z);x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(-z/2,-z/2,z,s.m==='robot'?z*.7:z);x.fillStyle=edge;x.fillRect(-z*.3,-z*.3,z*.6,z*.4);x.fillStyle='#fff';x.fillRect(-z*.2,-z*.15,z*.14,z*.14);x.fillRect(z*.06,-z*.15,z*.14,z*.14);
     if(s.m==='robot'){x.strokeStyle=body;x.lineWidth=z*.12;const ph=s.gr?Math.sin(s.x*5)*.18:.25;x.beginPath();x.moveTo(-z*.2,z*.2);x.lineTo(-z*(.2+ph),z*.5);x.moveTo(z*.2,z*.2);x.lineTo(z*(.2-ph),z*.5);x.stroke()}}
@@ -7714,7 +7721,7 @@ function gedProps(o){const lv=GED.lv,tr=o.t==='tr',T=o.t;GED.sel=o;gedDraw();
 function gedSettings(){const lv=GED.lv;gedPop(`<b>Настройки уровня</b><label>Скорость<select id="gsS">${[[8,'Медленно'],[10,'Обычно'],[12,'Быстро'],[14,'Очень быстро']].map(([v,n])=>`<option value="${v}"${Number(lv.speed)===v?' selected':''}>${n}</option>`).join('')}</select></label>
     <div class="gedrow"><label>Цвет 1<input type="color" id="gsC1" value="${lv.col[0]}"></label><label>Цвет 2<input type="color" id="gsC2" value="${lv.col[1]}"></label></div>
     <label>Музыка: ID Newgrounds или ссылка (YouTube, mp3, ogg…)<input id="gsM" value="${esc((m0=>m0.startsWith('ng:')?m0.slice(3):m0.startsWith('url:')?m0.slice(4):m0.startsWith('yt:')?'https://youtu.be/'+m0.slice(3):'')(musOf(lv)))}" placeholder="467339 или https://youtu.be/…"></label>
-    <div class="gedrow"><button type="button" class="btn kwb" data-gs="chk">▶ Проверить</button><button type="button" class="btn kwb" data-gs="file">📁 Файл</button><button type="button" class="btn kwb" data-gs="nomus">Без музыки</button></div><div class="gedrow"><button type="button" class="btn kwb" data-gs="font">🔤 ${lv.fnt?'Сменить шрифт':'Свой шрифт'}</button>${lv.fnt?'<button type="button" class="btn kwb" data-gs="nofont">Обычный шрифт</button>':''}</div><small id="gsMT">${musOf(lv)?'🎵 '+esc(lv.songT||musLabel(musOf(lv))):'Spotify, Звук и МТС Музыка не подходят — они не дают играть песни на других сайтах.'}</small><div id="gsYT"></div>
+    <div class="gedrow"><button type="button" class="btn kwb" data-gs="chk">▶ Проверить</button><button type="button" class="btn kwb" data-gs="file">📁 Файл</button><button type="button" class="btn kwb" data-gs="nomus">Без музыки</button></div><div class="gedrow"><button type="button" class="btn kwb" data-gs="hb">🟨 Хитбоксы в тесте: ${LS.get('gjHB',0)?'вкл':'выкл'}</button></div><div class="gedrow"><button type="button" class="btn kwb" data-gs="font">🔤 ${lv.fnt?'Сменить шрифт':'Свой шрифт'}</button>${lv.fnt?'<button type="button" class="btn kwb" data-gs="nofont">Обычный шрифт</button>':''}</div><small id="gsMT">${musOf(lv)?'🎵 '+esc(lv.songT||musLabel(musOf(lv))):'Spotify, Звук и МТС Музыка не подходят — они не дают играть песни на других сайтах.'}</small><div id="gsYT"></div>
     <div class="gedrow"><button type="button" class="btn" data-gs="ok">Сохранить</button><button type="button" class="btn kwb" data-gs="share">Код уровня</button></div><div class="gedrow"><button type="button" class="btn${gjCanPub(lv)?'':' kwb'}" data-gs="pub">${lv.pubId?'🔄 Обновить в сообществе':'🌍 Выложить'}</button></div><small>${!gjVerified(lv)&&isAdminViewer()?'👑 Вы администратор — можно '+(lv.pubId?'обновить':'выложить')+' без прохождения':gjVerified(lv)?'✅ Уровень пройден вами — можно '+(lv.pubId?'обновить':'выложить'):'Чтобы выложить, пройдите уровень в «▶ Тест» с самого начала (без флага «Старт»).'}</small>
     <div class="gedrow"><button type="button" class="btn kwb" data-gs="imp">Вставить код</button><button type="button" class="btn kwb" data-gs="rm">Удалить уровень</button></div>`,
     p=>p.addEventListener('click',async e=>{const b=e.target.closest('[data-gs]');if(!b)return;const k=b.dataset.gs,q=id=>p.querySelector(id);
@@ -7722,6 +7729,7 @@ function gedSettings(){const lv=GED.lv;gedPop(`<b>Настройки уровн�
         const s=await gjMusicPreview(pr.mus,q('#gsYT'));if(s&&s.error){q('#gsMT').textContent='⚠ '+s.error;return}p._mus=pr.mus;lv.songT=s&&s.title||'';q('#gsMT').textContent='🎵 '+(lv.songT||musLabel(pr.mus))+' — нажмите «Сохранить»';return}
       if(k==='file'){const f=document.createElement('input');f.type='file';f.accept='audio/*';f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;if(file.size>30*1048576){toast('Файл больше 30 МБ');return}
           try{await musFilePut(lv.id,file);p._mus='file:'+lv.id;lv.songT=file.name.slice(0,60);q('#gsM').value='';q('#gsMT').textContent='🎵 '+lv.songT+' — нажмите «Сохранить». Файл играет только на этом устройстве.'}catch(e){toast('Не удалось сохранить файл')}};f.click();return}
+      if(k==='hb'){const v=LS.get('gjHB',0)?0:1;LS.set('gjHB',v);b.textContent='🟨 Хитбоксы в тесте: '+(v?'вкл':'выкл');return}
       if(k==='font'){const f=document.createElement('input');f.type='file';f.accept='.ttf,.otf,.woff,.woff2,font/*';f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;if(file.size>3*1048576){toast('Шрифт больше 3 МБ');return}
           try{await musFilePut('font:'+lv.id,file);lv.fnt='font:'+lv.id;await gjFontLoad(lv.fnt);gedStore();gedDraw();toast('🔤 Шрифт подключён: '+file.name.slice(0,40)+'. Он есть только на этом устройстве.');gedPopClose()}catch(e){toast('Не удалось подключить шрифт')}};f.click();return}
       if(k==='nofont'){delete lv.fnt;gedStore();gedDraw();gedPopClose();toast('Обычный шрифт');return}
