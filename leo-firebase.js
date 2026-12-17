@@ -141,7 +141,7 @@
     async upload(blob, o) {
       const type = (o && o.type) || blob.type || 'application/octet-stream';
       if (blob.size > (USE_STORAGE ? 32 : 15) * 1024 * 1024) throw { code: 'too_large' };
-      if (!/^(image|video|audio)\//.test(type)) throw { code: 'unsupported_type' };
+      if (!/^(image|video|audio|font)\//.test(type)) throw { code: 'unsupported_type' };
       const id = rid();
       if (USE_STORAGE) {
         await firebase.storage().ref('media/' + id).put(blob, { contentType: type, customMetadata: { by: uid() } });
@@ -204,6 +204,15 @@
     const x = await fs.doc('unames/' + String(uname).toLowerCase()).get(); if (!x.exists) return null;
     const id = x.data().uid; const p = await fs.doc('people/' + id).get(); return p.exists ? { ...p.data(), id } : null;
   };
+  /* логин и пароль при регистрации: без служебных имён (root, admin…) и без мусора, похожего на взлом (SQL, скрипты) */
+  const BADW = /(root|admin|moderator|support|system|leopulse|leo_?ai|official|null|undefined|select|insert|update|delete|drop|union|script|eval|sudo)/;
+  window.leoBadLogin = l => { l = String(l || '').toLowerCase(); if (!/^[a-z0-9_]{3,24}$/.test(l)) return 'Логин: латиница, цифры и _, от 3 до 24 символов';
+    if (BADW.test(l)) return 'Такой логин занят служебным словом (root, admin, system и т. п.) — выберите другой'; if (/^_|_$|__/.test(l)) return 'Логин не может начинаться или заканчиваться на _ и содержать __ подряд'; return ''; };
+  window.leoBadPass = (p, l) => { p = String(p || ''); if (p.length < 8) return 'Пароль — от 8 символов'; if (p.length > 128) return 'Слишком длинный пароль';
+    if (/^(.)\1+$/.test(p) || /^(12345678|123456789|1234567890|password|qwerty123|qwertyui|11111111|00000000|iloveyou|admin123|root1234)$/i.test(p)) return 'Слишком простой пароль — придумайте сложнее';
+    if (l && p.toLowerCase().includes(String(l).toLowerCase())) return 'Пароль не должен содержать логин';
+    if (/(--|;\s*(drop|delete|select|insert|update)\b|'\s*or\s+'?\d|<\s*script|\$\{|\bunion\s+select\b|\x00)/i.test(p)) return 'В пароле есть недопустимое сочетание символов';
+    if (/^\s|\s$/.test(p)) return 'Пароль не должен начинаться или заканчиваться пробелом'; return ''; };
   window.leoUname = {
     async claim(nu, old) {
       nu = String(nu || '').toLowerCase(); if (!/^[a-z0-9_]{3,24}$/.test(nu)) throw new Error('bad');
@@ -410,7 +419,7 @@
       e.preventDefault(); err('');
       const name = $('#leoGN').value.trim(), login = $('#leoGL').value.trim().toLowerCase().replace(/^@/, '');
       if (!name) { err('Напишите имя'); return; }
-      if (!/^[a-z0-9_]{3,24}$/.test(login)) { err('Логин: латиница, цифры и _, от 3 до 24 символов'); return; }
+      { const bl = window.leoBadLogin(login); if (bl) { err(bl); return; } }
       busy(true); $('#leoGGo').disabled = true; regBusy = true;
       try {
         const cr = await auth.signInAnonymously(), u = cr.user;
@@ -429,7 +438,8 @@
         if (!name) { err('Напишите имя'); return; }
         if (!MAIL.test(mail)) { err('Проверьте адрес почты'); $('#leoM').focus(); return; }
         if (mail.endsWith('@' + LOGIN_DOMAIN)) { err('Укажите свою настоящую почту'); return; }
-        if (!/^[a-z0-9_]{3,24}$/.test(login)) { err('Логин: латиница, цифры и _, от 3 до 24 символов'); $('#leoL').focus(); return; }
+        { const bl = window.leoBadLogin(login); if (bl) { err(bl); $('#leoL').focus(); return; } }
+        { const bp = window.leoBadPass(pass, login); if (bp) { err(bp); return; } }
         if (pass !== $('#leoP2').value) { err('Пароли не совпадают'); return; }
         busy(true); err('Проверяем почту…', true);
         const chk = await mailCheck(mail);
