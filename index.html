@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-yqZ0a3Y+oKTIvGE+khQ9SxVACSqzciuBFG4kWTXU2lg=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-tjILX+LxGgA5+PxpNCxyZeW9CwmRgcRIrBKpMoSmYxw=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -3185,7 +3185,9 @@ async function openCase(cs,useKey){const d=W.d;if(!d||W.spin)return;const coins=
   const prize=pickItem(cs),isK=prize.startsWith('k:'),inv={...(d.inv||{})},dup=!isK&&!!inv[prize];
   const gain=isK?Number(prize.slice(2)):dup?cs.dup:0,n=(Number(d.n)||0)+1;if(!isK&&!dup)inv[prize]=true;
   const nd={...d,coins:coins-price+gain,n,inv,last:key?{c:cs.id,p:prize,n,key}:{c:cs.id,p:prize,n}};
-  const patch={coins:nd.coins,n,last:nd.last};if(!isK&&!dup)patch.inv={[prize]:true};if(key){const ks={...myKeys(d)};ks[key]=keyN(key,d)-1;nd.keys=ks;patch.keys=ks}
+  const patch={coins:nd.coins,n,last:{...nd.last}};
+  /* update() дописывает поля в last, а не заменяет его: старая отметка last.key от прошлого открытия ключом осталась бы и база отклонила бы открытие за койны */
+  if(!key&&walletCloud()&&d.last&&d.last.key!=null&&window.firebase&&firebase.firestore&&firebase.firestore.FieldValue)patch.last.key=firebase.firestore.FieldValue.delete();if(!isK&&!dup)patch.inv={[prize]:true};if(key){const ks={...myKeys(d)};ks[key]=keyN(key,d)-1;nd.keys=ks;patch.keys=ks}
   W.spin=true;spinShow(cs,prize);
   try{await walletWrite(nd,patch)}catch(e){W.spin=false;spinAbort();toast('Не получилось открыть кейс: '+(String(e&&(e.code||e.message)||e)).slice(0,80));return}
   W.pending={cs,prize,dup,gain}}
