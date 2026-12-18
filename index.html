@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-tjILX+LxGgA5+PxpNCxyZeW9CwmRgcRIrBKpMoSmYxw=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-j0qTYX+Hx39MORsNqCGfMl/hSLt3ADYKVazdTq2xD/8=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -3583,6 +3583,8 @@ function hb(s){const z=s.m==='wave'?WS:HB,o=(S-z)/2;return [s.x+o,s.y+o,z]}
 function hzb(s){const z=s.m==='wave'?WS:S,o=(S-z)/2;return [s.x+o,s.y+o,z]}
 const ov=(ax,ay,aw,ah,bx,by,bw,bh)=>ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by;
 /* шип: rot 0 — вверх, 90 — вправо, 180 — вниз, 270 — влево (настенные). Хитбокс — узкая полоска у основания + острие */
+/* портал срабатывает только когда игрок реально его коснулся: рамка как у нарисованного овала (ширина .84, высота H, на земле — от пола) */
+function prtTouch(s,bx,by,H,gp){const cy=by>0||gp?by+.5:H/2,y0=cy-H/2,y1=cy+H/2;return s.x<bx+.92&&s.x+S>bx+.08&&s.y<y1&&s.y+S>y0}
 function spikeHit(s,b,bx,by){const [hx,hy,hz]=hzb(s),r=((Number(b.rot)||(b.d===-1?180:0))%360+360)%360,k=Number(b.sc)||1;let x0,y0,w,h;
   // как в GD: у шипа узкий хитбокс 0.2 × 0.42 у основания
   if(r===90){x0=bx;y0=by+.5-.1*k;w=.42*k;h=.2*k}else if(r===270){x0=bx+1-.42*k;y0=by+.5-.1*k;w=.42*k;h=.2*k}
@@ -3627,8 +3629,8 @@ function hit(lv,s,b,i,bx,by,press,orbOk,py,dz){const t=b.t;
   if(t==='o'){if(!s.fired[i]&&orbOk){const cx=bx+.5,cy=by+.5;if(Math.abs(s.x+S/2-cx)<1&&Math.abs(s.y+S/2-cy)<1){s.fired[i]=1;s.buf=0;s.ob=false;useOrb(lv,s,b)}}return false}
   if(t==='pd'){if(!s.fired[i]&&(b.d===-1?s.g===-1:s.g===1)){const y0=b.d===-1?by+.72:by,y1=y0+.28;if(s.x<bx+.9&&s.x+S>bx+.1&&s.y<y1&&s.y+S>y0){s.fired[i]=1;bump(s,b.c,PADK)}}return false}
   if(t==='tr'){if(!s.fired[i]&&(b.tt?(s.x<bx+1&&s.x+S>bx&&s.y<by+1&&s.y+S>by):(s.dir>0?s.x+S/2>=bx:s.x+S/2<=bx+1))){s.fired[i]=1;trigFire(lv,s,b)}return false}
-  if(t==='gp'){if(!s.fired[i]&&s.x+S/2>=bx&&s.x+S/2<=bx+1.2){s.fired[i]=1;const ng=b.c==='blue'?1:b.c==='yellow'?-1:-s.g;if(ng!==s.g){s.g=ng;s.vy*=.5;s.gr=false}}return false}
-  if(t==='p'){if(s.lastP!==i&&(s.dir>0?s.x+S/2>=bx:s.x+S/2<=bx+1)){s.lastP=i;const H=b.ceil!=null?b.ceil:MODEH[b.m];if(s.m!==b.m){s.m=b.m;if(b.m!=='wave'&&b.m!=='ship'&&b.m!=='ufo')s.vy=b.m==='cube'||b.m==='robot'?0:s.vy*.4;s.dash=null}
+  if(t==='gp'){if(!s.fired[i]&&prtTouch(s,bx,by,3,true)){s.fired[i]=1;const ng=b.c==='blue'?1:b.c==='yellow'?-1:-s.g;if(ng!==s.g){s.g=ng;s.vy*=.5;s.gr=false}}return false}
+  if(t==='p'){if(s.lastP!==i&&prtTouch(s,bx,by,b.ceil!=null?Math.min(b.ceil,6):3,false)){s.lastP=i;const H=b.ceil!=null?b.ceil:MODEH[b.m];if(s.m!==b.m){s.m=b.m;if(b.m!=='wave'&&b.m!=='ship'&&b.m!=='ufo')s.vy=b.m==='cube'||b.m==='robot'?0:s.vy*.4;s.dash=null}
       if(H==null){s.fl=0;s.ceil=null}else{const fl=Math.max(0,Math.round((by+.5)-H/2));s.fl=by>0||b.fy?fl:0;s.ceil=s.fl+H;if(s.y<s.fl)s.y=s.fl;if(s.y+S>s.ceil)s.y=s.ceil-S}}return false}
   if(t==='s'){if(spikeHit(s,b,bx,by)){s.dead=true;return true}return false}
   if(t==='sl'){const r=slopeHit(s,b,bx,by);if(r<0){s.dead=true;return true}return false}
