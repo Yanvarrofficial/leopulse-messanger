@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-YXaFyYXRg4CsCqY3FhTy+MCJBDuHQ5VUjM3p9I85BTc=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-tvUoJ1v4L1x7Wq0g/jHK2P4zjxaNuMjS8+VCnfAKC7c=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -4828,6 +4828,8 @@ function mkNoise(seed){const r=mkRng(seed),p=new Uint8Array(512),g=[];for(let i=
  t: [верх, бок, низ] номера плиток; s: твёрдый; tr: прозрачный (не скрывает соседей); h: прочность; tool: инструмент; tier: мин. уровень кирки;
  sh: форма (cube, cross, torch, slab, liquid, portal); l: свет; dr: что выпадает */
 const B={},BL=[];let TILE=0;const TN={};
+/* дополнительные текстуры из модулей: TEXX[имя плитки]=H=>{H.fill(...)} (H — помощники рисования, см. buildAtlas) */
+const TEXX={};
 function tile(name){if(TN[name]==null)TN[name]=TILE++;return TN[name]}
 function blk(id,key,name,o){const t=o.t||[key,key,key];const d={id,key,name,top:tile(t[0]),side:tile(t[1]),bot:tile(t[2]),front:o.front?tile(o.front):null,s:o.s!==false,tr:!!o.tr,h:o.h==null?1:o.h,tool:o.tool||null,tier:o.tier||0,sh:o.sh||'cube',l:o.l||0,dr:o.dr===undefined?id:o.dr,cr:o.cr!==false,fl:o.fl||0,inv:o.inv!==false};BL[id]=d;B[key]=id;return d}
 blk(0,'air','Воздух',{s:false,tr:true,h:0,dr:0,inv:false});
@@ -4909,7 +4911,6 @@ blk(75,'farmland','Грядка',{t:['farmland','dirt','dirt'],h:.6,tool:'shovel
 blk(76,'wheat','Пшеница',{s:false,tr:true,h:0,sh:'cross',dr:276});
 blk(77,'lapis_ore','Лазуритовая руда',{h:3,tool:'pick',tier:2,dr:278});
 blk(78,'redstone_ore','Редстоуновая руда',{h:3,tool:'pick',tier:3,dr:279});
-const NB=BL.length;
 /* ---- предметы ---- (id >= 256) */
 const IT={};const ITL=[];
 function itm(id,key,name,o){const d={id,key,name,icon:tile('i_'+key),...o};ITL[id]=d;IT[key]=id;return d}
@@ -4955,7 +4956,8 @@ function buildAtlas(){const N=16,COLS=16,rows=Math.ceil(TILE/COLS),cv=document.c
     const wool=(c)=>{fill(c,10);const b=hx(c);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if((x+y)%4===0)px(x,y,v(b,-14))};
     const border=(c)=>{const b=hx(c);for(let k=0;k<N;k++){px(k,0,b);px(k,N-1,b);px(0,k,b);px(N-1,k,b)}};
     const n=name;
-    if(n==='grass_top'){fill('#5f9f35',22)}
+    if(TEXX[n])TEXX[n]({fill,specks,rect,clear,line,ore,planks,logSide,logTop,leaves,bricks,wool,border,px,get,v,hx,r,N,drawItem:k=>drawItem(k,{clear,rect,px,line,hx,r})});
+    else if(n==='grass_top'){fill('#5f9f35',22)}
     else if(n==='grass_side'){fill('#866043',14);rect(0,0,16,3,'#5f9f35',18);for(let x=0;x<N;x++)if(r()<.5)px(x,3,v(hx('#5f9f35'),-10))}
     else if(n==='snow_grass_side'){fill('#866043',14);rect(0,0,16,3,'#f4f8fb',6);for(let x=0;x<N;x++)if(r()<.5)px(x,3,hx('#e6eef3'))}
     else if(n==='dirt')fill('#866043',16);
@@ -5036,8 +5038,313 @@ function drawItem(k,{clear,rect,px,line,hx,r}){clear();
   const arm=k.match(/^(iron|dia)_(helm|chest|legs|boots)$/);if(arm){const c=arm[1]==='iron'?'#dcdcdc':'#5de2e0';
     if(arm[2]==='helm'){rect(3,4,10,5,c);rect(3,9,2,3,c);rect(11,9,2,3,c)}else if(arm[2]==='chest'){rect(2,3,12,4,c);rect(4,7,8,7,c)}else if(arm[2]==='legs'){rect(4,2,8,4,c);rect(4,6,3,8,c);rect(9,6,3,8,c)}else{rect(3,8,4,5,c);rect(9,8,4,5,c)}return}
   rect(4,4,8,8,'#f0f')}
+/* ===== a1_A: новые блоки (79…169), предметы (450…479), текстуры ===== */
+/* камни */
+blk(79,'granite','Гранит',{h:1.5,tool:'pick',tier:1});
+blk(80,'polished_granite','Полированный гранит',{h:1.5,tool:'pick',tier:1});
+blk(81,'diorite','Диорит',{h:1.5,tool:'pick',tier:1});
+blk(82,'polished_diorite','Полированный диорит',{h:1.5,tool:'pick',tier:1});
+blk(83,'andesite','Андезит',{h:1.5,tool:'pick',tier:1});
+blk(84,'polished_andesite','Полированный андезит',{h:1.5,tool:'pick',tier:1});
+blk(85,'tuff','Туф',{h:1.5,tool:'pick',tier:1});
+blk(86,'calcite','Кальцит',{h:.75,tool:'pick',tier:1});
+blk(87,'deepslate','Глубинный сланец',{t:['deepslate_top','deepslate','deepslate_top'],h:3,tool:'pick',tier:1,dr:88});
+blk(88,'cobbled_deepslate','Булыжный глубинный сланец',{h:3.5,tool:'pick',tier:1});
+blk(89,'deepslate_bricks','Кирпичи из глубинного сланца',{h:3.5,tool:'pick',tier:1});
+blk(90,'smooth_stone','Гладкий камень',{h:2,tool:'pick',tier:1});
+blk(91,'cracked_stone_bricks','Потрескавшиеся каменные кирпичи',{h:1.5,tool:'pick',tier:1});
+blk(92,'chiseled_stone_bricks','Резные каменные кирпичи',{h:1.5,tool:'pick',tier:1});
+/* медь, изумруд, лазурит */
+blk(93,'copper_ore','Медная руда',{h:3,tool:'pick',tier:2,dr:450});
+blk(94,'copper_block','Медный блок',{h:3,tool:'pick',tier:2});
+blk(95,'cut_copper','Резная медь',{h:3,tool:'pick',tier:2});
+blk(96,'exposed_copper','Потускневшая медь',{h:3,tool:'pick',tier:2});
+blk(97,'weathered_copper','Выветренная медь',{h:3,tool:'pick',tier:2});
+blk(98,'oxidized_copper','Окисленная медь',{h:3,tool:'pick',tier:2});
+blk(99,'emerald_ore','Изумрудная руда',{h:3,tool:'pick',tier:3,dr:452});
+blk(100,'emerald_block','Изумрудный блок',{h:5,tool:'pick',tier:3});
+blk(101,'lapis_block','Лазуритовый блок',{h:3,tool:'pick',tier:2});
+/* дерево: бревно, листва, доски (102…116) */
+{let id=102;for(const [k,a,b,c] of [['jungle','Тропическое бревно','Тропическая листва','Тропические доски'],['acacia','Акациевое бревно','Акациевая листва','Акациевые доски'],['dark_oak','Бревно тёмного дуба','Листва тёмного дуба','Доски из тёмного дуба'],['cherry','Вишнёвое бревно','Вишнёвая листва','Вишнёвые доски'],['mangrove','Мангровое бревно','Мангровая листва','Мангровые доски']]){
+  blk(id++,k+'_log',a,{t:[k+'_log_top',k+'_log',k+'_log_top'],h:2,tool:'axe'});blk(id++,k+'_leaves',b,{tr:true,h:.2,dr:0});blk(id++,k+'_planks',c,{h:2,tool:'axe'})}}
+/* шерсть 10 цветов (117…126) и бетон 16 цветов (127…142) */
+const A_WOOL=[['orange','Оранжевая','#f07613'],['magenta','Пурпурная','#bd44b3'],['light_blue','Голубая','#3aafd9'],['lime','Лаймовая','#70b919'],['pink','Розовая','#ed8dac'],['gray','Серая','#3e4447'],['light_gray','Светло-серая','#8e8e86'],['cyan','Бирюзовая','#158991'],['purple','Фиолетовая','#792aac'],['brown','Коричневая','#724728']];
+A_WOOL.forEach(([k,n],i)=>blk(117+i,'wool_'+k,n+' шерсть',{h:.8}));
+const A_CONC=[['white','Белый','#cfd5d6'],['orange','Оранжевый','#e06100'],['magenta','Пурпурный','#a9309f'],['light_blue','Голубой','#2389c6'],['yellow','Жёлтый','#f0af15'],['lime','Лаймовый','#5ea818'],['pink','Розовый','#d5658e'],['gray','Серый','#36393d'],['light_gray','Светло-серый','#7d7d73'],['cyan','Бирюзовый','#157788'],['purple','Фиолетовый','#64209c'],['blue','Синий','#2c2e8f'],['brown','Коричневый','#603b1f'],['green','Зелёный','#495b24'],['red','Красный','#8e2020'],['black','Чёрный','#080a0f']];
+A_CONC.forEach(([k,n],i)=>blk(127+i,'concrete_'+k,n+' бетон',{h:1.8,tool:'pick',tier:1}));
+/* природа */
+blk(143,'podzol','Подзол',{t:['podzol_top','podzol_side','dirt'],h:.5,tool:'shovel'});
+blk(144,'moss_block','Мох',{h:.3,tool:'shovel'});
+blk(145,'packed_ice','Плотный лёд',{h:.5,tool:'pick'});
+blk(146,'red_sand','Красный песок',{h:.5,tool:'shovel',fl:1});
+blk(147,'red_sandstone','Красный песчаник',{t:['red_sandstone_top','red_sandstone','red_sandstone_top'],h:.8,tool:'pick',tier:1});
+blk(148,'terracotta','Терракота',{h:1.25,tool:'pick',tier:1});
+blk(149,'hay','Сноп сена',{t:['hay_top','hay_side','hay_top'],h:.5});
+blk(150,'bone_block','Костный блок',{t:['bone_top','bone_side','bone_top'],h:2,tool:'pick',tier:1});
+blk(151,'jack_o_lantern','Светильник Джека',{t:['pumpkin_top','pumpkin','pumpkin_top'],front:'jack_face',h:1,tool:'axe',l:15});
+blk(152,'sea_lantern','Морской фонарь',{h:.3,l:15});
+blk(153,'prismarine','Призмарин',{h:1.5,tool:'pick',tier:1});
+blk(154,'prismarine_bricks','Призмариновые кирпичи',{h:1.5,tool:'pick',tier:1});
+/* растения (cross) */
+const A_PL={s:false,tr:true,h:0,sh:'cross'};
+blk(155,'brown_mushroom','Коричневый гриб',{...A_PL});
+blk(156,'red_mushroom','Красный гриб',{...A_PL});
+blk(157,'cornflower','Василёк',{...A_PL});
+blk(158,'allium','Лук-резанец',{...A_PL});
+blk(159,'red_tulip','Красный тюльпан',{...A_PL});
+blk(160,'lily_of_valley','Ландыш',{...A_PL});
+blk(161,'blue_orchid','Синяя орхидея',{...A_PL});
+blk(162,'oxeye_daisy','Ромашка',{...A_PL});
+blk(163,'dead_bush','Сухой куст',{...A_PL,dr:256});
+blk(164,'fern','Папоротник',{...A_PL,dr:0});
+blk(165,'sugar_cane','Сахарный тростник',{...A_PL});
+/* кварц и цветное стекло */
+blk(166,'quartz_pillar','Кварцевая колонна',{t:['quartz_pillar_top','quartz_pillar','quartz_pillar_top'],h:.8,tool:'pick',tier:1});
+blk(167,'glass_red','Красное стекло',{tr:true,h:.3,dr:0});
+blk(168,'glass_blue','Синее стекло',{tr:true,h:.3,dr:0});
+blk(169,'glass_green','Зелёное стекло',{tr:true,h:.3,dr:0});
+/* предметы */
+itm(450,'raw_copper','Сырая медь',{});
+itm(451,'copper_ingot','Медный слиток',{});
+itm(452,'emerald','Изумруд',{});
+itm(453,'mushroom_stew','Грибной суп',{food:6,max:1});
+
+/* ---- текстуры ---- */
+{const T=TEXX;
+  // полированный камень: ровная заливка с фаской
+  const pol=(H,c,sp)=>{H.fill(c,5);const b=H.hx(c);for(let k=0;k<16;k++){H.px(k,0,H.v(b,22));H.px(0,k,H.v(b,16));H.px(k,15,H.v(b,-28));H.px(15,k,H.v(b,-22))}if(sp)H.specks(sp,5,1)};
+  // булыжник в цветах
+  const cob=(H,c,a,b)=>{H.fill(c,10);for(let k=0;k<14;k++){const x=Math.floor(H.r()*13),y=Math.floor(H.r()*13);H.rect(x,y,3+Math.floor(H.r()*2),3,H.r()<.5?a:b,8)}};
+  T.granite=H=>{H.fill('#9a6b55',12);H.specks('#b88a72',10,2);H.specks('#6e4636',10,1);H.specks('#d6b0a0',6,1)};
+  T.polished_granite=H=>pol(H,'#a37462','#8a5a48');
+  T.diorite=H=>{H.fill('#bdbdbb',10);H.specks('#f2f2f2',10,2);H.specks('#707070',12,1)};
+  T.polished_diorite=H=>pol(H,'#c4c4c2','#e8e8e8');
+  T.andesite=H=>{H.fill('#858585',10);H.specks('#9e9e9e',9,2);H.specks('#666666',10,1)};
+  T.polished_andesite=H=>pol(H,'#8b8d8b','#787a78');
+  T.tuff=H=>{H.fill('#6c6d63',12);H.specks('#86877c',9,1);H.specks('#55564d',7,2)};
+  T.calcite=H=>{H.fill('#dfe0dc',6);H.specks('#c8c9c4',9,2);H.specks('#f4f4f2',6,1)};
+  T.deepslate=H=>{H.fill('#4d4d55',9);for(let k=0;k<9;k++){const y=Math.floor(H.r()*16),x=Math.floor(H.r()*10);H.rect(x,y,3+Math.floor(H.r()*5),1,'#38383f',4)}};
+  T.deepslate_top=H=>{H.fill('#505058',8);H.specks('#3b3b42',8,2)};
+  T.cobbled_deepslate=H=>cob(H,'#45454c','#5c5c64','#303036');
+  T.deepslate_bricks=H=>H.bricks('#55555d','#2e2e33',4,8);
+  T.smooth_stone=H=>{H.fill('#a2a2a2',4);H.border('#7c7c7c')};
+  T.cracked_stone_bricks=H=>{H.bricks('#7b7b7b','#5d5d5d',8,8);H.line([[3,1],[4,2],[4,3],[5,4],[5,5],[6,6],[11,9],[11,10],[12,11],[11,12],[12,13],[13,14]],'#3f3f3f')};
+  T.chiseled_stone_bricks=H=>{H.fill('#7d7d7d',8);H.border('#5d5d5d');H.rect(3,3,10,10,'#6a6a6a',4);H.rect(5,5,6,6,'#8a8a8a',4);H.rect(7,7,2,2,'#5d5d5d')};
+  T.copper_ore=H=>{H.ore('#e07b4f');H.specks('#5fae8f',2,1)};
+  const cu=(H,c,d,l,sp)=>{H.fill(c,8);H.specks(l,6,2);if(sp)H.specks(sp,8,2);H.border(d)};
+  T.copper_block=H=>cu(H,'#c46a47','#9a4c30','#e08a62');
+  T.cut_copper=H=>{H.fill('#c06846',6);const d=H.hx('#94492e'),l=H.hx('#e08a62');for(let k=0;k<16;k++){H.px(k,0,l);H.px(k,8,l);H.px(0,k,l);H.px(8,k,l);H.px(k,7,d);H.px(k,15,d);H.px(7,k,d);H.px(15,k,d)}};
+  T.exposed_copper=H=>cu(H,'#a87e66','#7f5c49','#c49a80','#6ea58a');
+  T.weathered_copper=H=>cu(H,'#6ca17e','#4c7d60','#8ab898','#a07a60');
+  T.oxidized_copper=H=>cu(H,'#52a28a','#3a7f6b','#6fc0a6','#3f8a76');
+  T.emerald_ore=H=>H.ore('#17dd62');
+  T.emerald_block=H=>{H.fill('#2fcf6a',8);H.border('#16924a');H.rect(3,3,10,10,'#47e07e',6);H.rect(5,5,6,6,'#2fcf6a',4)};
+  T.lapis_block=H=>{H.fill('#2552b8',12);H.specks('#3f70d8',10,2);H.specks('#1a3d8f',8,1);H.border('#173a88')};
+  // дерево
+  const WD={jungle:['#56451b','#3f3112','#a57a4c','#3e9a20','#a0734e'],acacia:['#676157','#4c4740','#b05a2e','#6f8f28','#a85a32'],dark_oak:['#3c2e1a','#281e10','#5a4226','#2d6a1c','#4a3220'],cherry:['#3c2229','#29141b','#d99a9a','#eeaac8','#e2b6ac'],mangrove:['#5a4a2e','#40341f','#7a3a2c','#5a8f2a','#773a34']};
+  for(const k in WD){const [s,d,top,lv,pl]=WD[k];T[k+'_log']=H=>H.logSide(s,d);T[k+'_log_top']=H=>H.logTop(top,s);T[k+'_leaves']=H=>{H.leaves(lv);if(k==='cherry')for(let i=0;i<10;i++)H.px(Math.floor(H.r()*16),Math.floor(H.r()*16),[255,214,232])};T[k+'_planks']=H=>H.planks(pl)}
+  for(const [k,,c] of A_WOOL)T['wool_'+k]=H=>H.wool(c);
+  for(const [k,,c] of A_CONC)T['concrete_'+k]=H=>{H.fill(c,4);H.specks(c,4,1)};
+  T.podzol_top=H=>{H.fill('#5c3f1f',12);H.specks('#7a5a2c',12,1);H.specks('#3f2a12',8,1)};
+  T.podzol_side=H=>{H.fill('#866043',14);H.rect(0,0,16,3,'#5c3f1f',12);for(let x=0;x<16;x++)if(H.r()<.5)H.px(x,3,H.v(H.hx('#5c3f1f'),-8))};
+  T.moss_block=H=>{H.fill('#5a7d2e',16);H.specks('#6f9636',10,2);H.specks('#476424',8,1)};
+  T.packed_ice=H=>{H.fill('#8db4ee',6);for(let k=0;k<4;k++){const x=Math.floor(H.r()*12),y=Math.floor(H.r()*12);H.line([[x,y],[x+1,y+1],[x+2,y+2]],'#c4dbff')}};
+  T.red_sand=H=>H.fill('#be6621',12);
+  T.red_sandstone=H=>{H.fill('#b95e1c',8);for(let y=4;y<16;y+=5)H.rect(0,y,16,1,'#9c4c14',4)};
+  T.red_sandstone_top=H=>H.fill('#c46824',6);
+  T.terracotta=H=>{H.fill('#985e43',7);H.specks('#8a5238',6,2)};
+  T.hay_side=H=>{H.fill('#c9a42a',10);for(let x=0;x<16;x+=2)for(let y=0;y<16;y++)if(H.r()<.5)H.px(x,y,H.v(H.hx('#a8841a'),(H.r()-.5)*20));H.rect(0,3,16,2,'#7a5418',6);H.rect(0,11,16,2,'#7a5418',6)};
+  T.hay_top=H=>{H.fill('#b8932a',10);for(let k=0;k<30;k++)H.px(Math.floor(H.r()*16),Math.floor(H.r()*16),H.hx('#8a6a18'));H.border('#a07a20')};
+  T.bone_side=H=>{H.fill('#e3dcc4',5);for(let x=2;x<16;x+=4)H.rect(x,0,1,16,'#cfc6a8',3)};
+  T.bone_top=H=>{H.fill('#e3dcc4',5);H.border('#cfc6a8');for(const [x,y] of [[4,4],[10,4],[4,10],[10,10]])H.rect(x,y,2,2,'#b8ae90')};
+  T.jack_face=H=>{H.fill('#c87010',10);for(const [x,y,w,h] of [[3,4,3,3],[10,4,3,3],[4,10,8,2],[6,12,2,1],[10,12,1,1]])H.rect(x,y,w,h,'#ffd23c',8)};
+  T.sea_lantern=H=>{H.fill('#b9d2c8',6);H.rect(2,2,12,12,'#dceee6',4);H.rect(4,4,8,8,'#f4fffa',3);H.border('#8ab0a4');for(const [x,y] of [[2,2],[13,2],[2,13],[13,13]])H.px(x,y,H.hx('#8ab0a4'))};
+  T.prismarine=H=>{H.fill('#63a88e',12);H.specks('#4a8a8a',8,2);H.specks('#86c8b0',8,1)};
+  T.prismarine_bricks=H=>H.bricks('#6db5a2','#3f7d72',4,8);
+  // растения (прозрачный фон)
+  const stem=(H,x,y0,c)=>{for(let y=y0;y<16;y++)H.px(x,y,H.v(H.hx(c||'#3f8a2a'),(H.r()-.5)*16))};
+  T.brown_mushroom=H=>{H.clear();H.rect(7,9,2,6,'#d8d0c0');H.rect(4,7,8,2,'#9a6a48');H.rect(5,6,6,1,'#a87a58')};
+  T.red_mushroom=H=>{H.clear();H.rect(7,9,2,6,'#d8d0c0');H.rect(4,6,8,3,'#c82020');H.rect(5,5,6,1,'#c82020');for(const [x,y] of [[5,7],[9,6],[10,8]])H.px(x,y,[245,245,245])};
+  T.cornflower=H=>{H.clear();stem(H,7,8);H.px(6,11,H.hx('#3f8a2a'));H.rect(6,4,3,3,'#4a6ae0');H.px(7,3,H.hx('#6a8af0'));H.px(5,5,H.hx('#6a8af0'));H.px(9,5,H.hx('#6a8af0'));H.px(7,5,H.hx('#2a3a90'))};
+  T.allium=H=>{H.clear();stem(H,7,7);for(let y=2;y<7;y++)for(let x=5;x<10;x++)if((x-7)**2+(y-4)**2<6)H.px(x,y,H.v(H.hx('#b060e0'),(H.r()-.5)*40))};
+  T.red_tulip=H=>{H.clear();stem(H,7,8);H.px(6,12,H.hx('#3f8a2a'));H.px(8,11,H.hx('#3f8a2a'));H.rect(6,4,3,4,'#e03020');H.px(5,4,H.hx('#e03020'));H.px(9,4,H.hx('#e03020'));H.px(7,4,H.hx('#ff6040'))};
+  T.lily_of_valley=H=>{H.clear();stem(H,6,5);stem(H,9,9);H.px(7,5,H.hx('#3f8a2a'));H.px(8,6,H.hx('#3f8a2a'));for(const [x,y] of [[8,7],[9,4],[5,6],[10,6]]){H.px(x,y,[250,250,250]);H.px(x,y+1,[225,225,225])}};
+  T.blue_orchid=H=>{H.clear();stem(H,7,8);stem(H,9,11);H.rect(5,4,5,3,'#30a8e0');H.px(7,3,H.hx('#30a8e0'));H.px(7,5,H.hx('#d0f0ff'));H.rect(9,9,2,2,'#30a8e0')};
+  T.oxeye_daisy=H=>{H.clear();stem(H,7,8);for(const [x,y] of [[7,3],[5,5],[9,5],[7,7],[6,4],[8,4],[6,6],[8,6]])H.px(x,y,[248,248,248]);H.px(7,5,H.hx('#f2c020'))};
+  T.dead_bush=H=>{H.clear();const c='#8a5a2a';H.line([[7,15],[7,14],[7,13],[6,12],[5,11],[4,10],[3,9],[8,12],[9,11],[10,10],[11,9],[11,8],[12,7],[6,10],[6,9],[5,8],[10,12],[11,12],[12,11],[7,11],[7,10],[8,9],[8,8],[9,7],[4,8]],c)};
+  T.fern=H=>{H.clear();for(const [x0,dir] of [[7,0],[4,-1],[10,1]]){for(let y=4;y<16;y++){const x=x0+Math.round(dir*(16-y)/6);H.px(x,y,H.v(H.hx('#4f8a2e'),(H.r()-.5)*20));if(y%2===0&&y<14){H.px(x-1,y,H.hx('#5f9f35'));H.px(x+1,y,H.hx('#5f9f35'))}}}};
+  T.sugar_cane=H=>{H.clear();for(const x of [3,7,11]){const o=Math.floor(H.r()*4);for(let y=0;y<16;y++){const seg=(y+o)%5===0;H.px(x,y,H.hx(seg?'#7aa860':'#a6d488'));H.px(x+1,y,H.hx(seg?'#6a9850':'#92c070'))}H.px(x+2,(o*3+4)%16,H.hx('#6ab048'));H.px(x-1,(o*5+9)%16,H.hx('#6ab048'))}};
+  T.quartz_pillar=H=>{H.fill('#ece6df',4);H.rect(1,0,1,16,'#f8f4ef');H.rect(14,0,1,16,'#d4ccc2');H.rect(7,0,1,16,'#e2dbd2')};
+  T.quartz_pillar_top=H=>{H.fill('#ece6df',4);H.border('#d4ccc2');H.rect(3,3,10,1,'#d8d0c6');H.rect(3,12,10,1,'#d8d0c6');H.rect(3,3,1,10,'#d8d0c6');H.rect(12,3,1,10,'#d8d0c6')};
+  // цветное стекло: рамка + редкая «сетка» цвета (полупрозрачности в атласе нет)
+  for(const [k,c] of [['red','#b02e26'],['blue','#3c44aa'],['green','#5e7c16']])T['glass_'+k]=H=>{H.clear();H.border(c);const b=H.hx(c);for(let k=1;k<15;k++){H.px(k,1,H.v(b,40));H.px(1,k,H.v(b,40))}for(let y=3;y<14;y+=2)for(let x=(y%4===1?3:4);x<14;x+=3)H.px(x,y,H.v(b,30));H.line([[4,6],[5,5],[6,4],[10,12],[11,11],[12,10]],'#f4f4f4')};
+  // иконки предметов
+  T.i_raw_copper=H=>{H.clear();const c=H.hx('#d07a54');for(let y=4;y<13;y++)for(let x=3;x<13;x++)if((x-8)**2*.8+(y-8.5)**2<16)H.px(x,y,H.v(c,(H.r()-.5)*40));H.rect(5,6,2,2,'#e8a07a');H.rect(9,9,2,2,'#5fae8f')};
+  T.i_copper_ingot=H=>{H.clear();for(let y=6;y<11;y++)for(let x=2+(10-y);x<14;x++)H.px(x,y,H.hx('#e08a62'));H.rect(3,10,11,2,'#a85a3a');H.rect(6,7,4,1,'#f4b08a')};
+  T.i_emerald=H=>{H.clear();const c=H.hx('#2fd36e');for(let y=2;y<14;y++){const w=y<8?Math.min(4,y-1):Math.max(1,14-y);for(let x=8-w;x<8+w;x++)H.px(x,y,x<8?H.v(c,20):H.v(c,-20))}H.px(6,5,[220,255,230])};
+  T.i_mushroom_stew=H=>{H.clear();H.rect(3,8,10,2,'#6b4a2a');H.rect(4,10,8,2,'#5a3d22');H.rect(5,12,6,1,'#4f3518');H.rect(4,7,8,1,'#b08050');H.px(6,7,H.hx('#c82020'));H.px(9,7,H.hx('#8a5a3a'))}}
+/* ===== R: редстоун — блоки 170…189, предметы 440…449 ===== */
+blk(170,'rs_wire','Редстоуновая пыль',{s:false,tr:true,h:0,inv:false,dr:279});
+blk(171,'rs_torch','Редстоуновый факел',{t:['rs_torch_on','rs_torch_on','rs_torch_on'],s:false,tr:true,h:0,sh:'torch',l:7});
+blk(172,'rs_torch_off','Редстоуновый факел (погас)',{t:['rs_torch_off','rs_torch_off','rs_torch_off'],s:false,tr:true,h:0,sh:'torch',inv:false,dr:171});
+blk(173,'rs_block','Блок редстоуна',{h:5,tool:'pick',tier:1});
+blk(174,'rs_lamp','Редстоуновая лампа',{t:['rs_lamp_off','rs_lamp_off','rs_lamp_off'],h:.3});
+blk(175,'rs_lamp_on','Редстоуновая лампа (горит)',{t:['rs_lamp_on','rs_lamp_on','rs_lamp_on'],h:.3,l:15,inv:false,dr:174});
+blk(176,'rs_lever','Рычаг',{t:['cobble','cobble','cobble'],s:false,tr:true,h:.5,inv:false,dr:440});
+blk(177,'rs_btn_stone','Каменная кнопка',{t:['stone','stone','stone'],s:false,tr:true,h:.5,inv:false,dr:441});
+blk(178,'rs_btn_wood','Деревянная кнопка',{t:['oak_planks','oak_planks','oak_planks'],s:false,tr:true,h:.5,inv:false,dr:442});
+blk(179,'rs_plate_stone','Каменная нажимная плита',{t:['stone','stone','stone'],s:false,tr:true,h:.5,inv:false,dr:443});
+blk(180,'rs_plate_wood','Деревянная нажимная плита',{t:['oak_planks','oak_planks','oak_planks'],s:false,tr:true,h:.5,inv:false,dr:444});
+blk(181,'rs_repeater','Повторитель',{t:['rs_repeater','stone','stone'],s:false,tr:true,h:0,inv:false,dr:445});
+blk(182,'rs_piston','Поршень',{t:['piston_top','piston_side','piston_bottom'],h:1.5});
+blk(183,'rs_piston_sticky','Липкий поршень',{t:['piston_top_sticky','piston_side','piston_bottom'],h:1.5});
+blk(184,'rs_piston_head','Голова поршня',{t:['piston_top','piston_side','piston_top'],tr:true,h:1.5,inv:false,dr:0});
+blk(185,'rs_note','Нотный блок',{t:['note_block','note_block','note_block'],h:.8,tool:'axe'});
+itm(440,'lever','Рычаг',{});itm(441,'stone_button','Каменная кнопка',{});itm(442,'wood_button','Деревянная кнопка',{});
+itm(443,'stone_plate','Каменная нажимная плита',{});itm(444,'wood_plate','Деревянная нажимная плита',{});itm(445,'repeater','Повторитель',{});
+// дополнительные плитки: пыль по силе сигнала (0 — тёмно-красная, 15 — ярко-красная), детали поршня и повторителя
+for(let i=0;i<16;i++){tile('rs_dust_'+i);TEXX['rs_dust_'+i]=H=>{const k=i/15,c=[Math.round(75+180*k),Math.round(k*k*40),Math.round(k*10)];
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++)H.px(x,y,H.v(c,(H.r()-.5)*(14+k*22)));for(let n=0;n<16;n++)H.px(Math.floor(H.r()*16),Math.floor(H.r()*16),H.v(c,-30))}}
+for(const n of ['piston_inner','piston_arm','rs_repeater_on','rs_nub_on','rs_nub_off','rs_lever_stick'])tile(n);
+TEXX.rs_torch_on=H=>{H.clear();H.rect(7,9,2,7,'#6b5232');H.rect(7,6,2,3,'#ff2a10');H.px(7,5,H.hx('#ff9070'));H.px(8,6,H.hx('#ffb090'))};
+TEXX.rs_torch_off=H=>{H.clear();H.rect(7,9,2,7,'#6b5232');H.rect(7,6,2,3,'#5a1410')};
+TEXX.rs_block=H=>{H.fill('#a8140c',10);for(let k=0;k<5;k++)H.rect(2+k*3,2,1,12,'#c8281a',8);H.specks('#e85030',6,1);H.border('#6e0a06')};
+TEXX.rs_lamp_off=H=>{H.fill('#4a2e18',8);for(const a of [1,9])for(const b of [1,9])H.rect(a,b,6,6,'#6a4426',8);H.rect(7,0,2,16,'#2e1c0e');H.rect(0,7,16,2,'#2e1c0e');H.border('#2e1c0e')};
+TEXX.rs_lamp_on=H=>{H.fill('#f2c46a',10);for(const a of [1,9])for(const b of [1,9])H.rect(a,b,6,6,'#fff0b8',10);H.rect(7,0,2,16,'#b07a30');H.rect(0,7,16,2,'#b07a30');H.border('#9a6626')};
+TEXX.note_block=H=>{H.planks('#6e4a2c');H.border('#3e2814');H.rect(4,5,8,1,'#2a1a0c');H.rect(4,8,8,1,'#2a1a0c');H.rect(10,3,1,6,'#1a1008');H.rect(8,8,3,2,'#1a1008')};
+TEXX.piston_top=H=>{H.planks('#b08f5a');H.border('#7a7a7a')};
+TEXX.piston_top_sticky=H=>{H.fill('#6fb35a',14);H.specks('#8fd070',6,2);H.border('#7a7a7a')};
+TEXX.piston_side=H=>{H.fill('#7a7a7a',12);H.specks('#646464',8,2);H.rect(0,0,16,4,'#b08f5a',6);H.rect(0,4,16,1,'#5a4630')};
+TEXX.piston_bottom=H=>{H.fill('#7a7a7a',12);H.border('#5a5a5a');H.rect(6,6,4,4,'#555')};
+TEXX.piston_inner=H=>{H.fill('#7a7a7a',12);H.border('#5a5a5a');H.rect(5,5,6,6,'#3a3a3a');H.rect(6,6,4,4,'#b08f5a')};
+TEXX.piston_arm=H=>{H.fill('#b08f5a',8);for(let y=0;y<16;y+=4)H.rect(0,y,16,1,'#8a6a3a')};
+const rsRepTex=on=>H=>{H.fill('#a4a4a4',6);H.border('#8a8a8a');const c=on?'#ff3018':'#6a1410';H.rect(7,4,2,11,c);H.rect(5,4,6,1,c);H.rect(6,3,4,1,c);H.rect(7,2,2,1,c)};
+TEXX.rs_repeater=rsRepTex(false);TEXX.rs_repeater_on=rsRepTex(true);
+TEXX.rs_nub_on=H=>{H.fill('#ff3a1c',14)};TEXX.rs_nub_off=H=>{H.fill('#5a1410',8)};
+TEXX.rs_lever_stick=H=>{H.fill('#6b5232',8);H.rect(0,0,16,3,'#3a2a18')};
+// иконки предметов
+TEXX.i_lever=H=>{H.clear();for(let i=0;i<8;i++){H.px(6+Math.round(i*.6),11-i,H.hx('#6b5232'));H.px(7+Math.round(i*.6),11-i,H.hx('#8a6a3a'))}H.rect(10,2,2,2,'#3a2a18');H.rect(3,11,10,3,'#7a7a7a');H.rect(3,13,10,1,'#555')};
+TEXX.i_stone_button=H=>{H.clear();H.rect(4,6,8,5,'#8c8c8c');H.rect(4,10,8,1,'#5c5c5c');H.rect(4,6,8,1,'#a8a8a8')};
+TEXX.i_wood_button=H=>{H.clear();H.rect(4,6,8,5,'#b08f5a');H.rect(4,10,8,1,'#6b5232');H.rect(4,6,8,1,'#c8a870')};
+TEXX.i_stone_plate=H=>{H.clear();H.rect(1,8,14,4,'#8c8c8c');H.rect(1,8,14,1,'#a8a8a8');H.rect(1,11,14,1,'#5c5c5c')};
+TEXX.i_wood_plate=H=>{H.clear();H.rect(1,8,14,4,'#b08f5a');H.rect(1,8,14,1,'#c8a870');H.rect(1,11,14,1,'#6b5232')};
+TEXX.i_repeater=H=>{H.clear();H.rect(1,9,14,5,'#a4a4a4');H.rect(1,13,14,1,'#7a7a7a');H.rect(3,10,10,1,'#8a1a10');for(const x of [3,10]){H.rect(x,4,2,6,'#6b5232');H.rect(x,4,2,2,'#ff3018')}};
+/* ===== Лео Крафт (N): слизни, биомы Ада, зелья — определения ===== */
+// блоки 190…219
+blk(190,'slime_block','Блок слизи',{h:0});
+blk(191,'crimson_nylium','Багровый нилий',{t:['crimson_nylium','crimson_nylium_side','netherrack'],h:.4,tool:'pick',tier:1,dr:50});
+blk(192,'warped_nylium','Искажённый нилий',{t:['warped_nylium','warped_nylium_side','netherrack'],h:.4,tool:'pick',tier:1,dr:50});
+blk(193,'crimson_stem','Багровый стебель',{t:['crimson_stem_top','crimson_stem','crimson_stem_top'],h:2,tool:'axe'});
+blk(194,'warped_stem','Искажённый стебель',{t:['warped_stem_top','warped_stem','warped_stem_top'],h:2,tool:'axe'});
+blk(195,'crimson_planks','Багровые доски',{h:2,tool:'axe'});
+blk(196,'warped_planks','Искажённые доски',{h:2,tool:'axe'});
+blk(197,'wart_block','Блок адского нароста',{h:.5});
+blk(198,'warped_wart','Искажённый блок нароста',{h:.5});
+blk(199,'shroomlight','Грибосвет',{h:.5,l:15});
+blk(200,'crimson_fungus','Багровый гриб',{s:false,tr:true,h:0,sh:'cross'});
+blk(201,'warped_fungus','Искажённый гриб',{s:false,tr:true,h:0,sh:'cross'});
+blk(202,'crimson_roots','Багровые корни',{s:false,tr:true,h:0,sh:'cross'});
+blk(203,'warped_roots','Искажённые корни',{s:false,tr:true,h:0,sh:'cross'});
+blk(204,'soul_soil','Земля душ',{h:.5,tool:'shovel'});
+blk(205,'bone_block','Костяной блок',{t:['bone_block_top','bone_block','bone_block_top'],h:2,tool:'pick',tier:1});
+blk(206,'basalt','Базальт',{t:['basalt_top','basalt','basalt_top'],h:1.25,tool:'pick',tier:1});
+blk(207,'blackstone','Чернокамень',{h:1.5,tool:'pick',tier:1});
+blk(208,'pol_blackstone','Полированный чернокамень',{h:2,tool:'pick',tier:1});
+blk(209,'wart0','Адский нарост',{s:false,tr:true,h:0,sh:'cross',dr:410,inv:false});
+blk(210,'wart1','Адский нарост',{s:false,tr:true,h:0,sh:'cross',dr:410,inv:false});
+blk(211,'wart2','Адский нарост',{s:false,tr:true,h:0,sh:'cross',dr:410,inv:false});
+blk(212,'brewing_stand','Варочная стойка',{s:false,tr:true,h:.5,tool:'pick',sh:'cross'});
+blk(213,'carrot0','Морковь',{s:false,tr:true,h:0,sh:'cross',dr:408,inv:false});
+blk(214,'carrot1','Морковь',{s:false,tr:true,h:0,sh:'cross',dr:408,inv:false});
+blk(215,'carrot2','Морковь',{s:false,tr:true,h:0,sh:'cross',dr:408,inv:false});
+blk(216,'pol_basalt','Полированный базальт',{t:['pol_basalt_top','pol_basalt','pol_basalt_top'],h:1.25,tool:'pick',tier:1});
+// предметы 400…439
+itm(400,'slime_ball','Слизь',{});itm(401,'magma_cream','Огненная слизь',{});itm(402,'blaze_rod','Огненный стержень',{fuel:12});itm(403,'ghast_tear','Слеза гаста',{});
+itm(404,'spider_eye','Паучий глаз',{food:2});itm(405,'fermented_eye','Маринованный паучий глаз',{});itm(406,'sugar','Сахар',{});itm(407,'glist_melon','Сверкающий ломтик арбуза',{});
+itm(408,'carrot','Морковь',{food:3});itm(409,'golden_carrot','Золотая морковь',{food:6});itm(410,'nether_wart','Адский нарост',{});itm(411,'glass_bottle','Стеклянная бутылка',{});
+// «питьё»: food — крошечное число, чтобы работало удержание как у еды (сытость после глотка возвращается как была)
+const N_DRINK={};const N_DR=1e-9;
+itm(412,'water_bottle','Бутылка воды',{max:1,food:N_DR});itm(413,'awkward','Грубое зелье',{max:1,food:N_DR});N_DRINK[412]={};N_DRINK[413]={};
+itm(438,'glow_dust','Светокаменная пыль',{});
+/* зелья: e — эффект, t — секунды, a — уровень (0 — I), inst — мгновенное (± единиц здоровья) */
+const N_EFF={regen:['Регенерация','regen'],strength:['Сила','strength'],speed:['Скорость','speed'],fire:['Огнестойкость','fire'],nv:['Ночное зрение','nv'],invis:['Невидимость','invis'],slow:['Медлительность','slow'],poison:['Отравление','poison']};
+const N_POT={};// ключ -> id
+{let id=414;const P_=(k,name,col,o)=>{itm(id,'pot_'+k,name,{max:1,food:N_DR,pcol:col});N_POT[k]=id;N_DRINK[id]=o;id++};
+  P_('heal','Зелье исцеления','#f82423',{inst:4});P_('heal2','Зелье исцеления II','#f82423',{inst:8});
+  P_('regen','Зелье регенерации','#cd5cab',{e:'regen',t:45,a:0});P_('regen_l','Зелье регенерации (долгое)','#cd5cab',{e:'regen',t:90,a:0});P_('regen2','Зелье регенерации II','#cd5cab',{e:'regen',t:22,a:1});
+  P_('strength','Зелье силы','#932423',{e:'strength',t:180,a:0});P_('strength_l','Зелье силы (долгое)','#932423',{e:'strength',t:480,a:0});P_('strength2','Зелье силы II','#932423',{e:'strength',t:90,a:1});
+  P_('speed','Зелье скорости','#7cafc6',{e:'speed',t:180,a:0});P_('speed_l','Зелье скорости (долгое)','#7cafc6',{e:'speed',t:480,a:0});P_('speed2','Зелье скорости II','#7cafc6',{e:'speed',t:90,a:1});
+  P_('fire','Зелье огнестойкости','#e49a3a',{e:'fire',t:180,a:0});P_('fire_l','Зелье огнестойкости (долгое)','#e49a3a',{e:'fire',t:480,a:0});
+  P_('nv','Зелье ночного зрения','#2b3fd1',{e:'nv',t:180,a:0});P_('nv_l','Зелье ночного зрения (долгое)','#2b3fd1',{e:'nv',t:480,a:0});
+  P_('invis','Зелье невидимости','#9ea2b0',{e:'invis',t:180,a:0});P_('invis_l','Зелье невидимости (долгое)','#9ea2b0',{e:'invis',t:480,a:0});
+  P_('slow','Зелье медлительности','#5a6c81',{e:'slow',t:90,a:0});P_('slow_l','Зелье медлительности (долгое)','#5a6c81',{e:'slow',t:240,a:0});
+  P_('poison','Зелье отравления','#4e9331',{e:'poison',t:45,a:0});P_('poison_l','Зелье отравления (долгое)','#4e9331',{e:'poison',t:90,a:0});P_('poison2','Зелье отравления II','#4e9331',{e:'poison',t:21,a:1});
+  P_('harm','Зелье вреда','#430a09',{inst:-6});P_('harm2','Зелье вреда II','#430a09',{inst:-12})}
+/* варка: N_BREW[ингредиент][бутылка] = результат */
+const N_BREW={},N_BREW_T=20;
+{const T=N_POT,add=(ing,from,to)=>{for(const i of [].concat(ing))(N_BREW[i]||(N_BREW[i]={}))[from]=to};
+  add(410,412,413);
+  for(const [ing,k] of [[403,'regen'],[284,'strength'],[406,'speed'],[401,'fire'],[409,'nv'],[407,'heal'],[404,'poison']])add(ing,413,T[k]);
+  for(const [a,b] of [['nv','invis'],['nv_l','invis_l'],['speed','slow'],['speed_l','slow_l'],['heal','harm'],['heal2','harm2'],['poison','harm'],['poison_l','harm'],['poison2','harm2']])add(405,T[a],T[b]);
+  for(const k of ['regen','strength','speed','fire','nv','invis','slow','poison'])add(279,T[k],T[k+'_l']);
+  for(const k of ['regen','strength','speed','poison','heal','harm']){add([438,52],T[k],T[k+'2']);if(T[k+'_l'])add([438,52],T[k+'_l'],T[k+'2'])}}
+// что можно класть в ячейки варочной стойки
+function nBrewOk(slot,s){if(!s)return false;if(slot==='fuel')return s.id===284;if(slot==='ing')return !!N_BREW[s.id];return !!N_DRINK[s.id]}
+/* ---- текстуры ---- */
+{const dots=(H,c,n)=>{for(let k=0;k<n;k++)H.px(Math.floor(H.r()*16),Math.floor(H.r()*16),H.v(H.hx(c),(H.r()-.5)*30))};
+  const nylSide=(top,hi)=>H=>{H.fill('#6f2a2a',20);H.specks('#4f1a1a',8,2);H.rect(0,0,16,3,top,14);for(let x=0;x<16;x++){const d=Math.floor(H.r()*4);H.rect(x,3,1,d,top,10)}dots(H,hi,3)};
+  TEXX.crimson_nylium=H=>{H.fill('#8b1a1a',16);H.specks('#b8322e',7,2);dots(H,'#4a0808',10)};TEXX.crimson_nylium_side=nylSide('#8b1a1a','#b8322e');
+  TEXX.warped_nylium=H=>{H.fill('#177a6c',16);H.specks('#2bb39a',7,2);dots(H,'#0c4a40',10)};TEXX.warped_nylium_side=nylSide('#177a6c','#2bb39a');
+  const stem=(c,d,g)=>H=>{H.logSide(c,d);for(let k=0;k<7;k++){const x=Math.floor(H.r()*16),y=Math.floor(H.r()*14);H.rect(x,y,1,2,g,10)}};
+  TEXX.crimson_stem=stem('#5c2236','#3b1222','#c0284a');TEXX.crimson_stem_top=H=>{H.logTop('#7e2c46','#5c2236');H.rect(6,6,4,4,'#a8344e',10)};
+  TEXX.warped_stem=stem('#2a5658','#173638','#2fd1b0');TEXX.warped_stem_top=H=>{H.logTop('#3b8a84','#2a5658');H.rect(6,6,4,4,'#52b8a8',10)};
+  TEXX.crimson_planks=H=>H.planks('#7a3550');TEXX.warped_planks=H=>H.planks('#2c6b65');
+  TEXX.wart_block=H=>{H.fill('#7c0b0b',22);H.specks('#a8201a',9,2);dots(H,'#4a0404',14)};
+  TEXX.warped_wart=H=>{H.fill('#157a72',20);H.specks('#22a596',9,2);dots(H,'#0b4a46',14)};
+  TEXX.shroomlight=H=>{H.fill('#e88a2c',22);H.specks('#ffd47a',10,2);H.specks('#ffe9b0',4,1);H.border('#c06418')};
+  const dots2=(H,c)=>{for(const [x,y] of [[5,5],[9,4],[11,6],[4,7]])H.px(x,y,H.hx(c))};
+  const fungus=(cap,dot,stemC)=>H=>{H.clear();H.rect(7,8,2,8,stemC);for(let y=3;y<9;y++){const w=y<5?3+(y-3):6;H.rect(8-w,y,w*2,1,cap,12)}dots2(H,dot)};
+  TEXX.crimson_fungus=fungus('#a3201e','#f0c050','#c8a0a0');TEXX.warped_fungus=fungus('#1b8a7e','#f08a30','#c8a0a0');
+  const roots=c=>H=>{H.clear();for(let k=0;k<7;k++){const x=1+Math.floor(H.r()*14),h=5+Math.floor(H.r()*9);let xx=x;for(let y=16-h;y<16;y++){H.px(xx,y,H.v(H.hx(c),(H.r()-.5)*40));if(H.r()<.2)xx+=H.r()<.5?-1:1}}};
+  TEXX.crimson_roots=roots('#b0242c');TEXX.warped_roots=roots('#1fa58e');
+  TEXX.soul_soil=H=>{H.fill('#4b3a2d',14);for(let k=0;k<6;k++){const x=1+Math.floor(H.r()*13),y=1+Math.floor(H.r()*13);H.rect(x,y,2,1,'#2e221a');H.px(x,y+1,[60,45,35])}};
+  TEXX.bone_block=H=>{H.fill('#e3ddc4',6);for(let x=1;x<16;x+=5)H.rect(x,0,1,16,'#cbc4a6',4)};
+  TEXX.bone_block_top=H=>{H.fill('#e3ddc4',6);H.border('#cbc4a6');H.rect(5,5,6,6,'#cbc4a6',4);H.rect(7,7,2,2,'#b2ab8c')};
+  TEXX.basalt=H=>{H.fill('#4b4b52',8);for(let x=0;x<16;x+=2)for(let y=0;y<16;y++)if(H.r()<.5)H.px(x+(H.r()<.3?1:0),y,H.v(H.hx(x%4?'#3a3a40':'#5e5e66'),(H.r()-.5)*14))};
+  TEXX.basalt_top=H=>{H.fill('#55555c',8);H.border('#3c3c42');H.rect(3,3,10,10,'#4a4a50',6);H.rect(6,6,4,4,'#5c5c64',4)};
+  TEXX.pol_basalt=H=>{H.fill('#5a5a62',5);for(let x=1;x<16;x+=4)H.rect(x,0,1,16,'#4a4a52',3)};TEXX.pol_basalt_top=H=>{H.fill('#5e5e66',4);H.border('#45454c')};
+  TEXX.blackstone=H=>{H.fill('#2a2428',12);H.specks('#3d3439',8,2);dots(H,'#1a1518',12)};
+  TEXX.pol_blackstone=H=>{H.fill('#35303a',5);H.border('#231e26');H.rect(2,2,12,1,'#403a46');H.rect(2,2,1,12,'#403a46')};
+  TEXX.slime_block=H=>{H.fill('#72c85a',8);H.border('#4f9e3c');H.rect(3,3,10,10,'#5fb048',6);H.rect(4,4,8,1,'#8ee070');H.rect(4,4,1,8,'#8ee070');H.rect(3,12,10,1,'#4a9038');H.rect(12,3,1,10,'#4a9038')};
+  const wart=st=>H=>{H.clear();const n=st===0?3:st===1?4:5,top=st===0?11:st===1?7:3;for(let k=0;k<n;k++){const x=2+k*3,h=16-top-(k%2);H.rect(x,16-h,1,h,'#7a1414');if(st>0)H.rect(x-1,16-h,3,2,st===2?'#c2282a':'#9a1c1c');if(st===2)H.px(x,16-h-1,[220,60,60])}};
+  TEXX.wart0=wart(0);TEXX.wart1=wart(1);TEXX.wart2=wart(2);
+  const carrot=st=>H=>{H.clear();for(let k=0;k<4;k++){const x=2+k*4,h=4+st*3+(k%2)*2;for(let y=16-h;y<16;y++)H.px(x+((y+k)%3===0?1:0),y,H.v(H.hx('#3f9a2a'),(H.r()-.5)*30));if(st===2)H.rect(x,14,2,2,'#e8821c')}};
+  TEXX.carrot0=carrot(0);TEXX.carrot1=carrot(1);TEXX.carrot2=carrot(2);
+  TEXX.brewing_stand=H=>{H.clear();H.rect(7,2,2,12,'#8a6a3a');H.rect(7,1,2,1,'#e8c040');H.rect(1,14,14,2,'#6a6a6a');H.rect(2,13,3,1,'#8a8a8a');H.rect(11,13,3,1,'#8a8a8a');H.rect(3,6,4,1,'#9a7a4a');H.rect(9,6,4,1,'#9a7a4a');
+    for(const x of [2,12]){H.rect(x,8,3,4,'#cfe2ee');H.rect(x,10,3,2,'#d04848');H.rect(x+1,7,1,1,'#cfe2ee')}};
+  // иконки предметов
+  const ball=(c,hi,dk)=>H=>{H.clear();for(let y=3;y<14;y++)for(let x=3;x<14;x++){const d=(x-8)**2+(y-8.5)**2;if(d<24)H.px(x,y,H.v(H.hx(d>16?dk:c),(H.r()-.5)*16))}H.rect(6,5,2,2,hi)};
+  TEXX.i_slime_ball=ball('#6fc24f','#b8f0a0','#3f8a2c');TEXX.i_magma_cream=H=>{ball('#c8561c','#ffd060','#7a2a08')(H);H.rect(9,9,3,1,'#ffb030');H.rect(5,10,2,1,'#ffb030')};
+  TEXX.i_blaze_rod=H=>{H.clear();for(let i=0;i<12;i++){H.px(2+i,13-i,H.hx(i%3?'#f8c030':'#fff090'));H.px(3+i,13-i,H.hx('#d07010'))}};
+  TEXX.i_ghast_tear=H=>{H.clear();for(let y=3;y<14;y++){const w=y<8?(y-3)*.6:Math.sqrt(Math.max(0,9-(y-10.5)**2))*1.3;for(let x=Math.round(8-w);x<=Math.round(8+w);x++)H.px(x,y,H.v(H.hx('#d8eef0'),(H.r()-.5)*14))}H.rect(7,9,1,2,'#ffffff')};
+  TEXX.i_spider_eye=H=>{H.clear();for(let y=4;y<13;y++)for(let x=3;x<14;x++)if(((x-8.5)/5.5)**2+((y-8.5)/4.5)**2<1)H.px(x,y,H.v(H.hx('#a8202a'),(H.r()-.5)*20));H.rect(7,7,3,3,'#2a0408');H.px(6,6,[240,140,150])};
+  TEXX.i_fermented_eye=H=>{H.clear();for(let y=4;y<13;y++)for(let x=3;x<14;x++)if(((x-8.5)/5.5)**2+((y-8.5)/4.5)**2<1)H.px(x,y,H.v(H.hx('#a86a5a'),(H.r()-.5)*24));H.rect(7,7,3,3,'#4a2418');H.rect(4,5,3,1,'#6a3a20');H.rect(10,11,3,1,'#6a3a20')};
+  TEXX.i_sugar=H=>{H.clear();for(let i=0;i<40;i++){const a=H.r()*6.28,d=H.r()*5;H.px(Math.round(8+Math.cos(a)*d),Math.round(9+Math.sin(a)*d*.7),H.v([245,245,250],-H.r()*30))}};
+  TEXX.i_glow_dust=H=>{H.clear();for(let i=0;i<38;i++){const a=H.r()*6.28,d=H.r()*5;H.px(Math.round(8+Math.cos(a)*d),Math.round(9+Math.sin(a)*d*.7),H.v(H.hx(H.r()<.3?'#fff2a0':'#e0b040'),(H.r()-.5)*20))}};
+  TEXX.i_glist_melon=H=>{H.clear();for(let y=4;y<13;y++)for(let x=2;x<14;x++)if(y-4>Math.abs(x-8)*.9)H.px(x,y,H.hx(y>11?'#3f6a12':'#e83a3a'));for(const [x,y] of [[8,6],[6,9],[10,9],[8,10],[4,11],[12,11]])H.px(x,y,[255,220,60]);H.rect(5,12,6,1,'#f8d93a')};
+  const car=(c,lf)=>H=>{H.clear();for(let i=0;i<9;i++){const w=i<3?1:2;for(let q=0;q<w;q++)H.px(3+i+q,12-i+q,H.v(H.hx(c),(H.r()-.5)*20))}H.rect(12,2,1,3,lf);H.rect(11,3,3,1,lf);H.px(14,2,H.hx(lf))};
+  TEXX.i_carrot=car('#e8821c','#3f9a2a');TEXX.i_golden_carrot=car('#f8d93a','#e8c020');
+  TEXX.i_nether_wart=H=>{H.clear();for(const [x,y] of [[5,7],[9,6],[7,10],[11,10],[4,11]]){H.rect(x,y,3,3,'#a01e20');H.px(x,y,[200,60,60])}H.rect(7,12,1,3,'#6a1010')};
+  const bottle=(liq,mk)=>H=>{H.clear();const gl='#c8dde8';H.rect(7,1,2,1,'#8a6a3a');H.rect(7,2,2,3,gl);
+    for(let y=5;y<15;y++)for(let x=2;x<14;x++){const d=(x-7.5)**2+(y-10)**2;if(d<27){const edge=d>18,fill=liq&&y>=7;H.px(x,y,edge?H.hx(gl):fill?H.v(H.hx(liq),(H.r()-.5)*14):[210,230,240],edge||fill?255:90)}}
+    H.rect(5,8,1,2,'#ffffff');if(mk==='l')H.rect(11,2,3,1,'#f8f080'),H.rect(12,1,1,3,'#f8f080');if(mk==='2')H.rect(10,1,1,3,'#f8f080'),H.rect(12,1,1,3,'#f8f080')};
+  TEXX.i_glass_bottle=bottle(null);TEXX.i_water_bottle=bottle('#3060e0');TEXX.i_awkward=bottle('#3a58c8');
+  for(const k in N_POT)TEXX['i_pot_'+k]=bottle(ITL[N_POT[k]].pcol,/_l$/.test(k)?'l':/2$/.test(k)?'2':'')}
 /* ===== Лео Крафт: мир, генерация, структуры ===== */
 const CH=16,WH=128,SEA=48;
+const NB=BL.length;
+/* генерация из модулей: f(world,chunk,put,putIf,cx,cz) вызывается после обычной генерации чанка (world.dim — измерение) */
+const GEN_HOOKS=[];
 const IDX=(x,y,z)=>x|(z<<4)|(y<<8);
 const LIGHTS=new Uint8Array(256);for(const b of BL)if(b)LIGHTS[b.id]=b.l;
 const OPAQ=new Uint8Array(256);for(const b of BL)if(b)OPAQ[b.id]=(b.s&&!b.tr&&b.sh==='cube')?1:0;
@@ -5058,6 +5365,7 @@ World.prototype.genChunk=function(cx,cz){const c={cx,cz,b:new Uint8Array(CH*CH*W
   const put=(x,y,z,id,meta)=>{const lx=x-cx*16,lz=z-cz*16;if(lx<0||lz<0||lx>15||lz>15||y<1||y>=WH-1)return;const i=IDX(lx,y,lz);c.b[i]=id;c.m[i]=meta||0};
   const putIf=(x,y,z,id,meta)=>{const lx=x-cx*16,lz=z-cz*16;if(lx<0||lz<0||lx>15||lz>15||y<1||y>=WH-1)return;const i=IDX(lx,y,lz);if(!SOLID[c.b[i]]||c.b[i]===9||c.b[i]===12||c.b[i]===14){c.b[i]=id;c.m[i]=meta||0}};
   if(this.dim===0)genOver(this,c,put,putIf);else if(this.dim===1)genNether(this,c,put);else genEnd(this,c,put);
+  for(const f of GEN_HOOKS)try{f(this,c,put,putIf,cx,cz)}catch(e){console.warn('gen hook',e)}
   const e=this.edits[cx+','+cz];if(e)for(const i in e){const v=e[i];if(Array.isArray(v)){c.b[i]=v[0];c.m[i]=v[1]}else{c.b[i]=v;c.m[i]=0}}
   return c};
 /* ---------- обычный мир ---------- */
@@ -5239,6 +5547,8 @@ void main(){vec4 w=uW*vec4(aP,1.0);vC=aC*uB;vU=aU;gl_Position=uM*w;vF=clamp(leng
 const FS_E=`precision mediump float;uniform sampler2D uTex;uniform float uUseT;uniform vec3 uFogC;uniform vec4 uTint;varying vec3 vC;varying vec2 vU;varying float vF;
 void main(){vec4 c=uUseT>0.5?texture2D(uTex,vU):vec4(1.0);if(c.a<0.5)discard;vec3 col=c.rgb*vC*uTint.rgb;col=mix(col,uFogC,vF*vF);gl_FragColor=vec4(col,uTint.a);}`;
 /* ---------- мешер чанка ---------- */
+/* нестандартные формы из модулей: SHX[id]=(ctx,x,y,z,meta,def)=>{…}; ctx={O,push,skyAt,blkAt} */
+const SHX=[];
 const PADW=18,PADH=WH+2,pad=new Uint8Array(PADW*PADW*PADH),padM=new Uint8Array(PADW*PADW*PADH);
 const PI=(x,y,z)=>(x+1)+(z+1)*PADW+(y+1)*PADW*PADW;
 const LBW=48,lbuf=new Uint8Array(LBW*LBW*WH),lop=new Uint8Array(LBW*LBW*WH),lq=new Int32Array(LBW*LBW*WH);
@@ -5248,7 +5558,7 @@ function chunkSrc(c){if(c.lsrc)return c.lsrc;const l=[];const b=c.b;for(let i=0;
 function buildMesh(W,c){const cx=c.cx,cz=c.cz,N=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const n=W.chunks.get((cx+a)+','+(cz+b));if(!n)return null;N.push(n)}
   const nb=(a,b)=>N[(a+1)*3+(b+1)];
   // паддинг блоков
-  pad.fill(0);for(let y=-1;y<=WH;y++)for(let z=-1;z<=16;z++)for(let x=-1;x<=16;x++){let v;if(y<0)v=5;else if(y>=WH)v=0;else{const ax=x<0?-1:x>15?1:0,az=z<0?-1:z>15?1:0,ch=nb(ax,az);const i=IDX(x&15,y,z&15);v=ch.b[i];if(!ax&&!az)padM[PI(x,y,z)]=ch.m[i]}pad[PI(x,y,z)]=v}
+  pad.fill(0);for(let y=-1;y<=WH;y++)for(let z=-1;z<=16;z++)for(let x=-1;x<=16;x++){let v;if(y<0)v=5;else if(y>=WH)v=0;else{const ax=x<0?-1:x>15?1:0,az=z<0?-1:z>15?1:0,ch=nb(ax,az);const i=IDX(x&15,y,z&15);v=ch.b[i];padM[PI(x,y,z)]=ch.m[i]}pad[PI(x,y,z)]=v}
   // небесный свет: карта высот 3×3 и расстояние до открытого неба
   const sky=W.dim===0;let minH=null;
   if(sky){const R=4,S=16+2*R,H=new Int16Array(S*S);for(let z=-R;z<16+R;z++)for(let x=-R;x<16+R;x++){const ax=x<0?-1:x>15?1:0,az=z<0?-1:z>15?1:0;H[(x+R)+(z+R)*S]=chunkHM(nb(ax,az))[(x&15)+(z&15)*16]}
@@ -5273,7 +5583,9 @@ function buildMesh(W,c){const cx=c.cx,cz=c.cz,N=[];for(let a=-1;a<=1;a++)for(let
     {d:[0,0,1],sh:.65,c:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]},
     {d:[0,0,-1],sh:.65,c:[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]}];
   const UVQ=[[0,16],[16,16],[16,0],[0,0]];
+  const XC={O,push,skyAt,blkAt};
   for(let y=0;y<WH;y++)for(let z=0;z<16;z++)for(let x=0;x<16;x++){const id=pad[PI(x,y,z)];if(!id)continue;const d=BL[id];if(!d)continue;const meta=padM[PI(x,y,z)];
+    if(SHX[id]){SHX[id](XC,x,y,z,meta,d);continue}
     if(d.sh==='cross'||d.sh==='torch'){const s=skyAt(x,y,z),bl=Math.max(blkAt(x,y,z),d.l),tl=d.side;const X=x*16,Y=y*16,Z=z*16;
       if(d.sh==='cross'){for(const [a,b2,cc,dd] of [[1,1,15,15],[1,15,15,1]]){const q=[[X+a,Y,Z+b2,0,16],[X+cc,Y,Z+dd,16,16],[X+cc,Y+16,Z+dd,16,0],[X+a,Y+16,Z+b2,0,0]];for(const p of q)push(O,p[0],p[1],p[2],tl,p[3],p[4],s,bl,255,0);for(const p of q.slice().reverse())push(O,p[0],p[1],p[2],tl,p[3],p[4],s,bl,255,0)}}
       else{const w=2,h=d.key==='end_rod'?16:10;const x0=X+7,x1=X+9,z0=Z+7,z1=Z+9,y1=Y+h;const E=d.l?1:0;
@@ -5414,13 +5726,13 @@ const CSS=`.lc{position:fixed;inset:0;z-index:200;background:#000;touch-action:n
 .lc .lc-joy{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(62px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;background:rgb(255 255 255/.08);border:2px solid rgb(255 255 255/.22);z-index:3}
 .lc .lc-joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgb(255 255 255/.3)}
 .lc .lc-ov{position:absolute;inset:0;z-index:5;background:rgb(0 0 0/.55);display:grid;place-items:center;overflow:auto;padding:10px}
-.lc .lc-pan{background:#c6c6c6;color:#333;border-radius:8px;padding:10px;border:3px solid #fff;box-shadow:0 0 0 2px #555;max-width:min(560px,98vw);touch-action:manipulation}
+.lc .lc-pan{background:#c6c6c6;color:#333;border-radius:8px;padding:10px;border:3px solid #fff;box-shadow:0 0 0 2px #555;max-width:min(560px,98vw);width:min-content;min-width:min(300px,96vw);touch-action:manipulation}
 .lc .lc-pan h4{margin:2px 2px 6px;font-size:14px;color:#404040}.lc .lc-pan .lcs{background:#8b8b8b;border:2px solid #373737;border-right-color:#fff;border-bottom-color:#fff;border-radius:0}
-.lc .lc-grid{display:grid;gap:2px}.lc .lc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lc .lc-arrow{font-size:26px;color:#555;padding:0 4px}
+.lc .lc-grid{display:grid;gap:3px;justify-content:start;align-content:start}.lc .lc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lc .lc-arrow{font-size:26px;color:#555;padding:0 4px}
 .lc .lc-cur{position:absolute;z-index:9;pointer-events:none;transform:translate(-50%,-50%)}.lc .lc-cur b{position:absolute;right:-2px;bottom:-4px;font-size:12px;color:#fff;text-shadow:1px 1px 0 #000}
 .lc .lc-menu{display:grid;gap:8px;min-width:260px}.lc .lc-mb{background:#6b6b6b;color:#fff;border:2px solid #000;border-top-color:#aaa;border-left-color:#aaa;padding:10px 14px;font:inherit;font-size:15px;border-radius:2px}
 .lc .lc-tabs{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}.lc .lc-tabs button{padding:6px 10px;border:2px solid #555;background:#9a9a9a;color:#222;font:inherit;font-size:13px;border-radius:3px}.lc .lc-tabs button.on{background:#e8e8e8}
-.lc .lc-cv{max-height:46vh;overflow:auto}.lc .lc-tip{font-size:12px;color:#444;margin-top:6px}
+.lc .lc-cv{max-height:46vh;overflow:auto}.lc .lc-tip{font-size:12px;color:#444;margin-top:6px;max-width:380px}
 .lc .lc-dead{position:absolute;inset:0;z-index:6;background:rgb(120 0 0/.45);display:grid;place-content:center;gap:14px;text-align:center}.lc .lc-dead b{font-size:34px;text-shadow:2px 2px 0 #000}
 .lc .lc-eat{position:absolute;left:50%;top:58%;transform:translateX(-50%);width:80px;height:6px;background:rgb(0 0 0/.5);border-radius:3px;overflow:hidden}.lc .lc-eat i{display:block;height:100%;background:#fc3}
 .lc .lc-load{position:absolute;inset:0;z-index:7;background:#3a2a1a;display:grid;place-content:center;text-align:center;gap:10px;font-size:16px}
@@ -5465,6 +5777,10 @@ function renderScreen(){const S=UI.screen;if(!S){UI.ovw.innerHTML='';return}cons
   else if(S.kind==='chest'){const sl=G.chests[S.data.key]||[];top=`<h4>Сундук</h4><div class="lc-grid" style="grid-template-columns:repeat(9,auto)">${Array.from({length:27},(_,i)=>slotHTML(sl[i]||null,'ch:'+i)).join('')}</div>`}
   else if(S.kind==='furn'){const f=G.furn[S.data.key]||{};const pr=Math.round((f.prog||0)*100),bu=f.burnMax?Math.round(f.burn/f.burnMax*100):0;
     top=`<h4>Печь</h4><div class="lc-row"><div class="lc-grid">${slotHTML(f.in||null,'fu:in')}<div style="text-align:center;color:${bu?'#e60':'#777'}">🔥 ${bu}%</div>${slotHTML(f.fuel||null,'fu:fuel')}</div><span class="lc-arrow">➜ ${pr}%</span>${slotHTML(f.out||null,'fu:out')}</div>`}
+  else if(S.kind==='brew'){const f=G.furn[S.data.key]||{};const pr=f.bt>0?Math.round((1-f.bt/N_BREW_T)*100):0;
+    top=`<h4>Варочная стойка</h4><div class="lc-row" style="align-items:flex-start;gap:18px"><div class="lc-grid" style="justify-items:center">${slotHTML(f.fuel||null,'br:fuel')}<div style="font-size:12px;color:${f.fu>0?'#e60':'#777'}">🔥 ${f.fu||0}/20</div></div>
+      <div class="lc-grid" style="justify-items:center">${slotHTML(f.ing||null,'br:ing')}<div style="font-size:13px;color:${pr?'#b50':'#777'}">⬇ ${pr}%</div><div class="lc-row" style="gap:6px">${['b0','b1','b2'].map(q=>slotHTML(f[q]||null,'br:'+q)).join('')}</div></div>
+      <div class="lc-tip" style="max-width:170px">Сверху — ингредиент, снизу — до 3 бутылок. Топливо — огненный порошок.</div></div>`}
   let cv='';if(G.mode==='creative'&&S.kind==='inv'){const tabs=[['Блоки',BL.filter(b=>b&&b.inv).map(b=>b.id)],['Инструменты',ITL.filter(i=>i&&(i.tool||i.armor!=null||i.id===262||i.id===285||i.id===292||i.id===293||i.id===291)).map(i=>i.id)],['Еда и прочее',ITL.filter(i=>i&&!(i.tool||i.armor!=null)).map(i=>i.id)]];
     const t=tabs[S.tab]||tabs[0];cv=`<div class="lc-tabs">${tabs.map((x,i)=>`<button type="button" data-tab="${i}" class="${i===S.tab?'on':''}">${x[0]}</button>`).join('')}</div><div class="lc-cv lc-grid" style="grid-template-columns:repeat(9,auto)">${t[1].map(id=>slotHTML({id,n:1},'cv:'+id)).join('')}</div>`}
   const tip=touch()?'Тап — взять/положить. Взяв стопку, проведите пальцем по нескольким ячейкам — она разделится поровну. Долгое нажатие — половина или один. «По одному» — каждый тап кладёт 1.':'ЛКМ — взять/положить, ПКМ — половину/один, Shift+клик — быстро переложить. E или Esc — закрыть.';
@@ -5478,6 +5794,7 @@ function slotRef(key){const p=G.p,S=UI.screen,[k,i]=key.split(':');
   if(k==='cr')return {get:()=>S.grid[i],set:v=>{S.grid[i]=v}};
   if(k==='ch'){const key2=S.data.key;const sl=G.chests[key2]||(G.chests[key2]=Array(27).fill(null));return {get:()=>sl[i]||null,set:v=>{sl[i]=v;S.dirty=1}}}
   if(k==='fu'){const f=G.furn[S.data.key]||(G.furn[S.data.key]={});return {get:()=>f[i]||null,set:v=>{f[i]=v},ok:s=>i==='in'?true:i==='fuel'?!!FUEL[s.id]:false}}
+  if(k==='br'){const f=G.furn[S.data.key]||(G.furn[S.data.key]={brew:1});return {get:()=>f[i]||null,set:v=>{f[i]=v;S.dirty=1},ok:s=>nBrewOk(i,s)}}
   return null}
 function slotClick(key,alt,shift){const S=UI.screen,p=G.p;if(!S)return;const [k,v]=key.split(':');
   if(UI.one&&UI.curS&&!shift&&k!=='cv'&&key!=='res')alt=true;
@@ -5487,7 +5804,8 @@ function slotClick(key,alt,shift){const S=UI.screen,p=G.p;if(!S)return;const [k,
     const c=UI.curS;if(c&&(c.id!==r.id||c.n+r.n>maxStack(r.id)))return;if(c)c.n+=r.n;else UI.curS=stackOf(r.id,r.n);take();renderScreen();return}
   const ref=slotRef(key);if(!ref)return;let s=ref.get(),c=UI.curS;
   if(shift&&s){// быстрое перекладывание
-    if(S.kind==='chest'&&(k==='inv')){const sl=G.chests[S.data.key]||(G.chests[S.data.key]=Array(27).fill(null));const left=invAdd(sl,s.id,s.n,s.dur);ref.set(left?{...s,n:left}:null);S.dirty=1}
+    if(S.kind==='brew'&&k==='inv'){const f=G.furn[S.data.key]||(G.furn[S.data.key]={brew:1});let n=s.n;for(const q of ['fuel','ing','b0','b1','b2']){if(!n)break;if(!nBrewOk(q,s))continue;const t=f[q],mx=maxStack(s.id);if(!t){const a=Math.min(n,mx);f[q]={...s,n:a};n-=a}else if(t.id===s.id&&t.dur==null&&t.n<mx){const a=Math.min(n,mx-t.n);t.n+=a;n-=a}}ref.set(n?{...s,n}:null);S.dirty=1}
+    else if(S.kind==='chest'&&(k==='inv')){const sl=G.chests[S.data.key]||(G.chests[S.data.key]=Array(27).fill(null));const left=invAdd(sl,s.id,s.n,s.dur);ref.set(left?{...s,n:left}:null);S.dirty=1}
     else if(k==='inv'||k==='hb'){const i=+v;const left=i<9?invAdd(p.inv,s.id,s.n,s.dur,9,36):invAdd(p.inv,s.id,s.n,s.dur,0,9);ref.set(left?{...s,n:left}:null)}
     else{const left=invAdd(p.inv,s.id,s.n,s.dur);ref.set(left?{...s,n:left}:null)}
     if(k==='ch')S.dirty=1;renderScreen();return}
@@ -5497,8 +5815,8 @@ function slotClick(key,alt,shift){const S=UI.screen,p=G.p;if(!S)return;const [k,
     else if(c&&(!s||(s.id===c.id&&s.dur==null&&s.n<maxStack(s.id)))){if(!s)ref.set({...c,n:1});else s.n++;c.n--;if(!c.n)UI.curS=null}}
   else{if(!c&&s){UI.curS=s;ref.set(null)}else if(c&&!s){ref.set(c);UI.curS=null}
     else if(c&&s){if(c.id===s.id&&s.dur==null&&c.dur==null){const k2=Math.min(c.n,maxStack(s.id)-s.n);s.n+=k2;c.n-=k2;if(!c.n)UI.curS=null}else{ref.set(c);UI.curS=s}}}
-  if(k==='ch'||k==='fu')S.dirty=1;renderScreen()}
-function canDrop(k){const S=UI.screen,c=UI.curS;if(!S||!c)return false;const [a,b]=k.split(':');if(!['inv','cr','ch','fu'].includes(a)||(a==='fu'&&b==='out'))return false;const r=slotRef(k);if(!r||(r.ok&&!r.ok(c)))return false;const s=r.get();return !s||(s.id===c.id&&s.dur==null&&c.dur==null&&s.n<maxStack(s.id))}
+  if(k==='ch'||k==='fu'||k==='br')S.dirty=1;renderScreen()}
+function canDrop(k){const S=UI.screen,c=UI.curS;if(!S||!c)return false;const [a,b]=k.split(':');if(!['inv','cr','ch','fu','br'].includes(a)||(a==='fu'&&b==='out'))return false;const r=slotRef(k);if(!r||(r.ok&&!r.ok(c)))return false;const s=r.get();return !s||(s.id===c.id&&s.dur==null&&c.dur==null&&s.n<maxStack(s.id))}
 function spread(keys){const c=UI.curS;const ks=keys.filter(canDrop);if(!c||!ks.length)return;const per=Math.max(1,Math.floor(c.n/ks.length));
   for(const k of ks){if(!UI.curS||c.n<=0)break;const r=slotRef(k),s=r.get(),amt=Math.min(per,c.n,maxStack(c.id)-(s?s.n:0));if(amt<=0)continue;r.set(s?{...s,n:s.n+amt}:{...c,n:amt});c.n-=amt;if(k.startsWith('ch')||k.startsWith('fu'))UI.screen.dirty=1}
   if(c.n<=0)UI.curS=null;renderScreen()}
@@ -5545,10 +5863,20 @@ function snd(kind){if(!SETS.snd)return;try{const ac=R.ac||(R.ac=new (window.Audi
   const tone=(f,dur,vol,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)};
   if(kind==='break')noise(.12,1400,.25);else if(kind==='place')noise(.07,900,.25);else if(kind==='hit')tone(180,.12,.08);else if(kind==='hurt')tone(140,.2,.12,'sawtooth');else if(kind==='boom')noise(.9,300,.7);else if(kind==='thunder')noise(2.2,160,.6);else if(kind==='pop')tone(900,.06,.05,'sine');else if(kind==='eat')noise(.1,2000,.15);else if(kind==='portal')tone(220,.6,.05,'sine');else if(kind==='step')noise(.04,600,.05)}catch(e){}}
 /* ---- предметы на земле ---- */
-function dropItem(id,n,x,y,z,thrown,dur){if(!id||!n)return;const p=G.p,d=lookDir(p);const it={id,n,dur,x,y,z,vx:thrown?d[0]*5:(Math.random()-.5)*3,vy:thrown?d[1]*5+2:3,vz:thrown?d[2]*5:(Math.random()-.5)*3,age:0,pick:thrown?1.2:.4,dim:G.dim};G.drops.push(it);return it}
-function updDrops(dt){const p=G.p,w=W_();for(let i=G.drops.length-1;i>=0;i--){const d=G.drops[i];if(d.dim!==G.dim)continue;d.age+=dt;d._dt=dt;d.vy-=20*dt;d.vx*=.92;d.vz*=.92;const r=collide(w,d,.12,.25);if(r.onG){d.vx*=.7;d.vz*=.7}
-    if(d.age>300||d.y<-20){G.drops.splice(i,1);continue}
-    const dx=p.x-d.x,dy=p.y+.8-d.y,dz=p.z-d.z,dd=dx*dx+dy*dy+dz*dz;if(d.age>d.pick&&!p.dead&&dd<2.6){const left=invAdd(p.inv,d.id,d.n,d.dur);if(left!==d.n){snd('pop');hudUpdate()}if(!left)G.drops.splice(i,1);else d.n=left}
+/* выпавшие предметы общие для всех игроков: у каждого свой id; хост решает, кто подобрал */
+let DSEQ=0;
+function dropItem(id,n,x,y,z,thrown,dur,dim){if(!id||!n)return;const p=G.p,d=lookDir(p);const it={did:(netOn_()?R.net.me:'l')+':'+(++DSEQ)+':'+Math.floor(Math.random()*1e6),id,n,dur,x,y,z,vx:thrown?d[0]*5:(Math.random()-.5)*3,vy:thrown?d[1]*5+2:3,vz:thrown?d[2]*5:(Math.random()-.5)*3,age:0,pick:thrown?1.2:.4,dim:dim==null?G.dim:dim};G.drops.push(it);
+  if(netOn_())R.net.send({dn:dropPack(it)});return it}
+const dropPack=d=>[d.did,d.id,d.n,d.dur||0,+d.x.toFixed(2),+d.y.toFixed(2),+d.z.toFixed(2),+d.vx.toFixed(2),+d.vy.toFixed(2),+d.vz.toFixed(2),d.dim,d.pick];
+function dropFromNet(a){const [did,id,n,dur,x,y,z,vx,vy,vz,dim,pick]=a;const ex=G.drops.find(q=>q.did===did);if(ex){ex.n=n;return ex}const it={did,id,n,dur:dur||undefined,x,y,z,vx,vy,vz,age:0,pick:pick||.4,dim};G.drops.push(it);return it}
+function dropGone(did){const i=G.drops.findIndex(q=>q.did===did);if(i>=0)G.drops.splice(i,1)}
+function updDrops(dt){const p=G.p,w=W_(),net=netOn_(),host=!net||R.net.host;for(let i=G.drops.length-1;i>=0;i--){const d=G.drops[i];if(d.dim!==G.dim){if(host&&net){d.age+=dt;if(d.age>300){G.drops.splice(i,1);R.net.send({dg:d.did})}}continue}
+    if(!w.chunks.get((Math.floor(d.x)>>4)+','+(Math.floor(d.z)>>4))){d.age+=dt;continue}d.age+=dt;d._dt=dt;d.vy-=20*dt;d.vx*=.92;d.vz*=.92;const r=collide(w,d,.12,.25);if(r.onG){d.vx*=.7;d.vz*=.7}
+    if(d.age>300||d.y<-20){G.drops.splice(i,1);if(net&&host&&d.did)R.net.send({dg:d.did});continue}
+    const dx=p.x-d.x,dy=p.y+.8-d.y,dz=p.z-d.z,dd=dx*dx+dy*dy+dz*dz;if(d.age>d.pick&&!p.dead&&dd<2.6){
+      // по сети клиент просит хоста отдать предмет — так один предмет не подберут двое
+      if(!host){if(!(d.req>0)){d.req=1.5;R.net.send({dq:d.did})}else d.req-=dt}
+      else{const left=invAdd(p.inv,d.id,d.n,d.dur);if(left!==d.n){snd('pop');hudUpdate()}if(!left){G.drops.splice(i,1);if(net&&d.did)R.net.send({dg:d.did})}else if(left!==d.n){d.n=left;if(net&&d.did)R.net.send({dn:dropPack(d)})}}}
     else if(d.age>d.pick&&dd<8){d.vx+=dx*dt*6;d.vz+=dz*dt*6;d.vy+=dy*dt*6}}}
 /* ---- мобы ---- */
 const MOBS={
@@ -5563,7 +5891,7 @@ let MID=1;
 function spawnMob(type,x,y,z,dim){const T=MOBS[type];const m={id:'m'+(MID++),type,x,y,z,vx:0,vy:0,vz:0,yaw:Math.random()*6.28,hp:T.hp,dim:dim==null?G.dim:dim,t:0,ai:0,tx:0,tz:0,hurt:0,atk:0,fuse:0,angry:0,walk:0,_dt:0};G.mobs.push(m);return m}
 function mobHurt(m,dmg,src){if(m.hp<=0)return;m.hp-=dmg;m.hurt=.4;const T=MOBS[m.type];if(src){const dx=m.x-src.x,dz=m.z-src.z,d=Math.hypot(dx,dz)||1;m.vx+=dx/d*6;m.vz+=dz/d*6;m.vy=5}
   if(T.neutral)m.angry=30;if(T.pass){m.panic=4}if(T.tele&&Math.random()<.7)mobTele(m);snd('hit');
-  if(m.hp<=0){m.dead=.6;const gd=[];for(const [id,a,b] of T.drop){const n=a+Math.floor(Math.random()*(b-a+1));if(n>0){let iid=id;if(m.fire>0){if(id===263)iid=264;if(id===265)iid=266}if(src&&src.pid&&netOn_())gd.push([iid,n,m.x,m.y+.5,m.z]);else dropItem(iid,n,m.x,m.y+.5,m.z)}}if(gd.length)R.net.sendTo(src.pid,{gd})}}
+  if(m.hp<=0){m.dead=.6;const gd=[];for(const [id,a,b] of T.drop){const n=a+Math.floor(Math.random()*(b-a+1));if(n>0){let iid=id;if(m.fire>0){if(id===263)iid=264;if(id===265)iid=266}dropItem(iid,n,m.x,m.y+.5,m.z,false,undefined,m.dim)}}}}
 function mobTele(m){const w=G.W(m.dim);for(let k=0;k<12;k++){const x=Math.floor(m.x+(Math.random()-.5)*24),z=Math.floor(m.z+(Math.random()-.5)*24);for(let y=Math.floor(m.y)+8;y>Math.floor(m.y)-8;y--){if(SOLID[w.get(x,y,z)]&&!w.get(x,y+1,z)&&!w.get(x,y+2,z)&&!w.get(x,y+3,z)){m.x=x+.5;m.y=y+1;m.z=z+.5;snd('portal');return}}}}
 function playerHurt(dmg,src,kind){const p=G.p;if(G.mode==='creative'||p.dead||p.hurtT>0&&kind!=='fire')return;if(kind!=='fall'&&kind!=='fire'&&kind!=='starve'&&kind!=='drown')dmg=dmg*(1-Math.min(20,armorPts())*.04);
   p.hp=Math.max(0,p.hp-dmg);p.hurtT=kind==='fire'?.5:.5;R.hurtFx=.35;snd('hurt');p.exh+=.1;
@@ -5650,12 +5978,12 @@ function setBlock(dim,x,y,z,id,meta,remote){const w=G.W(dim),old=w.get(x,y,z);w.
   if(old===28&&id!==28){const k=dim+':'+x+','+y+','+z,f=G.furn[k];if(f){if(!remote)for(const s of [f.in,f.fuel,f.out])if(s)dropItem(s.id,s.n,x+.5,y+.5,z+.5);delete G.furn[k]}}
   if(!remote)netBlock(dim,x,y,z,id,meta);
   // падающий песок/гравий
-  const above=w.get(x,y+1,z);if(!id&&BL[above]&&BL[above].fl)setTimeout(()=>{if(w.get(x,y+1,z)===above&&!w.get(x,y,z)){let yy=y;while(yy>0&&!SOLID[w.get(x,yy-1,z)]&&w.get(x,yy-1,z)!==15)yy--;setBlock(dim,x,y+1,z,0,0,remote);setBlock(dim,x,yy,z,above,0,remote)}},60);
+  const above=w.get(x,y+1,z);if(!id&&BL[above]&&BL[above].fl)setTimeout(()=>{if(!G)return;if(w.get(x,y+1,z)===above&&!w.get(x,y,z)){let yy=y;while(yy>0&&!SOLID[w.get(x,yy-1,z)]&&w.get(x,yy-1,z)!==15)yy--;setBlock(dim,x,y+1,z,0,0,remote);setBlock(dim,x,yy,z,above,0,remote)}},60);
   if(!id){const ab=w.get(x,y+1,z);if(ab&&BL[ab]&&(BL[ab].sh==='cross'||BL[ab].sh==='torch'||ab===30)&&!remote){setBlock(dim,x,y+1,z,0);const dd=BL[ab].dr;if(dd&&G.mode!=='creative')dropItem(dd,1,x+.5,y+1.3,z+.5)}}
   // вода и лава растекаются (упрощённо: источник на 4 блока)
   if(!remote&&(id===15||id===16))setTimeout(()=>flow(dim,x,y,z,id,id===15?4:2),250);
   if(!remote&&!id)for(const [ax,ay,az] of [[1,0,0],[-1,0,0],[0,1,0],[0,0,1],[0,0,-1]]){const n=w.get(x+ax,y+ay,z+az);if(n===15||n===16){setTimeout(()=>flow(dim,x+ax,y+ay,z+az,n,n===15?4:2),300);break}}}
-function flow(dim,x,y,z,id,lvl){const w=G.W(dim);if(w.get(x,y,z)!==id||lvl<=0)return;const other=id===15?16:15;
+function flow(dim,x,y,z,id,lvl){if(!G)return;const w=G.W(dim);if(w.get(x,y,z)!==id||lvl<=0)return;const other=id===15?16:15;
   const below=w.get(x,y-1,z);if(below===0||BL[below].sh==='cross'){setBlock(dim,x,y-1,z,id,1);return}if(below===other){setBlock(dim,x,y-1,z,id===16?36:(below===16?36:4),0);return}
   for(const [ax,az] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=w.get(x+ax,y,z+az);if(n===0||(BL[n].sh==='cross'&&n!==63)){w.set(x+ax,y,z+az,id,1);netBlock(dim,x+ax,y,z+az,id,1);setTimeout(()=>flow(dim,x+ax,y,z+az,id,lvl-1),id===15?250:700)}else if(n===other){setBlock(dim,x+ax,y,z+az,id===15?4:4,0)}}}
 /* ---- ломание, установка, использование ---- */
@@ -6024,7 +6352,7 @@ const LC={active(){return !!G},open(host,o){OPT=o;if(ATL&&ATL.modded)ATL=null;AT
       ATL.modded=true;if(R&&R.gl&&R.tex){const gl=R.gl;gl.bindTexture(gl.TEXTURE_2D,R.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ATL.cv)}try{buildIcons();hudUpdate()}catch(e){}return true},
     get solo(){return !!G&&!R.net}},
   get G(){return G},get R(){return R},get UI(){return UI},save:saveGame,
-  _:{villageAt,respawn,doUse,doBreak,target,openScreen,closeScreen,slotClick,setBlock,tryPortal,switchDim,spawnMob,explode,craftMatch,useAction,renderScreen,invAdd,stackOf,strongholdPos,endCityAt,fortressAt,raycast,findOrMakePortal,menuAct,openMenu}};
+  get _(){return {dropItem,villageAt,respawn,doUse,doBreak,target,openScreen,closeScreen,slotClick,setBlock,tryPortal,switchDim,spawnMob,explode,craftMatch,useAction,renderScreen,invAdd,stackOf,strongholdPos,endCityAt,fortressAt,raycast,findOrMakePortal,menuAct,openMenu}}};
 /* ===== Лео Крафт: сеть =====
  R.net = {host, me, name, send(m,unrel), sendTo(id,m,unrel), close()} — транспорт даёт мессенджер (WebRTC-лобби).
  Хост ведёт мобов, время, погоду, печи; блоки и сундуки рассылаются всем. */
@@ -6045,7 +6373,7 @@ function netClose(){if(netOn_()&&R.net.close)R.net.close();for(const k in NETS.l
 /* снимок мира для нового игрока */
 function netWorldData(){return {seed:G.seed,mode:G.mode,time:G.time,weather:G.weather,edits:G.edits,chests:G.chests,furn:G.furn,ws:G.worldSpawn,at:{x:G.p.x,y:G.p.y,z:G.p.z,dim:G.dim}}}
 /* хост: новый игрок подключился */
-function netPeerJoin(id,name){NETS.names[id]=name;const s=JSON.stringify(netWorldData()),N=48000,n=Math.ceil(s.length/N);for(let i=0;i<n;i++)R.net.sendTo(id,{sync:[i,n,s.slice(i*N,(i+1)*N)]});msg('👋 '+esc2(name)+' зашёл в мир');netTime()}
+function netPeerJoin(id,name){NETS.names[id]=name;const s=JSON.stringify(netWorldData()),N=48000,n=Math.ceil(s.length/N);for(let i=0;i<n;i++)R.net.sendTo(id,{sync:[i,n,s.slice(i*N,(i+1)*N)]});setTimeout(()=>{if(G&&R.net)for(const d of G.drops)if(d.did)R.net.sendTo(id,{dn:dropPack(d)})},1500);msg('👋 '+esc2(name)+' зашёл в мир');netTime()}
 function netPeerLeave(id){const o=G&&G.others[id];if(o){msg('🚪 '+esc2(o.name||'Игрок')+' вышел');delete G.others[id]}const l=NETS.labels[id];if(l){l.remove();delete NETS.labels[id]}}
 function netMsg(from,m){if(!G||!R.net)return;const host=R.net.host;
   if(m.ps){const a=m.ps,id=m.id||from;if(id===R.net.me)return;let o=G.others[id];if(!o)o=G.others[id]={name:NETS.names[id]||m.n||'Игрок',walk:0};
@@ -6059,6 +6387,11 @@ function netMsg(from,m){if(!G||!R.net)return;const host=R.net.host;
   if(m.hurt){playerHurt(m.hurt[0],{x:m.hurt[1],z:m.hurt[2]},'mob');return}
   if(m.pvp){const [to,dmg,sx,sz]=m.pvp;if(to===R.net.me)playerHurt(dmg,{x:sx,z:sz},'pvp');else if(host)R.net.sendTo(to,m);return}
   if(m.gd){for(const [id,n,x,y,z] of m.gd)dropItem(id,n,x,y,z);return}
+  // выпавшие предметы: новый/изменился, исчез, просьба подобрать, разрешение
+  if(m.dn){dropFromNet(m.dn);if(host)R.net.send(m);return}
+  if(m.dg){dropGone(m.dg);if(host)R.net.send(m);return}
+  if(m.dq&&host){const d=G.drops.find(q=>q.did===m.dq);if(d){dropGone(d.did);R.net.send({dg:d.did});R.net.sendTo(from,{dk:[d.id,d.n,d.dur||0]})}return}
+  if(m.dk){const [id,n,dur]=m.dk,left=invAdd(G.p.inv,id,n,dur||undefined);snd('pop');hudUpdate();if(left)dropItem(id,left,G.p.x,G.p.y+.5,G.p.z,false,dur||undefined);return}
   if(m.tm&&!host){G.time=m.tm[0];G.weather.rain=m.tm[1];G.weather.thunder=m.tm[2];if(m.tm[3])G.weather.t=m.tm[3];return}
   if(m.boom&&!host){const [dim,x,y,z,pow]=m.boom;if(dim!==G.dim)return;snd('boom');R.shake=.5;for(let k=0;k<20;k++)G.fx.push({x:x+(Math.random()-.5)*pow,y:y+(Math.random()-.5)*pow,z:z+(Math.random()-.5)*pow,vx:(Math.random()-.5)*3,vy:Math.random()*3,vz:(Math.random()-.5)*3,t:.8,c:[.9,.9,.9],s:.6,dim});return}
   if(m.sleep&&host){if(isNight()||G.weather.thunder){R.sleep=1.5;msg('Кто-то лёг спать…')}return}
@@ -6087,6 +6420,709 @@ function netLabels(){const p=G.p,cv=UI.cv,W=cv.clientWidth,H=cv.clientHeight;con
 /* клиент: старт из присланного мира */
 const NETJ={parts:null};
 function netSyncPart(a){const [i,n,str]=a;if(!NETJ.parts||NETJ.parts.length!==n)NETJ.parts=Array(n).fill(null);NETJ.parts[i]=str;if(NETJ.parts.every(x=>x!=null)){const s=NETJ.parts.join('');NETJ.parts=null;try{return JSON.parse(s)}catch(e){return null}}return null}
+/* ===== g_A: рецепты, переплавка, генерация, растения, рост, окисление ===== */
+{
+const A_WOODS=['jungle','acacia','dark_oak','cherry','mangrove'];
+const A_LEAF=new Uint8Array(256);for(const k of A_WOODS)A_LEAF[B[k+'_leaves']]=1;
+// растения: что ставится на что
+const A_GRASSY=[1,2,25,75,B.podzol,B.moss_block];
+const A_FLOW=[B.cornflower,B.allium,B.red_tulip,B.lily_of_valley,B.blue_orchid,B.oxeye_daisy];
+const A_PLANT=new Uint8Array(256);for(let id=B.brown_mushroom;id<=B.sugar_cane;id++)A_PLANT[id]=1;
+const A_REPL=new Uint8Array(256);A_REPL[B.fern]=1;A_REPL[B.dead_bush]=1;// заменяются блоком, как высокая трава
+const A_SOFT=new Uint8Array(256);for(const id of [9,12,14,63,64,65])A_SOFT[id]=1;for(let i=0;i<256;i++)if(A_LEAF[i]||A_PLANT[i])A_SOFT[i]=1;
+const A_STONY=new Uint8Array(256);for(const id of [3,B.granite,B.diorite,B.andesite,B.tuff,B.deepslate])A_STONY[id]=1;
+function aPlantOk(w,id,X,Y,Z){const below=w.get(X,Y-1,Z);
+  if(A_FLOW.includes(id)||id===B.fern)return A_GRASSY.includes(below);
+  if(id===B.brown_mushroom||id===B.red_mushroom)return !!OPAQ[below];
+  if(id===B.dead_bush)return [6,B.red_sand,B.terracotta,2,B.podzol].includes(below);
+  if(id===B.sugar_cane){if(below===B.sugar_cane)return true;if(![1,2,6,B.red_sand,B.podzol,B.moss_block].includes(below))return false;
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])if(w.get(X+a,Y-1,Z+b)===15)return true;return false}
+  return true}
+
+/* ---- рецепты ---- */
+for(const k of A_WOODS){const lg=B[k+'_log'],pl=B[k+'_planks'];rcs([lg],pl,4);P.push(pl);SMELT[lg]=257;FUEL[lg]=1.5;FUEL[pl]=1.5}
+{const bed=R_.find(r=>r.out===30&&r.k&&r.k.W);if(bed)for(let id=117;id<=126;id++)bed.k.W.push(id)}
+const W_ID={white:37,red:38,blue:39,yellow:40,green:41,black:42};for(const [k] of A_WOOL)W_ID[k]=B['wool_'+k];
+// краски из цветов и смешивание шерсти
+rcs([38,40],W_ID.orange,2);rcs([37,B.allium],W_ID.magenta);rcs([W_ID.purple,W_ID.pink],W_ID.magenta,2);rcs([37,B.blue_orchid],W_ID.light_blue);rcs([37,39],W_ID.light_blue,2);
+rcs([37,41],W_ID.lime,2);rcs([37,38],W_ID.pink,2);rcs([37,42],W_ID.gray,2);rcs([37,W_ID.gray],W_ID.light_gray,2);rcs([37,B.oxeye_daisy],W_ID.light_gray);
+rcs([39,41],W_ID.cyan,2);rcs([38,39],W_ID.purple,2);rcs([37,B.brown_mushroom],W_ID.brown);rcs([37,B.cornflower],39);rcs([37,B.red_tulip],38);
+// бетон: 4 песка + 4 гравия + шерсть нужного цвета → 8
+for(const [k] of A_CONC)rcs([6,6,6,6,7,7,7,7,W_ID[k]],B['concrete_'+k],8);
+// цветное стекло: 8 стекла вокруг шерсти
+for(const [g,wl] of [['red',38],['blue',39],['green',41]])rcp(['GGG','GWG','GGG'],{G:[26],W:[wl]},B['glass_'+g],8);
+// камни
+rcs([B.diorite,271],B.granite);rcp(['CQ','QC'],{C:[4],Q:[271]},B.diorite,2);rcs([B.diorite,4],B.andesite,2);
+for(const k of ['granite','diorite','andesite'])rcp(['SS','SS'],{S:[B[k]]},B['polished_'+k],4);
+rcp(['SS','SS'],{S:[B.cobbled_deepslate]},B.deepslate_bricks,4);rcp(['S','S'],{S:[33]},B.chiseled_stone_bricks);
+Object.assign(SMELT,{3:B.smooth_stone,33:B.cracked_stone_bricks,[B.cobbled_deepslate]:B.deepslate,[B.copper_ore]:451,450:451,[B.red_sand]:26,[B.emerald_ore]:452});
+// металлы и самоцветы: 9 ↔ блок
+for(const [bl,it] of [[B.copper_block,451],[B.emerald_block,452],[B.lapis_block,278]]){rcp(['XXX','XXX','XXX'],{X:[it]},bl);rcs([bl],it,9)}
+rcp(['CC','CC'],{C:[B.copper_block]},B.cut_copper,4);
+// природа
+rcp(['SS','SS'],{S:[B.red_sand]},B.red_sandstone);rcs([43,B.red_sand],B.terracotta,2);
+rcp(['XXX','XXX','XXX'],{X:[276]},B.hay);rcs([B.hay],276,9);rcp(['XXX','XXX','XXX'],{X:[269]},B.bone_block);rcs([B.bone_block],269,9);
+rcs([44,31],B.jack_o_lantern);rcs([B.prismarine,52],B.sea_lantern);rcs([4,278],B.prismarine,2);rcp(['SS','SS'],{S:[B.prismarine]},B.prismarine_bricks,4);
+rcs([2,9],B.moss_block);rcs([4,B.moss_block],34);rcp(['XXX','XXX','XXX'],{X:[24]},B.packed_ice);
+rcs([B.brown_mushroom,B.red_mushroom],453);rcp(['Q','Q'],{Q:[69]},B.quartz_pillar,2);
+FUEL[B.hay]=4;FUEL[B.dead_bush]=.5;
+
+/* ---- генерация ---- */
+const nearVil=(W,x,z,r)=>{const gx=Math.floor(x/256),gz=Math.floor(z/256);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const V=villageAt(W,gx+a,gz+b);if(V&&Math.abs(V.x-x)<r&&Math.abs(V.z-z)<r)return V}return null};
+// [id, кол-во на чанк, y от, y до, радиус]
+const A_BLOBS=[[B.granite,1.6,10,72,4.5],[B.diorite,1.6,10,72,4.5],[B.andesite,1.6,10,72,4.5],[B.tuff,1,3,22,3.5],[B.calcite,.25,30,80,3.5]];
+// 1) под землёй: пятна пород, медь, изумруды, глубинный сланец, мох в пещерах
+GEN_HOOKS.push((W,c,put,putIf,cx,cz)=>{if(W.dim!==0)return;const b=c.b,seed=W.seed,x0=cx*16,z0=cz*16;
+  for(let ax=-1;ax<=1;ax++)for(let az=-1;az<=1;az++){const ccx=cx+ax,ccz=cz+az,r=mkRng((ccx*92821^ccz*68917^(seed+4242))>>>0);
+    for(const [id,n,y0,y1,rad] of A_BLOBS)for(let k=0;k<Math.ceil(n);k++){const on=r()<n-k,X=ccx*16+r()*16,Y=y0+r()*(y1-y0),Z=ccz*16+r()*16,rx=rad*(.6+r()*.6),rz=rad*(.6+r()*.6),ry=Math.max(1.5,rx*.7);
+      if(!on||X+rx<x0||X-rx>x0+16||Z+rz<z0||Z-rz>z0+16)continue;
+      const xa=Math.max(x0,Math.floor(X-rx)),xb=Math.min(x0+15,Math.ceil(X+rx)),za=Math.max(z0,Math.floor(Z-rz)),zb=Math.min(z0+15,Math.ceil(Z+rz)),ya=Math.max(1,Math.floor(Y-ry)),yb=Math.min(WH-2,Math.ceil(Y+ry));
+      for(let x=xa;x<=xb;x++)for(let z=za;z<=zb;z++)for(let y=ya;y<=yb;y++){const d=((x+.5-X)/rx)**2+((y+.5-Y)/ry)**2+((z+.5-Z)/rz)**2;if(d<1-hash3(x,y,z,seed+71)*.25){const i=IDX(x-x0,y,z-z0);if(b[i]===3)b[i]=id}}}}
+  const r=mkRng((cx*734287^cz*912931^(seed+777))>>>0);
+  // медь: жилы
+  for(let k=0;k<7;k++){let x=Math.floor(r()*16),y=4+Math.floor(r()*76),z=Math.floor(r()*16);for(let s=0;s<7;s++){if(x>=0&&x<16&&z>=0&&z<16&&y>0&&y<WH){const i=IDX(x,y,z);if(b[i]===3)b[i]=B.copper_ore}x+=Math.floor(r()*3)-1;y+=Math.floor(r()*3)-1;z+=Math.floor(r()*3)-1}}
+  // изумруды — только в горах, по одному
+  const cc=W.col(x0+8,z0+8);for(let k=0;k<6;k++){const x=Math.floor(r()*16),z=Math.floor(r()*16),y=20+Math.floor(r()*70);if(cc.b===7&&y<W.col(x0+x,z0+z).H-6){const i=IDX(x,y,z);if(b[i]===3)b[i]=B.emerald_ore}}
+  // глубинный сланец: всё ниже y=8, плавный переход до y=16
+  for(let lx=0;lx<16;lx++)for(let lz=0;lz<16;lz++)for(let y=1;y<=16;y++){const i=IDX(lx,y,lz),id=b[i];if(id===3||id===B.granite||id===B.diorite||id===B.andesite){if(y<8||hash3(x0+lx,y,z0+lz,seed+99)*8<16-y)b[i]=B.deepslate}}
+  // мох на полу пещер
+  if(r()<.3){const cx2=3+Math.floor(r()*10),cz2=3+Math.floor(r()*10),top=Math.min(60,cc.H-8);let fy=-1;for(let y=top;y>12;y--)if(A_STONY[b[IDX(cx2,y,cz2)]]&&!b[IDX(cx2,y+1,cz2)]){fy=y;break}
+    if(fy>0)for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){if(dx*dx+dz*dz>10)continue;const lx=cx2+dx,lz=cz2+dz;for(let y=fy+2;y>=fy-2;y--){const i=IDX(lx,y,lz);if(A_STONY[b[i]]&&!b[i+256]){if(hash3(x0+lx,y,z0+lz,seed+5)<.85)b[i]=B.moss_block;break}}}}});
+
+// 2) поверхность: красные пески, подзол, цветы, грибы, папоротник, сухие кусты, тростник
+GEN_HOOKS.push((W,c,put,putIf,cx,cz)=>{if(W.dim!==0)return;const b=c.b,seed=W.seed,x0=cx*16,z0=cz*16,N2=W.N2,vil=nearVil(W,x0+8,z0+8,70);
+  const waterAt=(x,z)=>{const lx=x-x0,lz=z-z0;if(lx>=0&&lx<16&&lz>=0&&lz<16)return b[IDX(lx,SEA,lz)]===15;const q=W.col(x,z);return q.H<SEA&&q.b!==5&&q.t>=-.4};
+  for(let lx=0;lx<16;lx++)for(let lz=0;lz<16;lz++){const x=x0+lx,z=z0+lz,col=W.col(x,z),H=col.H,bi=col.b;if(H<SEA||H>=WH-4)continue;
+    const it=IDX(lx,H,lz),ia=it+256,q=hash2(x,z,seed+313),q2=hash2(z,x,seed+717);let top=b[it];const free=!b[ia];
+    if(bi===6&&!vil&&N2.n2(x/90+500,z/90-300)>.28){// красные пески с терракотой под ними
+      for(let y=H;y>H-14&&y>2;y--){const i=IDX(lx,y,lz),id=b[i];if(y>H-4){if(id===6)b[i]=B.red_sand}else if(y>H-7){if(id===21||id===3)b[i]=B.red_sandstone}else if(id===3||id===21)b[i]=B.terracotta}top=b[it]}
+    if(!free)continue;
+    if(bi===6){if((top===6||top===B.red_sand)&&q<.012)b[ia]=B.dead_bush;continue}
+    if(bi===4&&(top===1||top===25)){if(top===1&&N2.n2(x/28+77,z/28)>.25){b[it]=B.podzol;top=B.podzol}if(q<.07)b[ia]=B.fern;else if(q2<.006)b[ia]=q2<.003?B.brown_mushroom:B.red_mushroom;continue}
+    if(top===1&&H===SEA){}// у самой воды — ниже тростник
+    else if(top===1){
+      if(bi===1){if(q<.005)b[ia]=B.cornflower;else if(q<.009)b[ia]=B.oxeye_daisy;else if(q<.012)b[ia]=B.red_tulip}
+      else if(bi===2){if(q<.006)b[ia]=B.lily_of_valley;else if(q2<.005)b[ia]=q2<.0025?B.brown_mushroom:B.red_mushroom}
+      else if(bi===3){if(q<.006)b[ia]=B.oxeye_daisy;else if(q<.009)b[ia]=B.lily_of_valley}
+      else if(bi===7&&H<92){if(q<.012)b[ia]=B.allium;else if(q<.018)b[ia]=B.cornflower}
+      if(!b[ia]&&H<=SEA+2&&col.t>0&&(bi===1||bi===2||bi===3)&&q2>.985)b[ia]=B.blue_orchid;continue}
+    if(H===SEA&&(top===6||top===1||top===2)&&q2<.45&&(waterAt(x+1,z)||waterAt(x-1,z)||waterAt(x,z+1)||waterAt(x,z-1))){const h=1+Math.floor(hash2(x,z,seed+19)*3);for(let y=1;y<=h;y++)if(!b[it+256*y])b[it+256*y]=B.sugar_cane;else break}}});
+
+// 3) деревья новых пород
+GEN_HOOKS.push((W,c,put,putIf,cx,cz)=>{if(W.dim!==0)return;const b=c.b,m=c.m,seed=W.seed,x0=cx*16,z0=cz*16;
+  const pa=(x,y,z,id)=>{const lx=x-x0,lz=z-z0;if(lx<0||lz<0||lx>15||lz>15||y<1||y>=WH-1)return;const i=IDX(lx,y,lz),o=b[i];if(!o||o===15||A_SOFT[o]){b[i]=id;m[i]=0}};
+  const ball=(x,y,z,rx,ry,id,cut)=>{for(let dx=-rx;dx<=rx;dx++)for(let dz=-rx;dz<=rx;dz++)for(let dy=-ry;dy<=ry;dy++){const d=(dx*dx+dz*dz)/(rx*rx+.5)+(dy*dy)/(ry*ry+.5);if(d<1&&!(d>.6&&hash3(x+dx,y+dy,z+dz,seed+3)<cut))pa(x+dx,y+dy,z+dz,id)}};
+  const T={
+    dark_oak(x,H,z,h){const L=B.dark_oak_log,V=B.dark_oak_leaves;for(const [a,c2] of [[0,0],[1,0],[0,1],[1,1]]){const g=Math.min(H,W.col(x+a,z+c2).H);for(let y=g+1;y<=H+h;y++)pa(x+a,y,z+c2,L)}
+      for(let y=H+h-2;y<=H+h+1;y++){const rad=y>=H+h+1?2:3;for(let dx=-rad;dx<=rad+1;dx++)for(let dz=-rad;dz<=rad+1;dz++){const ex=dx<0?-dx:dx-1,ez=dz<0?-dz:dz-1;if(ex+ez>rad+1)continue;if(ex===rad&&ez===rad)continue;if(ex+ez===rad+1&&hash3(x+dx,y,z+dz,seed+8)<.5)continue;pa(x+dx,y,z+dz,V)}}},
+    acacia(x,H,z,h,v){const L=B.acacia_log,V=B.acacia_leaves,d=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(v*4)];for(let y=1;y<=h;y++)pa(x,H+y,z,L);
+      const bx=x+d[0]*2,bz=z+d[1]*2,ty=H+h+2;pa(x+d[0],H+h+1,z+d[1],L);pa(bx,ty,bz,L);
+      for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){const a=Math.abs(dx)+Math.abs(dz);if(a<=4&&!(a===4&&hash3(bx+dx,ty,bz+dz,seed+9)<.5))pa(bx+dx,ty+1,bz+dz,V);if(a<=2)pa(bx+dx,ty+2,bz+dz,V)}
+      const ox=x-d[0],oz=z-d[1];pa(ox,H+h,oz,L);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)pa(ox+dx,H+h+1,oz+dz,V)},
+    cherry(x,H,z,h){const L=B.cherry_log,V=B.cherry_leaves;for(let y=1;y<=h;y++)pa(x,H+y,z,L);ball(x,H+h,z,3,2,V,.35);pa(x,H+h,z,L);
+      for(let k=0;k<6;k++){const dx=Math.round(Math.cos(k)*3),dz=Math.round(Math.sin(k)*3);if(hash3(x+dx,H,z+dz,seed+11)<.6)pa(x+dx,H+h-2,z+dz,V)}},
+    jungle(x,H,z,h){const L=B.jungle_log,V=B.jungle_leaves;for(let y=1;y<=h;y++)pa(x,H+y,z,L);ball(x,H+h+1,z,3,2,V,.3);
+      for(let k=0;k<2;k++){const y=H+4+k*3,a=hash3(x,y,z,seed+12)*6.28,dx=Math.round(Math.cos(a)),dz=Math.round(Math.sin(a));if(y<H+h-2){pa(x+dx,y,z+dz,L);ball(x+dx,y+1,z+dz,1,1,V,.2)}}},
+    mangrove(x,H,z,h){const L=B.mangrove_log,V=B.mangrove_leaves,y0=SEA+2;for(let y=Math.max(H+1,y0-1);y<=y0+h;y++)pa(x,y,z,L);
+      for(const [a,c2] of [[1,0],[-1,0],[0,1],[0,-1]]){pa(x+a,y0,z+c2,L);const g=Math.min(W.col(x+a*2,z+c2*2).H,SEA);for(let y=g+1;y<y0;y++)pa(x+a*2,y,z+c2*2,L)}
+      ball(x,y0+h+1,z,3,1,V,.3);ball(x,y0+h+2,z,2,1,V,.3)}};
+  for(let ax=-1;ax<=1;ax++)for(let az=-1;az<=1;az++){const ccx=cx+ax,ccz=cz+az,r=mkRng((ccx*48271^ccz*16807^(seed+9001))>>>0);
+    for(let k=0;k<3;k++){const tx=ccx*16+Math.floor(r()*16),tz=ccz*16+Math.floor(r()*16),p=r(),hh=r(),v=r();
+      if(tx<x0-4||tx>x0+20||tz<z0-4||tz>z0+20)continue;
+      const col=W.col(tx,tz),bi=col.b,H=col.H,t=col.t;let kind=null,h=0;
+      if(bi===2&&p<.55&&H>SEA&&W.N2.n2(tx/170+40,tz/170-90)>.12){kind='dark_oak';h=6+Math.floor(hh*3)}
+      else if(bi===1&&t>.2&&p<.3&&k===0&&H>SEA){kind='acacia';h=4+Math.floor(hh*2)}
+      else if(bi===7&&H>SEA+6&&H<92&&p<.45&&k<2){kind='cherry';h=4+Math.floor(hh*2)}
+      else if((bi===1||bi===2||bi===3)&&t>.15&&H>SEA&&H<=SEA+5&&p<.5){kind='jungle';h=8+Math.floor(hh*5)}
+      else if([0,1,2,3].includes(bi)&&t>.1&&H>=SEA-3&&H<=SEA&&p<.2){kind='mangrove';h=4+Math.floor(hh*2)}
+      if(!kind||nearVil(W,tx,tz,60))continue;T[kind](tx,H,tz,h,v)}}});
+
+// 4) мелкие сооружения: ледяные шпили, подводные руины из призмарина, окаменелости, сено в деревнях
+GEN_HOOKS.push((W,c,put,putIf,cx,cz)=>{if(W.dim!==0)return;const b=c.b,seed=W.seed,x0=cx*16,z0=cz*16,cc=W.col(x0+8,z0+8),q=hash2(cx,cz,seed+66);
+  if(cc.b===5&&q<.07&&cc.H>SEA){const h=9+Math.floor(hash2(cz,cx,seed+67)*12);for(let y=-1;y<=h;y++){const rad=y<h*.25?2.4:y<h*.5?1.8:y<h*.75?1.1:.5;for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)if(dx*dx+dz*dz<=rad*rad)put(x0+8+dx,cc.H+y,z0+8+dz,B.packed_ice)}}
+  if(cc.b===0&&cc.H<SEA-6&&q<.05){const Y=cc.H+1;for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){const x=x0+8+dx,z=z0+8+dz,g=W.col(x,z).H,edge=Math.abs(dx)===3||Math.abs(dz)===3,cor=Math.abs(dx)===3&&Math.abs(dz)===3;
+      for(let y=g+1;y<Y;y++)put(x,y,z,B.prismarine);put(x,Y,z,B.prismarine_bricks);
+      if(cor)for(let y=1;y<=4;y++)put(x,Y+y,z,B.prismarine);else if(edge){const hw=Math.floor(hash2(x,z,seed+68)*4);for(let y=1;y<=hw;y++)put(x,Y+y,z,hash3(x,y,z,seed)<.5?B.prismarine_bricks:B.prismarine)}}
+    put(x0+8,Y+1,z0+8,B.sea_lantern);for(const [a,d] of [[-3,-3],[3,-3],[-3,3],[3,3]])put(x0+8+a,Y+5,z0+8+d,B.sea_lantern)}
+  if(cc.b===6&&q<.06){const y=24+Math.floor(hash2(cz,cx,seed+69)*12),z=z0+8,pr=(x,yy,zz)=>{const lx=x-x0,lz=zz-z0;if(lx<0||lz<0||lx>15||lz>15)return;const i=IDX(lx,yy,lz);if(b[i]&&b[i]!==5&&b[i]!==15&&b[i]!==16)b[i]=B.bone_block};
+    for(let x=x0+3;x<=x0+12;x++){pr(x,y,z);if(x%2===0)for(let k=1;k<=3;k++){pr(x,y-k+(k===1?1:0),z+k);pr(x,y-k+(k===1?1:0),z-k)}}}
+  for(let a=-1;a<=1;a++)for(let d=-1;d<=1;d++){const V=villageAt(W,Math.floor((x0+8)/256)+a,Math.floor((z0+8)/256)+d);if(!V||Math.abs(V.x-x0-8)>24||Math.abs(V.z-z0-8)>24)continue;
+    for(const [dx,dy,dz] of [[3,1,3],[3,1,2],[2,1,3],[3,2,3]])put(V.x+dx,V.y+dy,V.z+dz,B.hay)}});
+
+/* ---- взаимодействие ---- */
+const A_SCRAPE={[B.exposed_copper]:B.copper_block,[B.weathered_copper]:B.exposed_copper,[B.oxidized_copper]:B.weathered_copper};
+function aUse(hit){const p=G.p,held=p.inv[p.sel],w=W_();if(!hit||!held)return;const hid=held.id;
+  if(!p.sneak&&hit.id>=27&&hit.id<=30)return;
+  // топор счищает окись с меди
+  const t=toolOf(hid);if(t&&t.tool==='axe'&&A_SCRAPE[hit.id]){setBlock(G.dim,hit.x,hit.y,hit.z,A_SCRAPE[hit.id]);wear(1);snd('place');R.swing=.25;R.parts&&R.parts(hit.x,hit.y,hit.z,hit.id);return true}
+  if(A_PLANT[hid]){let X=hit.x+hit.face[0],Y=hit.y+hit.face[1],Z=hit.z+hit.face[2];const hd=BL[hit.id];if(hd&&hd.sh==='cross'&&hit.id!==63&&hit.id!==64&&!(A_PLANT[hit.id]&&!A_REPL[hit.id])){X=hit.x;Y=hit.y;Z=hit.z}
+    if(!aPlantOk(w,hid,X,Y,Z)||!canPlaceAt(w,X,Y,Z))return true;
+    setBlock(G.dim,X,Y,Z,hid,0);snd('place');if(G.mode!=='creative'){held.n--;if(!held.n)p.inv[p.sel]=null}R.swing=.25;hudUpdate();return true}}
+const _du=doUse;doUse=function(hit){let h=hit;try{const r=aUse(hit);if(r!==undefined)return r;if(hit&&A_PLANT[hit.id]&&!A_REPL[hit.id])h={...hit,id:63}}catch(e){console.warn('aUse',e)}
+  return _du.apply(this,[h,...[].slice.call(arguments,1)])};
+const _cp=canPlaceAt;canPlaceAt=function(w,x,y,z){if(A_REPL[w.get(x,y,z)]){const pw={get:(a,b2,c2)=>a===x&&b2===y&&c2===z?0:w.get(a,b2,c2)};return _cp.call(this,pw,x,y,z)}return _cp.apply(this,arguments)};
+const _db=doBreak;doBreak=function(hit){const p=G.p,held=p.inv[p.sel],hid=held&&held.id,id=hit&&hit.id,can=!!hit&&G.mode!=='creative'&&canHarvest(G,id,held);const res=_db.apply(this,arguments);
+  try{if(can&&W_().get(hit.x,hit.y,hit.z)!==id){const X=hit.x+.5,Y=hit.y+.5,Z=hit.z+.5;
+    if(id===B.copper_ore)dropItem(450,1+Math.floor(Math.random()*3),X,Y,Z);
+    if(A_LEAF[id]){if(hid===293)dropItem(id,1,X,Y,Z);else if(id===B.dark_oak_leaves&&Math.random()<.05)dropItem(268,1,X,Y,Z)}
+    if(id===B.fern&&Math.random()<.12)dropItem(283,1,X,Y,Z)}}catch(e){console.warn(e)}return res};
+const _bt=breakTime;breakTime=function(g,id,held){if(g.mode!=='creative'&&A_LEAF[id]&&held&&held.id===293)return BL[id].h*1.5/15;return _bt.apply(this,arguments)};
+
+/* ---- случайные тики (только хост): рост тростника, окисление меди ---- */
+const A_TK=new Uint8Array(256);for(const id of [B.sugar_cane,B.copper_block,B.exposed_copper,B.weathered_copper])A_TK[id]=1;
+const A_OX={[B.copper_block]:B.exposed_copper,[B.exposed_copper]:B.weathered_copper,[B.weathered_copper]:B.oxidized_copper};
+const A_P={cane:1/90,ox:1/1200};// шанс в секунду: тростник ~1,5 мин на блок, медь ~20 мин на стадию
+const _ws=World.prototype.set;World.prototype.set=function(x,y,z,id){if(y>=0&&y<WH){const c=this.chunks.get((x>>4)+','+(z>>4));if(c&&c.atk&&(A_TK[id]||A_TK[c.b[IDX(x&15,y,z&15)]]))c.atk=null}return _ws.apply(this,arguments)};
+function aRandTick(){const w=W_(),p=G.p,pcx=Math.floor(p.x)>>4,pcz=Math.floor(p.z)>>4;let scans=0,n=0;
+  for(let a=-4;a<=4;a++)for(let d=-4;d<=4;d++){const c=w.chunks.get((pcx+a)+','+(pcz+d));if(!c)continue;
+    if(!c.atk){if(scans>=3)continue;scans++;const l=[],bb=c.b;for(let i=0;i<bb.length;i++)if(A_TK[bb[i]])l.push(i);c.atk=l}
+    for(const i of c.atk){const id=c.b[i],x=c.cx*16+(i&15),z=c.cz*16+((i>>4)&15),y=i>>8;n++;
+      if(id===B.sugar_cane){if(Math.random()<A_P.cane&&y+1<WH-1&&!w.get(x,y+1,z)){let h=1;while(h<3&&w.get(x,y-h,z)===B.sugar_cane)h++;if(h<3)setBlock(G.dim,x,y+1,z,B.sugar_cane)}}
+      else if(A_OX[id]&&Math.random()<A_P.ox)setBlock(G.dim,x,y,z,A_OX[id])}}return n}
+let A_T=0;const _tk=tick;tick=function(dt){const r=_tk.apply(this,arguments);try{if(G&&(!netOn_()||R.net.host)){A_T+=dt;if(A_T>=1){A_T=0;aRandTick()}}}catch(e){console.warn('aTick',e)}return r};
+
+/* отладочные ручки для тестов */
+LC.__dbgA={P:A_P,randTick:()=>aRandTick(),doUse:h=>doUse(h),doBreak:h=>doBreak(h),canPlaceAt:(...a)=>canPlaceAt(...a),breakTime:(...a)=>breakTime(...a),craft:(g,w)=>craftMatch(g,w),plantOk:(id,x,y,z)=>aPlantOk(W_(),id,x,y,z),atlas:()=>ATL.cv.toDataURL(),ids:B,smelt:SMELT,fuel:FUEL,P_:P,R_:R_,icons:()=>ICON,World,hooks:GEN_HOOKS,villageAt,setBlock:(...a)=>setBlock(...a)};
+}
+/* ===== R: редстоун — симуляция (только хост), формы для мешера, установка, рецепты ===== */
+const RSW=170,RST=171,RSTO=172,RSB=173,RSL=174,RSLO=175,RSLV=176,RSBS=177,RSBW=178,RSPS=179,RSPW=180,RSRP=181,RSPI=182,RSPY=183,RSPH=184,RSNB=185;
+// направления: 0 вниз, 1 вверх, 2 +x, 3 -x, 4 +z, 5 -z
+const RSD=[[0,-1,0],[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]],RSO=[1,0,3,2,5,4];
+const rsDirOf=(dx,dy,dz)=>dy<0?0:dy>0?1:dx>0?2:dx<0?3:dz>0?4:5;
+// все блоки, которым важен сигнал (и динамит)
+const RSREL=new Uint8Array(256);for(let i=170;i<=185;i++)RSREL[i]=1;RSREL[49]=1;
+// поршни рисуются сами (выдвинутый не занимает клетку целиком) — для мешера они не непрозрачные, для логики — твёрдые
+OPAQ[RSPI]=OPAQ[RSPY]=0;const rsOpq=id=>OPAQ[id]||id===RSPI||id===RSPY;
+const rsCond=id=>OPAQ[id]&&!RSREL[id];// проводящий блок (камень, доски…)
+const rsSupp=id=>rsOpq(id)||id===26||(BL[id]&&BL[id].sh==='slab');// на чём можно стоять пыли/плитам/повторителю
+const rsSrc=id=>id===RSLV||id===RSBS||id===RSBW||id===RSPS||id===RSPW||id===RST||id===RSTO||id===RSB;
+/* соединения пыли: биты 0-3 — есть соединение в сторону h (+x,-x,+z,-z), биты 4-7 — подъём на ступеньку в сторону h */
+function rsConn(g,gm,x,y,z){let m=0;const upB=rsOpq(g(x,y+1,z));
+  for(let h=0;h<4;h++){const d=RSD[h+2],nx=x+d[0],nz=z+d[2],n=g(nx,y,nz);
+    if(n===RSW||rsSrc(n)||(n===RSRP&&(((gm(nx,y,nz)&7)-2)>>1)===(h>>1))){m|=1<<h;continue}
+    if(!upB&&g(nx,y+1,nz)===RSW){m|=(1<<h)|(16<<h);continue}
+    if(!rsOpq(n)&&g(nx,y-1,nz)===RSW)m|=1<<h}return m}
+// пыль «смотрит» в сторону h: точка — во все, линия — вдоль себя, иначе — по соединениям
+function rsPoints(m,h){const c=m&15;if(!c)return true;if(!(c&(c-1)))return c===(1<<h)||c===(1<<(h^1));return !!((c>>h)&1)}
+const rsGet=w=>w._rsg||(w._rsg=[(x,y,z)=>w.get(x,y,z),(x,y,z)=>w.meta(x,y,z)]);
+/* ---- сила сигнала ---- */
+function rsStrong(w,x,y,z){let p=0;// сильное питание блока: рычаг/кнопка на нём, плита сверху, факел снизу, повторитель в него
+  for(let i=0;i<6;i++){const D=RSD[i],a=x+D[0],b=y+D[1],c=z+D[2],id=w.get(a,b,c);if(!RSREL[id])continue;const m=w.meta(a,b,c),to=RSO[i];
+    if((id===RSLV||id===RSBS||id===RSBW)&&(m&8)&&(m&7)===to)return 15;
+    if((id===RSPS||id===RSPW)&&(m&1)&&i===1)return 15;
+    if(id===RST&&i===0)return 15;
+    if(id===RSRP&&(m&32)&&(m&7)===to)return 15}return p}
+function rsWeak(w,x,y,z){let p=0;const [g,gm]=rsGet(w);
+  if(w.get(x,y+1,z)===RSW)p=w.meta(x,y+1,z)&15;
+  for(let h=0;h<4;h++){const D=RSD[h+2],a=x+D[0],c=z+D[2];if(w.get(a,y,c)!==RSW)continue;const q=w.meta(a,y,c)&15;if(q>p&&rsPoints(rsConn(g,gm,a,y,c),h^1))p=q}return p}
+// что блок N отдаёт соседу Q (qWire — Q это пыль)
+function rsEmit(w,nx,ny,nz,qx,qy,qz,qWire){const id=w.get(nx,ny,nz);if(!id)return 0;const di=rsDirOf(qx-nx,qy-ny,qz-nz);
+  if(RSREL[id]){const m=w.meta(nx,ny,nz);
+    if(id===RSB)return 15;if(id===RSLV||id===RSBS||id===RSBW)return m&8?15:0;if(id===RSPS||id===RSPW)return m&1?15:0;
+    if(id===RST)return di===0?0:15;if(id===RSRP)return (m&32)&&(m&7)===di?15:0;
+    if(id===RSW){if(qWire)return 0;const p=m&15;if(!p)return 0;if(di===0)return p;if(di>=2){const [g,gm]=rsGet(w);if(rsPoints(rsConn(g,gm,nx,ny,nz),di-2))return p}return 0}
+    return 0}
+  if(rsCond(id)){const s=rsStrong(w,nx,ny,nz);return qWire||s>=15?s:Math.max(s,rsWeak(w,nx,ny,nz))}return 0}
+function rsIn(w,x,y,z,qWire,excl){let p=0;for(let i=0;i<6;i++){if(i===excl)continue;const D=RSD[i];const v=rsEmit(w,x+D[0],y+D[1],z+D[2],x,y,z,qWire);if(v>p){p=v;if(p>=15)break}}return p}
+/* ---- состояние симуляции ---- */
+const RS={q:[],qh:0,qk:new Set(),ev:new Map(),pend:new Set(),T:0,acc:0,ver:1,ops:0,wst:new Map(),plates:new Map(),burn:new Map(),mute:0};
+function rsReset(){RS.q=[];RS.qh=0;RS.qk.clear();RS.ev.clear();RS.pend.clear();RS.T=0;RS.acc=0;RS.wst.clear();RS.plates.clear();RS.burn.clear()}
+const rsHost=()=>!!G&&(!netOn_()||R.net.host);
+const rsLoaded=(w,x,z)=>!!w.chunks.get((x>>4)+','+(z>>4));
+function rsEnq(dim,x,y,z,fwd,fw,force){if(y<0||y>=WH)return;if(!force){const id=G.W(dim).get(x,y,z);if(!RSREL[id]&&!(fwd&&rsCond(id)))return}
+  const k=dim+','+x+','+y+','+z+','+(fwd?1:0)+(fw?1:0);if(RS.qk.has(k))return;RS.qk.add(k);RS.q.push([dim,x,y,z,fwd?1:0,fw?1:0,k])}
+function rsNbrs(dim,x,y,z,fw){for(const D of RSD)rsEnq(dim,x+D[0],y+D[1],z+D[2],1,fw)}
+function rsSched(kind,dim,x,y,z,delay,val){const k=kind+dim+','+x+','+y+','+z;if(RS.pend.has(k))return;RS.pend.add(k);const t=RS.T+Math.max(1,delay);let L=RS.ev.get(t);if(!L)RS.ev.set(t,L=[]);L.push([kind,dim,x,y,z,val,k])}
+// быстрая смена meta своего блока (без пересчёта света и соседних чанков)
+function rsFastSet(dim,x,y,z,id,meta){const w=G.W(dim),cx=x>>4,cz=z>>4,c=w.chunks.get(cx+','+cz);if(!c||y<0||y>=WH)return false;const i=IDX(x&15,y,z&15);if(c.b[i]!==id)return false;if(c.m[i]===meta)return true;
+  c.m[i]=meta;const k=cx+','+cz;(w.edits[k]||(w.edits[k]={}))[i]=meta?[id,meta]:id;w.dirtyEdits=true;c.dirty=true;return true}
+function rsMeta(dim,x,y,z,meta,notify){const w=G.W(dim),id=w.get(x,y,z);if(w.meta(x,y,z)===meta)return;if(!rsFastSet(dim,x,y,z,id,meta))return;netBlock(dim,x,y,z,id,meta);if(notify){RS.ver++;rsEnq(dim,x,y,z,0,0);rsNbrs(dim,x,y,z,0)}}
+function rsPop(dim,x,y,z,id){setBlock(dim,x,y,z,0);const dr=BL[id]&&BL[id].dr;if(dr&&G.mode!=='creative'&&dim===G.dim)dropItem(dr,1,x+.5,y+.5,z+.5)}
+/* ---- сеть пыли: собираем связанные провода, считаем силу от источников с убыванием на 1 ---- */
+function rsWireNet(dim,x,y,z){const w=G.W(dim),idx=new Map(),P=[],adj=[];const key=(a,b,c)=>a+','+b+','+c;
+  const add=(a,b,c)=>{const k=key(a,b,c);let i=idx.get(k);if(i==null){if(P.length>=3072)return -1;i=P.length/3;idx.set(k,i);P.push(a,b,c)}return i};
+  add(x,y,z);for(let n=0;n*3<P.length;n++){const a=P[n*3],b=P[n*3+1],c=P[n*3+2],upB=rsOpq(w.get(a,b+1,c)),L=[];
+    for(let h=0;h<4;h++){const D=RSD[h+2],nx=a+D[0],nz=c+D[2];if(!rsLoaded(w,nx,nz))continue;const nid=w.get(nx,b,nz);let j=-1;
+      if(nid===RSW)j=add(nx,b,nz);else{if(!upB&&w.get(nx,b+1,nz)===RSW)j=add(nx,b+1,nz);if(j<0&&!rsOpq(nid)&&w.get(nx,b-1,nz)===RSW)j=add(nx,b-1,nz)}
+      if(j>=0)L.push(j)}adj[n]=L}
+  const N=P.length/3,pw=new Int8Array(N).fill(-1),bk=Array.from({length:16},()=>[]);RS.ops+=N;
+  for(let n=0;n<N;n++){const v=rsIn(w,P[n*3],P[n*3+1],P[n*3+2],true);pw[n]=v;if(v>0)bk[v].push(n)}
+  for(let L=15;L>1;L--)for(const n of bk[L]){if(pw[n]!==L)continue;for(const j of adj[n])if(pw[j]<L-1){pw[j]=L-1;bk[L-1].push(j)}}
+  const ch=[];for(let n=0;n<N;n++){const a=P[n*3],b=P[n*3+1],c=P[n*3+2];RS.wst.set(dim+','+key(a,b,c),RS.ver);const v=Math.max(0,pw[n]);if((w.meta(a,b,c)&15)!==v){rsMeta(dim,a,b,c,v,false);ch.push(n)}}
+  for(const n of ch)rsNbrs(dim,P[n*3],P[n*3+1],P[n*3+2],1);rsNbrs(dim,x,y,z,1)}
+/* ---- обновление одного блока ---- */
+function rsUpd(e){const [dim,x,y,z,fwd,fw]=e,w=G.W(dim);if(!rsLoaded(w,x,z))return;const id=w.get(x,y,z);RS.ops++;if(!RSREL[id]){if(fwd&&rsCond(id))for(const D of RSD)rsEnq(dim,x+D[0],y+D[1],z+D[2],0,fw);return}
+  const m=w.meta(x,y,z),below=w.get(x,y-1,z);
+  switch(id){
+    case RSW:if(!rsSupp(below)){rsPop(dim,x,y,z,id);return}if(fw)return;if(RS.wst.get(dim+','+x+','+y+','+z)===RS.ver)return;rsWireNet(dim,x,y,z);return;
+    case RST:case RSTO:{if(!rsSupp(below)){rsPop(dim,x,y,z,id);return}const pw=rsEmit(w,x,y-1,z,x,y,z,false)>0;if(pw===(id===RST))rsSched('t',dim,x,y,z,2);return}
+    case RSL:if(rsIn(w,x,y,z,false)>0)setBlock(dim,x,y,z,RSLO,0);return;
+    case RSLO:if(!rsIn(w,x,y,z,false))rsSched('l',dim,x,y,z,4);return;
+    case 49:if(rsIn(w,x,y,z,false)>0){setBlock(dim,x,y,z,0);G.tnt=G.tnt||[];G.tnt.push({x:x+.5,y,z:z+.5,vx:0,vy:3,vz:0,fuse:4,dim})}return;
+    case RSNB:{const p=rsIn(w,x,y,z,false)>0,was=!!(m&32);if(p&&!was){rsNote(dim,x,y,z,m&31);rsMeta(dim,x,y,z,m|32,false)}else if(!p&&was)rsMeta(dim,x,y,z,m&~32,false);return}
+    case RSLV:case RSBS:case RSBW:{const D=RSD[m&7];if(!rsOpq(w.get(x+D[0],y+D[1],z+D[2]))){rsPop(dim,x,y,z,id);return}if(id!==RSLV&&(m&8))rsSched('b',dim,x,y,z,id===RSBS?20:30);return}
+    case RSPS:case RSPW:if(!rsSupp(below)){rsPop(dim,x,y,z,id);return}if(m&1){const k=dim+','+x+','+y+','+z;if(!RS.plates.has(k))RS.plates.set(k,[dim,x,y,z,RS.T])}return;
+    case RSRP:{if(!rsSupp(below)){rsPop(dim,x,y,z,id);return}const d=m&7,B=RSD[RSO[d]],inp=rsEmit(w,x+B[0],y+B[1],z+B[2],x,y,z,false)>0;if(inp!==!!(m&32))rsSched('r',dim,x,y,z,(((m>>3)&3)+1)*2,inp?1:0);return}
+    case RSPI:case RSPY:{const d=m&7,D=RSD[d];if((m&8)&&w.get(x+D[0],y+D[1],z+D[2])!==RSPH){rsMeta(dim,x,y,z,m&~8,true);return}const p=rsIn(w,x,y,z,false,d)>0;if(p!==!!(m&8))rsSched('p',dim,x,y,z,1);return}
+    case RSPH:{const d=m&7,D=RSD[d],bx=x-D[0],by=y-D[1],bz=z-D[2],b=w.get(bx,by,bz),bm=w.meta(bx,by,bz);if(!((b===RSPI||b===RSPY)&&(bm&7)===d&&(bm&8)))setBlock(dim,x,y,z,0);return}}}
+/* ---- отложенные события ---- */
+function rsFire(e){const [kind,dim,x,y,z,val,k]=e;RS.pend.delete(k);const w=G.W(dim);if(!rsLoaded(w,x,z))return;const id=w.get(x,y,z),m=w.meta(x,y,z);
+  if(kind==='t'){if(id!==RST&&id!==RSTO)return;const pw=rsEmit(w,x,y-1,z,x,y,z,false)>0,lit=id===RST;if(lit===!pw)return;
+    const bk=dim+','+x+','+y+','+z;let h=(RS.burn.get(bk)||[]).filter(t=>RS.T-t<30);
+    if(!lit&&h.length>=12){RS.burn.set(bk,h);rsSched('t',dim,x,y,z,60);return}// перегорел: слишком частые переключения
+    h.push(RS.T);RS.burn.set(bk,h);setBlock(dim,x,y,z,lit?RSTO:RST,m);return}
+  if(kind==='l'){if(id===RSLO&&!rsIn(w,x,y,z,false))setBlock(dim,x,y,z,RSL,0);return}
+  if(kind==='b'){if((id===RSBS||id===RSBW)&&(m&8)){rsMeta(dim,x,y,z,m&~8,true);rsClick(dim,x,y,z,.6)}return}
+  if(kind==='r'){if(id!==RSRP)return;if(!!val!==!!(m&32))rsMeta(dim,x,y,z,val?m|32:m&~32,true);rsEnq(dim,x,y,z,0,0,1);return}
+  if(kind==='p'){if(id!==RSPI&&id!==RSPY)return;const d=m&7,p=rsIn(w,x,y,z,false,d)>0;if(p&&!(m&8))rsExtend(dim,x,y,z,id,m);else if(!p&&(m&8))rsRetract(dim,x,y,z,id,m)}}
+/* ---- поршни ---- */
+function rsImm(w,id,x,y,z){const d=BL[id];if(!d||d.h<0||id===36||id===28||id===29||id===RSPH)return true;if((id===RSPI||id===RSPY)&&(w.meta(x,y,z)&8))return true;return false}
+const rsSoft=id=>!SOLID[id]||BL[id].sh==='cross'||BL[id].sh==='torch';
+function rsExtend(dim,x,y,z,id,m){const w=G.W(dim),d=m&7,D=RSD[d],line=[];let cx=x+D[0],cy=y+D[1],cz=z+D[2],brk=null;
+  for(let k=0;;k++){if(cy<0||cy>=WH||!rsLoaded(w,cx,cz))return false;const b=w.get(cx,cy,cz);if(!b||b===15||b===16)break;
+    if(rsSoft(b)){brk=[cx,cy,cz,b];break}if(rsImm(w,b,cx,cy,cz)||k>=12)return false;line.push([cx,cy,cz,b,w.meta(cx,cy,cz)]);cx+=D[0];cy+=D[1];cz+=D[2]}
+  if(brk)rsPop(dim,brk[0],brk[1],brk[2],brk[3]);
+  for(let i=line.length-1;i>=0;i--){const [a,b,c,bid,bm]=line[i];setBlock(dim,a+D[0],b+D[1],c+D[2],bid,bm)}
+  const cells=[[x+D[0],y+D[1],z+D[2]],...line.map(q=>[q[0]+D[0],q[1]+D[1],q[2]+D[2]])];rsPushEnts(dim,cells,D);
+  setBlock(dim,x+D[0],y+D[1],z+D[2],RSPH,d|(id===RSPY?8:0));rsMeta(dim,x,y,z,m|8,true);rsSound(dim,x,y,z,'piston');return true}
+function rsRetract(dim,x,y,z,id,m){const w=G.W(dim),d=m&7,D=RSD[d],hx=x+D[0],hy=y+D[1],hz=z+D[2];rsMeta(dim,x,y,z,m&~8,true);
+  if(w.get(hx,hy,hz)===RSPH)setBlock(dim,hx,hy,hz,0);
+  if(id===RSPY){const px=hx+D[0],py=hy+D[1],pz=hz+D[2];if(py>=0&&py<WH&&rsLoaded(w,px,pz)){const b=w.get(px,py,pz);
+      if(b&&b!==15&&b!==16&&!rsSoft(b)&&!rsImm(w,b,px,py,pz)&&!w.get(hx,hy,hz)){const bm=w.meta(px,py,pz);setBlock(dim,px,py,pz,0);setBlock(dim,hx,hy,hz,b,bm)}}}
+  rsSound(dim,x,y,z,'piston')}
+// поршень сдвигает игрока и мобов, оказавшихся в занимаемых клетках
+function rsPushEnts(dim,cells,D){const hit=(ex,ey,ez,hw,hh)=>cells.some(([a,b,c])=>ex+hw>a&&ex-hw<a+1&&ez+hw>c&&ez-hw<c+1&&ey+hh>b&&ey<b+1);
+  const p=G.p;if(G.dim===dim&&!p.dead&&hit(p.x,p.y,p.z,PW,PH)){p.x+=D[0];p.y+=D[1]+(D[1]>0?.05:0);p.z+=D[2];if(D[1]>0)p.vy=Math.max(p.vy,0)}
+  for(const mo of G.mobs){if(mo.dim!==dim||mo.remote)continue;const T=MOBS[mo.type];if(T&&hit(mo.x,mo.y,mo.z,T.w,T.h)){mo.x+=D[0];mo.y+=D[1];mo.z+=D[2]}}}
+/* ---- нажимные плиты: проверяем клетки под ногами сущностей ---- */
+function rsPlates(){const E=[],p=G.p;if(!p.dead)E.push([G.dim,p.x,p.y,p.z,PW,1]);
+  for(const id in G.others){const o=G.others[id];if(o.x!=null&&!o.dead)E.push([o.dim,o.x,o.y,o.z,.3,1])}
+  for(const m of G.mobs)if(m.dead==null&&MOBS[m.type])E.push([m.dim,m.x,m.y,m.z,MOBS[m.type].w,1]);
+  for(const d of G.drops)E.push([d.dim,d.x,d.y,d.z,.12,0]);
+  const seen=new Set();
+  for(const [dim,ex,ey,ez,hw,mob] of E){const w=G.W(dim),fy=Math.floor(ey+.02);if(fy<0||fy>=WH)continue;
+    for(const a of [-.9,.9])for(const b of [-.9,.9]){const x=Math.floor(ex+a*hw),z=Math.floor(ez+b*hw);const id=w.get(x,fy,z);if(id!==RSPW&&!(id===RSPS&&mob))continue;
+      const k=dim+','+x+','+fy+','+z;if(seen.has(k))continue;seen.add(k);const m=w.meta(x,fy,z);if(!(m&1)){rsMeta(dim,x,fy,z,m|1,true);rsClick(dim,x,fy,z,.5)}RS.plates.set(k,[dim,x,fy,z,RS.T])}}
+  for(const [k,v] of RS.plates){if(seen.has(k))continue;const [dim,x,y,z,t]=v,w=G.W(dim);if(!rsLoaded(w,x,z)){RS.plates.delete(k);continue}const id=w.get(x,y,z);
+    if(id!==RSPS&&id!==RSPW){RS.plates.delete(k);continue}if(RS.T-t<10)continue;RS.plates.delete(k);const m=w.meta(x,y,z);if(m&1){rsMeta(dim,x,y,z,m&~1,true);rsClick(dim,x,y,z,.4)}}}
+/* ---- звуки: щелчки, поршень, нотный блок (у других игроков — через сеть) ---- */
+function rsTone(f,dur,vol,type){if(!SETS.snd)return;try{const ac=R.ac||(R.ac=new (window.AudioContext||window.webkitAudioContext)()),t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+function rsNear(dim,x,y,z){if(!G||dim!==G.dim)return 0;const d=Math.hypot(G.p.x-x-.5,G.p.y-y,G.p.z-z-.5);return d>40?0:1-d/40}
+function rsClick(dim,x,y,z,k){const v=rsNear(dim,x,y,z);if(v)rsTone(500+k*400,.06,.06*v,'square')}
+function rsSound(dim,x,y,z,kind){const v=rsNear(dim,x,y,z);if(v&&kind==='piston')rsTone(110,.18,.12*v,'sawtooth')}
+function rsNotePlay(dim,x,y,z,n){const v=rsNear(dim,x,y,z);if(!v)return;rsTone(185*Math.pow(2,n/12),.7,.18*v,'triangle');
+  const hue=n/24;G.fx.push({x:x+.5,y:y+1.2,z:z+.5,vx:0,vy:1.2,vz:0,t:.7,c:[.5+.5*Math.sin(hue*6.28),.5+.5*Math.sin(hue*6.28+2.1),.5+.5*Math.sin(hue*6.28+4.2)],s:.28,dim})}
+function rsNote(dim,x,y,z,n){rsNotePlay(dim,x,y,z,n);if(netOn_()&&R.net.host)R.net.send({rsn:[dim,x,y,z,n]})}
+/* ---- такт ---- */
+function rsProcess(){RS.ops=0;while(RS.qh<RS.q.length&&RS.ops<6000){const e=RS.q[RS.qh++];RS.qk.delete(e[6]);try{rsUpd(e)}catch(er){console.warn('rs upd',er)}}
+  if(RS.qh>=RS.q.length){RS.q.length=0;RS.qh=0}else if(RS.qh>4096){RS.q=RS.q.slice(RS.qh);RS.qh=0}}
+function rsStep(){RS.T++;RS.wst.clear();const L=RS.ev.get(RS.T);if(L){RS.ev.delete(RS.T);let n=0;for(const e of L){if(++n>3000){let M=RS.ev.get(RS.T+1);if(!M)RS.ev.set(RS.T+1,M=[]);M.push(e);continue}try{rsFire(e)}catch(er){console.warn('rs fire',er)}}}
+  if(!(RS.T&1))rsPlates();rsProcess()}
+function rsTick(dt){if(!rsHost())return;RS.acc+=dt*TPS;let n=Math.floor(RS.acc);RS.acc-=n;if(n>6){n=6;RS.acc=0}for(let i=0;i<n;i++)rsStep();rsProcess()}
+/* ---- обёртки базы ---- */
+{const _t=tick;tick=function(dt){const r=_t.apply(this,arguments);try{rsTick(dt)}catch(e){console.warn('rs',e)}return r}}
+{const _mg=makeGame;makeGame=function(){rsReset();return _mg.apply(this,arguments)}}
+{const _sb=setBlock;setBlock=function(dim,x,y,z){const r=_sb.apply(this,arguments);try{if(!RS.mute&&rsHost()){RS.ver++;rsEnq(dim,x,y,z,1,0);rsNbrs(dim,x,y,z,0)}}catch(e){}return r}}
+// после загрузки чанка — перепроверить свои блоки из правок (кнопки, лампы, часы после перезагрузки мира)
+{const _gc=World.prototype.genChunk;World.prototype.genChunk=function(cx,cz){const c=_gc.apply(this,arguments);
+  try{if(G&&rsHost()&&G.worlds[this.dim]===this){const e=this.edits[cx+','+cz];if(e)for(const i in e){const v=e[i],id=Array.isArray(v)?v[0]:v;if(id>=170&&id<=185){const ii=+i;rsEnq(this.dim,cx*16+(ii&15),ii>>8,cz*16+((ii>>4)&15),0,0,1)}}}}catch(er){}return c}}
+// клиенты: быстрые смены состояния без пересчёта соседних чанков; звук нотного блока
+const RSFAST=new Uint8Array(256);for(const id of [RSW,RSLV,RSBS,RSBW,RSPS,RSPW,RSRP,RSNB,RSPI,RSPY])RSFAST[id]=1;
+{const _nm=netMsg;netMsg=function(from,m){try{if(G&&R.net&&m){if(m.rsn){const a=m.rsn;rsNotePlay(a[0],a[1],a[2],a[3],a[4]);return}
+      if(m.b&&!R.net.host){const [dim,x,y,z,id,meta]=m.b;if(RSFAST[id]&&rsFastSet(dim,x,y,z,id,meta||0))return}}}catch(e){}return _nm.apply(this,arguments)}}
+/* ---- установка и ПКМ ---- */
+const RS_PLACE={279:RSW,170:RSW,440:RSLV,176:RSLV,441:RSBS,177:RSBS,442:RSBW,178:RSBW,443:RSPS,179:RSPS,444:RSPW,180:RSPW,445:RSRP,181:RSRP,171:RST,172:RST,182:RSPI,183:RSPY};
+const rsHDir=L=>Math.abs(L[0])>Math.abs(L[2])?(L[0]>0?2:3):(L[2]>0?4:5);
+function rsUse(hit){const p=G.p,held=p.inv[p.sel],w=W_();if(!hit)return false;const id=hit.id,m=w.meta(hit.x,hit.y,hit.z),X0=hit.x,Y0=hit.y,Z0=hit.z;
+  if(!p.sneak){
+    if(id===RSLV){setBlock(G.dim,X0,Y0,Z0,RSLV,m^8);rsClick(G.dim,X0,Y0,Z0,m&8?.4:.6);return true}
+    if(id===RSBS||id===RSBW){if(!(m&8)){setBlock(G.dim,X0,Y0,Z0,id,m|8);rsClick(G.dim,X0,Y0,Z0,.6)}return true}
+    if(id===RSRP){const dl=(((m>>3)&3)+1)&3;setBlock(G.dim,X0,Y0,Z0,RSRP,(m&~24)|(dl<<3));rsClick(G.dim,X0,Y0,Z0,.3);msg('Задержка: '+(dl+1),900);return true}
+    if(id===RSNB){const n=((m&31)+1)%25;setBlock(G.dim,X0,Y0,Z0,RSNB,(m&32)|n);rsNotePlay(G.dim,X0,Y0,Z0,n);return true}}
+  if(!held)return false;const bid=RS_PLACE[held.id];if(!bid)return false;
+  let X=X0+hit.face[0],Y=Y0+hit.face[1],Z=Z0+hit.face[2];if(BL[id].sh==='cross'&&id!==63&&id!==64){X=X0;Y=Y0;Z=Z0}
+  if(Y<1||Y>=WH-1||!canPlaceAt(w,X,Y,Z))return true;const L=lookDir(p);let meta=0;
+  if(bid===RSW||bid===RST||bid===RSPS||bid===RSPW||bid===RSRP){if(!rsSupp(w.get(X,Y-1,Z)))return true;if(bid===RSRP)meta=rsHDir(L)}
+  else if(bid===RSLV||bid===RSBS||bid===RSBW){const a=rsDirOf(-hit.face[0],-hit.face[1],-hit.face[2]),D=RSD[a];if(!rsOpq(w.get(X+D[0],Y+D[1],Z+D[2])))return true;meta=a;if(bid===RSLV&&a<2&&Math.abs(L[2])>Math.abs(L[0]))meta|=16}
+  else if(bid===RSPI||bid===RSPY)meta=L[1]>.7?0:L[1]<-.7?1:RSO[rsHDir(L)];
+  setBlock(G.dim,X,Y,Z,bid,meta);snd('place');if(G.mode!=='creative'){held.n--;if(!held.n)p.inv[p.sel]=null}R.swing=.25;hudUpdate();return true}
+{const _du=doUse;doUse=function(hit){try{if(G&&rsUse(hit))return true}catch(e){console.warn('rs use',e)}return _du.apply(this,arguments)}}
+/* ---- формы для мешера ---- */
+const RSFC=[[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]];
+const RSFN=[[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]],RSSH=[1,.5,.8,.8,.65,.65];
+const rsUV=(f,x,y,z)=>f===0?[x,z]:f===1?[x,16-z]:f===2?[16-z,16-y]:f===3?[z,16-y]:f===4?[x,16-y]:[16-x,16-y];
+const rsCl=v=>Math.max(0,Math.min(16,Math.round(v)));
+/* коробка в 1/16 блока; tl — плитка или [верх,низ,бок]; tf — поворот (x,y,z)→[x,y,z]; o: mask (биты граней в порядке верх,низ,+x,-x,+z,-z), E, l, opq */
+function rsBox(C,x,y,z,b,tl,tf,o){o=o||{};const X=x*16,Y=y*16,Z=z*16;
+  for(let f=0;f<6;f++){if(o.mask!=null&&!((o.mask>>f)&1))continue;const cs=RSFC[f],t=typeof tl==='number'?tl:tl[f===0?0:f===1?1:2];let n=RSFN[f];
+    if(tf){const a=tf(8,8,8),q=tf(8+n[0],8+n[1],8+n[2]);n=[Math.round(q[0]-a[0]),Math.round(q[1]-a[1]),Math.round(q[2]-a[2])]}
+    const wf=n[1]>0?0:n[1]<0?1:n[0]>0?2:n[0]<0?3:n[2]>0?4:5,ax=wf<2?1:wf<4?0:2,bv=wf&1?0:16,V=[];let onB=true;
+    for(let k=0;k<4;k++){const lx=cs[k][0]?b[3]:b[0],ly=cs[k][1]?b[4]:b[1],lz=cs[k][2]?b[5]:b[2],uv=rsUV(f,lx,ly,lz),pp=tf?tf(lx,ly,lz):[lx,ly,lz];if(Math.abs(pp[ax]-bv)>.01)onB=false;V.push(pp,uv)}
+    const nx=x+n[0],ny=y+n[1],nz=z+n[2];if(onB&&OPAQ[pad[PI(nx,ny,nz)]])continue;
+    const out=onB||o.opq,s=out?C.skyAt(nx,ny,nz):C.skyAt(x,y,z),bl=Math.max(out?C.blkAt(nx,ny,nz):C.blkAt(x,y,z),o.l||0),sh=Math.round(255*RSSH[wf]*(o.dark||1));
+    for(let k=0;k<8;k+=2){const pp=V[k],uv=V[k+1];C.push(C.O,X+Math.round(pp[0]),Y+Math.round(pp[1]),Z+Math.round(pp[2]),t,rsCl(uv[0]),rsCl(uv[1]),s,bl,sh,o.E?1:0)}}}
+// повороты: tfUp(d) — локальный +y смотрит в сторону d; rsRotY(r) — поворот вокруг вертикали
+const RS_UP=[(x,y,z)=>[x,16-y,16-z],null,(x,y,z)=>[y,16-x,z],(x,y,z)=>[16-y,x,z],(x,y,z)=>[x,16-z,y],(x,y,z)=>[x,z,16-y]];
+const RS_RY=[null,(x,y,z)=>[16-z,y,x],(x,y,z)=>[16-x,y,16-z],(x,y,z)=>[z,y,16-x]];
+const rsComp=(...fs)=>{fs=fs.filter(Boolean);return fs.length?(x,y,z)=>{let p=[x,y,z];for(const f of fs)p=f(p[0],p[1],p[2]);return p}:null};
+const rsT=n=>TN[n];
+SHX[RSW]=(C,x,y,z,meta)=>{const g=(a,b,c)=>pad[PI(a,b,c)],gm=(a,b,c)=>padM[PI(a,b,c)],m=rsConn(g,gm,x,y,z),t=rsT('rs_dust_'+(meta&15)),c=m&15;
+  if(!c){rsBox(C,x,y,z,[4,0,4,12,1,12],t,null,{mask:1});return}
+  const arms=!(c&(c-1))?(c|(c&3?3:12)):c;rsBox(C,x,y,z,[5,0,5,11,1,11],t,null,{mask:1});
+  const A=[[11,0,5,16,1,11],[0,0,5,5,1,11],[5,0,11,11,1,16],[5,0,0,11,1,5]],U=[[15,0,5,16,17,11,8],[0,0,5,1,17,11,4],[5,0,15,11,17,16,32],[5,0,0,11,17,1,16]];
+  for(let h=0;h<4;h++){if((arms>>h)&1)rsBox(C,x,y,z,A[h],t,null,{mask:1});if((m>>(4+h))&1)rsBox(C,x,y,z,U[h],t,null,{mask:U[h][6]})}};
+SHX[RSLV]=(C,x,y,z,meta)=>{const a=meta&7,on=meta&8,r=a>=4?1:a<2&&(meta&16)?1:0,att=RS_UP[RSO[a]],ry=RS_RY[r],k=on?.5:-.5;
+  rsBox(C,x,y,z,[5,0,4,11,3,12],BL[4].side,rsComp(ry,att));
+  rsBox(C,x,y,z,[7,2,7,9,12,9],rsT('rs_lever_stick'),rsComp((px,py,pz)=>[px+(py-2)*k,py,pz],ry,att))};
+const rsBtn=(C,x,y,z,meta,d)=>{const a=meta&7,h=meta&8?1:2;rsBox(C,x,y,z,a===2||a===3?[6,0,5,10,h,11]:[5,0,6,11,h,10],d.side,RS_UP[RSO[a]])};
+SHX[RSBS]=rsBtn;SHX[RSBW]=rsBtn;
+const rsPlate=(C,x,y,z,meta,d)=>rsBox(C,x,y,z,[1,0,1,15,meta&1?1:2,15],d.side,null,{dark:meta&1?.85:1});
+SHX[RSPS]=rsPlate;SHX[RSPW]=rsPlate;
+SHX[RSRP]=(C,x,y,z,meta)=>{const dir=meta&7,dl=(meta>>3)&3,on=!!(meta&32),tf=RS_RY[{5:0,2:1,4:2,3:3}[dir]||0],st=BL[3].side;
+  rsBox(C,x,y,z,[0,0,0,16,2,16],[rsT(on?'rs_repeater_on':'rs_repeater'),st,st],tf);const nt=rsT(on?'rs_nub_on':'rs_nub_off'),o={E:on,l:on?7:0};
+  rsBox(C,x,y,z,[7,2,2,9,6,4],nt,tf,o);rsBox(C,x,y,z,[7,2,6+dl*2,9,6,8+dl*2],nt,tf,o)};
+const rsPist=(C,x,y,z,meta,d)=>{const tf=RS_UP[meta&7],top=d.top,sd=rsT('piston_side'),bt=rsT('piston_bottom');
+  if(!(meta&8)){rsBox(C,x,y,z,[0,0,0,16,16,16],[top,bt,sd],tf,{opq:1});return}
+  rsBox(C,x,y,z,[0,0,0,16,12,16],[rsT('piston_inner'),bt,sd],tf,{opq:1});rsBox(C,x,y,z,[6,12,6,10,16,10],rsT('piston_arm'),tf,{mask:60,opq:1})};
+SHX[RSPI]=rsPist;SHX[RSPY]=rsPist;
+SHX[RSPH]=(C,x,y,z,meta)=>{const tf=RS_UP[meta&7],face=rsT(meta&8?'piston_top_sticky':'piston_top');
+  rsBox(C,x,y,z,[0,12,0,16,16,16],[face,rsT('piston_top'),rsT('piston_side')],tf);rsBox(C,x,y,z,[6,0,6,10,12,10],rsT('piston_arm'),tf,{mask:60})};
+/* ---- рецепты ---- */
+rcp(['S','C'],{S:[256],C:[4]},440);rcs([3],441);for(const pl of P)rcs([pl],442);rcp(['SS'],{S:[3]},443);rcp(['WW'],{W:P},444);
+rcp(['R','S'],{R:[279],S:[256]},171);rcp(['TRT','SSS'],{T:[171],R:[279],S:[3]},445);
+rcp(['RRR','RRR','RRR'],{R:[279]},173);rcs([173],279,9);rcp([' R ','RGR',' R '],{R:[279],G:[52]},174);
+rcp(['WWW','CIC','CRC'],{W:P,C:[4],I:[258],R:[279]},182);rcp(['S','P'],{S:[IT.slime_ball||400],P:[182]},183);rcp(['WWW','WRW','WWW'],{W:P,R:[279]},185);
+/* ---- отладка для тестов ---- */
+LC.__dbgR={RS,rsConn:(x,y,z)=>{const [g,gm]=rsGet(W_());return rsConn(g,gm,x,y,z)},set:(x,y,z,id,m)=>setBlock(G.dim,x,y,z,id,m||0),get:(x,y,z)=>[W_().get(x,y,z),W_().meta(x,y,z)],
+  use:(x,y,z,face)=>doUse({x,y,z,id:W_().get(x,y,z),face:face||[0,1,0],t:1}),run:n=>{for(let i=0;i<n;i++)rsStep()},proc:rsProcess,inp:(x,y,z)=>rsIn(W_(),x,y,z,false),craft:(g,w)=>{const r=craftMatch(g,w);return r&&[r.out,r.n]}};
+/* ===== Лео Крафт (N): слизни, биомы Ада, адский нарост, морковь, зелья — логика ===== */
+{
+const N_SLIME=190,N_STAND=212;
+/* ---------- мобы ---------- */
+Object.assign(MOBS,{
+  slime:{n:'Слизень',hp:16,w:1.02,h:2.04,sp:3.4,dmg:4,jump:9.5,slime:1,split:'slime_m',col:[.44,.8,.34],drop:[]},
+  slime_m:{n:'Слизень',hp:4,w:.51,h:1.02,sp:3,dmg:2,jump:8.5,slime:1,split:'slime_s',col:[.44,.8,.34],drop:[]},
+  slime_s:{n:'Слизень',hp:1,w:.26,h:.52,sp:2.6,dmg:0,jump:7.5,slime:1,col:[.48,.84,.38],drop:[[400,0,2]]},
+  magma:{n:'Магмовый куб',hp:16,w:1.02,h:2.04,sp:3.6,dmg:6,jump:12,slime:1,magma:1,lavaOk:1,split:'magma_m',col:[.5,.12,.05],drop:[[401,0,1]]},
+  magma_m:{n:'Магмовый куб',hp:4,w:.51,h:1.02,sp:3.2,dmg:4,jump:11,slime:1,magma:1,lavaOk:1,split:'magma_s',col:[.5,.12,.05],drop:[[401,0,1]]},
+  magma_s:{n:'Магмовый куб',hp:1,w:.26,h:.52,sp:2.8,dmg:3,jump:10,slime:1,magma:1,lavaOk:1,col:[.5,.12,.05],drop:[]},
+  wither_sk:{n:'Скелет-иссушитель',hp:20,w:.35,h:2.4,sp:2.7,dmg:6,wsk:1,col:[.17,.17,.18],drop:[[257,0,1],[269,0,2]]}});
+MOBS.blaze.drop=[[402,0,1],[284,0,1]];MOBS.ghast.drop=MOBS.ghast.drop.concat([[403,0,1]]);MOBS.spider.drop=MOBS.spider.drop.concat([[404,0,1]]);
+/* ---------- рецепты ---------- */
+P.push(195,196);// багровые/искажённые доски — как обычные доски в рецептах
+rcs([193],195,4);rcs([194],196,4);
+rcp(['SSS','SSS','SSS'],{S:[400]},190);rcs([190],400,9);
+rcp(['WWW','WWW','WWW'],{W:[410]},197);
+rcp(['SS','SS'],{S:[207]},208,4);rcp(['SS','SS'],{S:[206]},216,4);
+rcp(['BBB','BBB','BBB'],{B:[269]},205);rcs([205],269,9);
+rcs([402],284,2);rcp([' R ','CCC'],{R:[402],C:[4,207]},N_STAND);
+rcp(['G G',' G '],{G:[26]},411,3);
+rcs([284,400],401);rcs([259,270],407);rcs([259,408],409);
+{const sc=B.sugar_cane||IT.sugar_cane;if(sc)rcs([sc],406);const bm=B.brown_mushroom||IT.brown_mushroom;rcs([404,bm||200,406],405)}
+rcs([52],438,4);rcp(['DD','DD'],{D:[438]},52);
+FUEL[402]=12;
+/* ---------- генерация ---------- */
+// биомы Ада: 0 пустоши, 1 багровый лес, 2 искажённый лес, 3 долина душ, 4 базальтовые дельты
+function nBiome(W,x,z){const N=W.N2,a=N.n2(x/260,z/260),b=N.n2(x/260+417.3,z/260-211.9);if(a>.36)return 1;if(a<-.36)return 2;if(b>.3)return 3;if(b<-.3)return 4;return 0}
+// твёрдость Ада по тому же шуму, что genNether (для соседних чанков)
+function nSolid(W,x,y,z){if(y<=0||y>=WH-1)return true;const v=Math.abs(y-62)/62,d=W.N.n3(x/52,y/30,z/52)+W.N.n3(x/17,y/11,z/17)*.35+v*v*1.5;return d>.28}
+function nFloor(W,x,z,ys,head){for(let y=ys;y>33;y--)if(!nSolid(W,x,y,z)&&nSolid(W,x,y-1,z)){for(let k=0;k<head;k++)if(nSolid(W,x,y+k,z))return -1;return y-1}return -1}
+function nNearFort(W,x,z,pad){const gx=Math.floor(x/192),gz=Math.floor(z/192);for(let ax=-1;ax<=1;ax++)for(let az=-1;az<=1;az++){const f=fortressAt(W,gx+ax,gz+az);if(!f)continue;const dx=Math.abs(x-f.x),dz=Math.abs(z-f.z);
+    if((dx<=59+pad&&dz<=3+pad)||(dz<=59+pad&&dx<=3+pad)||(dx<=7+pad&&dz<=7+pad))return f}return null}
+const nSlimeChunk=(seed,cx,cz)=>hash2(cx,cz,seed+4242)<.1;
+function nGenNether(W,c,put,cx,cz){const b=c.b,seed=W.seed,x0=cx*16,z0=cz*16;const bio=new Uint8Array(256);let any=0;
+  for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){const v=nBiome(W,x0+lx,z0+lz);bio[lx+lz*16]=v;any|=v}
+  if(any)for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){const B_=bio[lx+lz*16];if(!B_)continue;const x=x0+lx,z=z0+lz;
+    for(let y=2;y<WH-4;y++){const i=IDX(lx,y,lz);if(b[i]!==50)continue;const up=b[i+256],floor=up===0,near=floor||b[i+512]===0||b[i+768]===0,h=hash3(x,y,z,seed+71);
+      if(B_===1||B_===2){if(floor){b[i]=B_===1?191:192;if(h<.07)b[i+256]=B_===1?202:203;else if(h<.1)b[i+256]=B_===1?200:201}}
+      else if(B_===3){if(near)b[i]=W.N.n2(x/11,z/11)+(h-.5)*.4>0?51:204}
+      else if(B_===4){if(near||b[i-256]===0){b[i]=W.N2.n3(x/7,y/5,z/7)>.05?207:206;
+        if(floor){if(h<.05)b[i]=70;else if(h<.075&&lx>0&&lx<15&&lz>0&&lz<15&&SOLID[b[i-1]]&&SOLID[b[i+1]]&&SOLID[b[i-16]]&&SOLID[b[i+16]]&&SOLID[b[i-256]])b[i]=16}}}
+      // базальтовые столбы
+      if(floor&&(B_===3||B_===4)&&hash2(x,z,seed+93)<.01&&!nNearFort(W,x,z,1)){let top=y+1;while(top<WH-2&&!b[IDX(lx,top,lz)]&&top-y<30)top++;const full=top-y<30&&b[IDX(lx,top,lz)];const hh=full?top-y-1:3+Math.floor(h*60)%5;for(let k=1;k<=hh;k++)b[IDX(lx,y+k,lz)]=206}}}
+  // грибные деревья и окаменелости (кандидаты из соседних чанков — чтобы не обрезались)
+  const pa=(x,y,z,id)=>{const lx=x-x0,lz=z-z0;if(lx<0||lz<0||lx>15||lz>15||y<1||y>=WH-1)return;const i=IDX(lx,y,lz),o=b[i];if(o===0||(o>=200&&o<=203))b[i]=id};
+  for(let ax=-1;ax<=1;ax++)for(let az=-1;az<=1;az++){const ccx=cx+ax,ccz=cz+az,rr=mkRng((ccx*928371^ccz*1237121^(seed*7+55))>>>0);
+    for(let k=0;k<6;k++){const tx=ccx*16+Math.floor(rr()*16),tz=ccz*16+Math.floor(rr()*16),ys=40+Math.floor(rr()*70),hh=rr(),cr=rr();
+      if(tx<x0-4||tx>x0+19||tz<z0-4||tz>z0+19)continue;const kind=nBiome(W,tx,tz);if(kind!==1&&kind!==2)continue;if(nNearFort(W,tx,tz,4))continue;
+      const h=4+Math.floor(hh*6),fy=nFloor(W,tx,tz,ys,h+3);if(fy<0)continue;
+      const STEM=kind===1?193:194,CAP=kind===1?197:198,top=fy+h,r=h>7?3:2;
+      {const lx=tx-x0,lz=tz-z0;if(lx>=0&&lz>=0&&lx<16&&lz<16){const i=IDX(lx,fy,lz);if(b[i]===50||b[i]===191||b[i]===192)b[i]=kind===1?191:192}}
+      for(let y=1;y<=h;y++)pa(tx,fy+y,tz,STEM);
+      for(let dy=-3;dy<=1;dy++){const rad=dy===1?r-1:r;for(let dx=-rad;dx<=rad;dx++)for(let dz=-rad;dz<=rad;dz++){const edge=Math.max(Math.abs(dx),Math.abs(dz))===rad,q=hash3(tx+dx,top+dy,tz+dz,seed+17);
+        if(dy<0&&!edge)continue;if(edge&&Math.abs(dx)===rad&&Math.abs(dz)===rad&&q<.5)continue;if(dy===-3&&q<.45)continue;if(dy===-2&&q<.15)continue;
+        pa(tx+dx,top+dy,tz+dz,q>.955-(cr*.03)?199:CAP)}}}
+    // окаменелости в долине душ
+    const fr=mkRng((ccx*5123^ccz*91813^(seed*3+77))>>>0);if(fr()<.22){const tx=ccx*16+Math.floor(fr()*16),tz=ccz*16+Math.floor(fr()*16),ys=40+Math.floor(fr()*60),axis=fr()<.5,L=5+Math.floor(fr()*5);
+      if(nBiome(W,tx,tz)===3&&!nNearFort(W,tx,tz,12)){const fy=nFloor(W,tx,tz,ys,6);if(fy>0)for(let k=0;k<=L;k++){const X=axis?tx+k:tx,Z=axis?tz:tz+k;put(X,fy+5,Z,205);
+        if(k%2===0&&k>0&&k<L)for(const s of [-1,1])for(const [o,dy] of [[1,5],[2,4],[3,3],[3,2],[2,1],[2,0]])put(axis?X:X+s*o,fy+dy,axis?Z+s*o:Z,205)}}}}
+  // адский нарост в крепостях (грядка из песка душ в центральном зале)
+  const gx=Math.floor((x0+8)/192),gz=Math.floor((z0+8)/192);
+  for(let ax=-1;ax<=1;ax++)for(let az=-1;az<=1;az++){const f=fortressAt(W,gx+ax,gz+az);if(!f||x0>f.x+8||x0+15<f.x-8||z0>f.z+8||z0+15<f.z-8)continue;
+    for(const dx of [-5,-4])for(let dz=-2;dz<=2;dz++){put(f.x+dx,f.y,f.z+dz,51);put(f.x+dx,f.y+1,f.z+dz,209+Math.floor(hash3(f.x+dx,f.y,f.z+dz,seed+3)*3))}}}
+// морковь на части деревенских огородов
+function nGenCarrots(W,c,cx,cz){const x0=cx*16,z0=cz*16,gx=Math.floor((x0+8)/256),gz=Math.floor((z0+8)/256);
+  for(let ax=-1;ax<=1;ax++)for(let az=-1;az<=1;az++){const V=villageAt(W,gx+ax,gz+az);if(!V||x0>V.x+52||x0+15<V.x-52||z0>V.z+52||z0+15<V.z-52)continue;
+    for(let y=Math.max(1,V.y-12);y<Math.min(WH-1,V.y+14);y++)for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){const i=IDX(lx,y,lz);if(c.b[i]===76&&hash2(Math.floor((x0+lx)/7),Math.floor((z0+lz)/5),W.seed+31)<.4)c.b[i]=215}}}
+GEN_HOOKS.push((W,c,put,putIf,cx,cz)=>{if(W.dim===1)nGenNether(W,c,put,cx,cz);else if(W.dim===0)nGenCarrots(W,c,cx,cz)});
+// нарост в сундуках адских крепостей
+const _cl=chestLoot;chestLoot=function(type,x,y,z,seed){const sl=_cl.apply(this,arguments);if(type===4){const r=mkRng((x*7919^z*104729^seed)>>>0);let i=Math.floor(r()*27);for(let k=0;k<27&&sl[i];k++)i=(i+1)%27;if(!sl[i])sl[i]={id:410,n:2+Math.floor(r()*4)}}return sl};
+/* ---------- рост растений (только хост) ---------- */
+const N_GROW={209:[210,51],210:[211,51],213:[214,75],214:[215,75]},N_GR=new Uint8Array(256);for(const k in N_GROW)N_GR[k]=1;
+const N_CROP=new Uint8Array(256);for(const k of [209,210,211,213,214,215])N_CROP[k]=1;
+function nCropTick(dt,force){if(netOn_()&&!R.net.host)return;R.ncT=(R.ncT||0)+dt;if(R.ncT<1&&!force)return;R.ncT=0;let scans=0;const seen=new Set();
+  const pl=[{x:G.p.x,z:G.p.z,dim:G.dim},...Object.values(G.others).filter(o=>o.x!=null)];
+  for(const p of pl){const w=G.W(p.dim),pcx=Math.floor(p.x)>>4,pcz=Math.floor(p.z)>>4;for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){const key=p.dim+':'+(pcx+dx)+','+(pcz+dz);if(seen.has(key))continue;seen.add(key);
+      const c=w.chunks.get((pcx+dx)+','+(pcz+dz));if(!c)continue;if(!c._crops){if(scans++>=4&&!force)continue;const L=[];const bb=c.b;for(let i=0;i<bb.length;i++)if(N_GR[bb[i]])L.push(i);c._crops=L}
+      for(const i of c._crops){const g=N_GROW[c.b[i]];if(!g||Math.random()>=(force||1/40))continue;const y=i>>8;if(y>0&&c.b[i-256]===g[1])setBlock(p.dim,c.cx*16+(i&15),y,c.cz*16+((i>>4)&15),g[0])}}}}
+/* ---------- установка блоков: стойка выбрасывает содержимое, кэш растений ---------- */
+const _sb=setBlock;setBlock=function(dim,x,y,z,id,meta,remote){const w=G.W(dim),old=w.get(x,y,z);
+  if(old===N_STAND&&id!==N_STAND){const k=dim+':'+x+','+y+','+z,f=G.furn[k];if(f){if(!remote)for(const q of ['b0','b1','b2','ing','fuel']){const s=f[q];if(s)dropItem(s.id,s.n,x+.5,y+.5,z+.5,false,s.dur)}delete G.furn[k]}}
+  if(N_CROP[old]||N_CROP[id]){const c=w.chunks.get((x>>4)+','+(z>>4));if(c)c._crops=null}
+  return _sb.apply(this,arguments)};
+/* ---------- эффекты ---------- */
+const nEff=()=>G.p.eff||(G.p.eff={});
+function nAddEff(e,t,a){const E=nEff(),o=E[e];if(!o||a>o.a||(a===o.a&&t>o.t))E[e]={t,a};hudUpdate()}
+function nDrink(id){const d=N_DRINK[id],p=G.p;if(!d)return;
+  if(d.inst>0){p.hp=Math.min(20,p.hp+d.inst);msg('❤ +'+d.inst/2,1500)}
+  else if(d.inst<0){const ar=Math.min(20,armorPts())*.04;p.hurtT=0;playerHurt(-d.inst/(1-ar),null,'magic')}
+  else if(d.e){nAddEff(d.e,d.t,d.a);msg('🧪 '+N_EFF[d.e][0]+(d.a?' II':''),1800)}}
+function nEffTick(dt){const p=G.p,E=p.eff;if(!E)return;let ch=0;
+  for(const k in E){const o=E[k];o.t-=dt;if(o.t<=0){delete E[k];ch=1;continue}
+    if(k==='regen'){o.k=(o.k||0)+dt;const iv=o.a?1.2:2.5;if(o.k>=iv){o.k-=iv;if(p.hp<20)p.hp=Math.min(20,p.hp+1)}}
+    else if(k==='poison'){o.k=(o.k||0)+dt;const iv=o.a?.6:1.25;if(o.k>=iv){o.k-=iv;if(p.hp>1&&G.mode!=='creative'){p.hp-=1;R.hurtFx=.3;snd('hurt')}}}
+    else if(k==='fire'&&p.fire>0)p.fire=0}
+  if(ch)hudUpdate()}
+function nHud(){if(!UI||!G||!UI.root)return;let e=UI.nEff;if(!e||!e.isConnected){e=UI.nEff=el('div','');UI.nEffH=null;e.className='lc-eff';e.style.cssText='position:absolute;right:calc(max(10px,env(safe-area-inset-right,0px)) + 54px);top:calc(10px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:62vw;pointer-events:none;z-index:2';UI.root.appendChild(e)}
+  const E=G.p.eff||{};let h='';for(const k in E){const o=E[k];if(!N_EFF[k])continue;const t=Math.max(0,Math.ceil(o.t));
+    h+=`<div style="display:flex;align-items:center;gap:4px;background:rgb(0 0 0/.5);border:1px solid rgb(255 255 255/.25);border-radius:6px;padding:2px 7px 2px 2px;font-size:11px;line-height:1.15;text-shadow:1px 1px 0 #000">${iconHTML(N_POT[k],24)}<span>${N_EFF[k][0]}${o.a?' II':''}<br><b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b></span></div>`}
+  if(h!==UI.nEffH){e.innerHTML=UI.nEffH=h}}
+const _hu=hudUpdate;hudUpdate=function(){const r=_hu.apply(this,arguments);try{nHud()}catch(e){}return r};
+// огнестойкость
+const _ph=playerHurt;playerHurt=function(dmg,src,kind){const E=G&&G.p.eff;if(E&&E.fire&&(kind==='fire'||kind==='lava'))return;return _ph.apply(this,arguments)};
+const _pd=playerDie;playerDie=function(){if(G)G.p.eff={};const r=_pd.apply(this,arguments);try{nHud()}catch(e){}return r};
+// сила: урон в ближнем бою
+const _atk=attack;attack=function(){R.nStr=1;try{return _atk.apply(this,arguments)}finally{R.nStr=0}};
+const _nmh=netMobHit;netMobHit=function(m,dmg,src){const E=G.p.eff;if(R.nStr&&E&&E.strength)dmg+=3*(E.strength.a+1);return _nmh.call(this,m,dmg,src)};
+// невидимость: мобы не замечают издалека
+const nInvis=t=>t.me?!!(G.p.eff&&G.p.eff.invis):!!(t.remote&&G.others[t.remote]&&G.others[t.remote].invis);
+const _np=nearestPlayer;nearestPlayer=function(m){const r=_np.apply(this,arguments);if(!r||!nInvis(r))return r;const d0=Math.hypot(r.x-m.x,r.z-m.z);if(d0<2.5)return r;
+  let best=null,bd=1e9;const p=G.p;if(m.dim===G.dim&&!p.dead&&!nInvis({me:1}))best={x:p.x,y:p.y,z:p.z,dead:false,me:1},bd=Math.hypot(p.x-m.x,p.z-m.z);
+  for(const id in G.others){const o=G.others[id];if(o.dim!==m.dim||o.dead||o.invis||o.x==null)continue;const d=Math.hypot(o.x-m.x,o.z-m.z);if(d<bd){bd=d;best={x:o.x,y:o.y,z:o.z,remote:id}}}
+  return best||{x:m.x+Math.max(d0,40),y:m.y,z:m.z,dead:true,fake:1}};
+const _dpm=drawPlayerModel;drawPlayerModel=function(o){if(o&&o.invis)return;return _dpm.apply(this,arguments)};
+// ночное зрение
+const _la=lightAt;lightAt=function(){const E=G&&G.p.eff;if(E&&E.nv)return 1;return _la.apply(this,arguments)};
+const _rn=render;render=function(dt){const E=G&&G.p.eff;if(!E||!E.nv||!R||!R.gl)return _rn.apply(this,arguments);const gl=R.gl,o=gl.uniform1f,U=R.PW.u;
+  gl.uniform1f=function(l,v){if(l===U.uAmb)v=Math.max(v,.78);else if(l===U.uDay&&G.dim===0)v=1;return o.call(gl,l,v)};try{return _rn.apply(this,arguments)}finally{gl.uniform1f=o}};
+/* ---------- игрок: питьё, блок слизи, скорость/медлительность ---------- */
+const _pt=playerTick;playerTick=function(dt){const p=G.p,w=W_(),h=p.inv[p.sel],n0=h?h.n:0,eat0=p.eatT,f0=p.food,s0=p.sat,ox=p.x,oz=p.z,vy0=p.vy;
+  let slime=false;if(!p.onG&&p.vy<0&&!p.fly){const y0=Math.floor(p.y-.01),y1=Math.floor(p.y+p.vy*dt*1.5-.1);for(let y=y0;y>=y1;y--){let so=false,sl=false;for(const ax of [-PW+.02,PW-.02])for(const az of [-PW+.02,PW-.02]){const id=w.get(Math.floor(p.x+ax),y,Math.floor(p.z+az));if(SOLID[id])so=true;if(id===N_SLIME)sl=true}if(so){slime=sl;break}}}
+  if(slime)p.fall=0;
+  const r=_pt.apply(this,arguments);
+  if(slime&&p.onG&&vy0<-3&&!p.sneak){p.vy=Math.min(24,-vy0*.85);p.onG=false;p.fall=0}
+  if(eat0>0&&h&&h.n<n0&&p.eatT===0){if(N_DRINK[h.id]){p.food=f0;p.sat=s0;if(!p.inv[p.sel])p.inv[p.sel]=stackOf(411,1);else{const l=invAdd(p.inv,411,1);if(l)dropItem(411,1,p.x,p.y+1,p.z)}nDrink(h.id);hudUpdate()}else if(h.id===404)nAddEff('poison',5,0)}
+  if(!p.dead){nEffTick(dt);const E=p.eff;if(E&&(E.speed||E.slow)&&dt>0){const f=1+(E.speed?.2*(E.speed.a+1):0)-(E.slow?.15*(E.slow.a+1):0),dx=p.x-ox,dz=p.z-oz;
+    if(f!==1&&(dx||dz)&&!(f>1&&p.sneak)){const vx=p.vx,vy=p.vy,vz=p.vz,og=p.onG;p.vx=dx*(f-1)/dt;p.vz=dz*(f-1)/dt;p.vy=0;p._dt=dt;collide(w,p,PW,PH);p.vx=vx;p.vy=vy;p.vz=vz;p.onG=og}}}
+  return r};
+/* ---------- использование: стойка, бутылки, посадка, питьё ---------- */
+const _du=doUse;doUse=function(hit){const p=G.p,held=p.inv[p.sel],w=W_(),hid=held&&held.id;
+  if(hit&&!p.sneak&&hit.id===N_STAND){const k=G.dim+':'+hit.x+','+hit.y+','+hit.z;if(!G.furn[k])G.furn[k]={brew:1};openScreen('brew',{key:k});return true}
+  if(hid===411){const lq=raycast(w,p.x,p.y+EYE,p.z,...lookDir(p),5,true);if(lq&&lq.id===15){held.n--;if(!held.n)p.inv[p.sel]=null;const l=invAdd(p.inv,412,1);if(l)dropItem(412,1,p.x,p.y+1,p.z);snd('pop');hudUpdate();return true}}
+  if(hit&&hit.face[1]===1&&!w.get(hit.x,hit.y+1,hit.z)&&((hid===410&&hit.id===51)||(hid===408&&hit.id===75))){setBlock(G.dim,hit.x,hit.y+1,hit.z,hid===410?209:213);snd('place');if(G.mode!=='creative'){held.n--;if(!held.n)p.inv[p.sel]=null}R.swing=.25;hudUpdate();return true}
+  if(hid&&N_DRINK[hid]){const f=p.food;p.food=Math.min(f,19.5);try{return _du.apply(this,arguments)}finally{p.food=f}}
+  return _du.apply(this,arguments)};
+const _dbk=doBreak;doBreak=function(hit){const id=hit.id,r=_dbk.apply(this,arguments);if(G.mode!=='creative'&&!W_().get(hit.x,hit.y,hit.z)){if(id===211)dropItem(410,1+Math.floor(Math.random()*3),hit.x+.5,hit.y+.5,hit.z+.5);if(id===215)dropItem(408,1+Math.floor(Math.random()*3),hit.x+.5,hit.y+.5,hit.z+.5)}return r};
+/* ---------- варка (только хост) ---------- */
+const nOut=(b,ing)=>b&&N_BREW[ing]&&N_BREW[ing][b.id];
+function nBrewTick(dt){if(netOn_()&&!R.net.host)return;for(const k in G.furn){const f=G.furn[k];if(!f||!f.brew)continue;
+    if(!(f.fu>0)&&f.fuel&&f.fuel.id===284){f.fu=20;f.fuel.n--;if(!f.fuel.n)f.fuel=null;f._ch=1}
+    const ok=!!f.ing&&['b0','b1','b2'].some(q=>nOut(f[q],f.ing.id));
+    if(f.bt>0){if(!ok||f.bi!==f.ing.id){f.bt=0;f._ch=1}else{f.bt-=dt;if(f.bt<=0){f.bt=0;for(const q of ['b0','b1','b2']){const o=nOut(f[q],f.ing.id);if(o)f[q]=stackOf(o,1)}f.ing.n--;if(!f.ing.n)f.ing=null;f._ch=1;
+        const [d,xyz]=k.split(':'),[x,y,z]=xyz.split(',').map(Number);if(+d===G.dim&&Math.hypot(G.p.x-x,G.p.z-z)<16)snd('pop')}}}
+    else if(ok&&f.fu>0){f.fu--;f.bt=N_BREW_T;f.bi=f.ing.id;f._ch=1}}}
+const _ft=furnTick;furnTick=function(dt){const r=_ft.apply(this,arguments);try{nBrewTick(dt);nCropTick(dt)}catch(e){console.warn(e)}
+  if(UI.screen&&UI.screen.kind==='brew'){R.nbr=(R.nbr||0)+dt;if(R.nbr>.25){R.nbr=0;renderScreen()}}return r};
+const _cs=closeScreen;closeScreen=function(){const S=UI.screen,r=_cs.apply(this,arguments);if(S&&S.kind==='brew'&&S.dirty&&netOn_())R.net.send({fu:[S.data.key,G.furn[S.data.key]||null]});return r};
+/* ---------- сеть ---------- */
+const _nt=netTick;netTick=function(dt){const r=_nt.apply(this,arguments);if(!netOn_())return r;
+  if(R.net.host){R.nbs=(R.nbs||0)-dt;if(R.nbs<=0){R.nbs=1;for(const k in G.furn){const f=G.furn[k];if(f&&f.brew&&(f.bt>0||f._ch)){f._ch=0;R.net.send({fu:[k,f]})}}}}
+  if(UI.screen&&UI.screen.kind==='brew'&&UI.screen.dirty){UI.screen.dirty=0;const k=UI.screen.data.key;R.net.send({fu:[k,G.furn[k]||null]})}
+  const inv=!!(G.p.eff&&G.p.eff.invis);R.nfxT=(R.nfxT||0)-dt;if(inv!==R.nInv||R.nfxT<=0){R.nInv=inv;R.nfxT=5;R.net.send({nfx:[inv?1:0],id:R.net.me})}
+  return r};
+const _nm=netMsg;netMsg=function(from,m){if(m&&m.nfx){if(!G||!R.net)return;const id=m.id||from,o=G.others[id];if(o)o.invis=!!m.nfx[0];if(R.net.host)R.net.send({nfx:m.nfx,id});return}
+  const r=_nm.apply(this,arguments);if(m&&m.fu&&G&&UI.screen&&UI.screen.kind==='brew'&&UI.screen.data.key===m.fu[0])renderScreen();return r};
+/* ---------- слизни и магмовые кубы: прыжки (ИИ на хосте) ---------- */
+function nMobDrop(src,id,n,m){if(src&&src.pid&&netOn_())R.net.sendTo(src.pid,{gd:[[id,n,m.x,m.y+.5,m.z]]});else dropItem(id,n,m.x,m.y+.5,m.z)}
+const _mh=mobHurt;mobHurt=function(m,dmg,src){const was=m.hp,r=_mh.apply(this,arguments),T=MOBS[m.type];
+  if(was>0&&m.hp<=0&&T){if(T.split&&!m._sp){m._sp=1;const n=2+Math.floor(Math.random()*3);for(let k=0;k<n;k++){const c=spawnMob(T.split,m.x+(Math.random()-.5)*T.w,m.y+.3,m.z+(Math.random()-.5)*T.w,m.dim);c.vy=4;c.vx=(Math.random()-.5)*3;c.vz=(Math.random()-.5)*3;c.jt=.4+Math.random()}}
+    if(m.type==='zombie'&&Math.random()<.06)nMobDrop(src,408,1,m)}
+  return r};
+function nStuck(w,m,T){const x0=Math.floor(m.x-T.w+.02),x1=Math.floor(m.x+T.w-.02),z0=Math.floor(m.z-T.w+.02),z1=Math.floor(m.z+T.w-.02),y0=Math.floor(m.y+.05),y1=Math.floor(m.y+T.h-.05);
+  for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)if(blockBox(w.get(x,y,z)))return true;return false}
+function nSlimeAI(m,i,dt){const T=MOBS[m.type],mw=G.W(m.dim);m.t+=dt;m.hurt=Math.max(0,m.hurt-dt);m.atk=Math.max(0,m.atk-dt);
+  if(m.dead!=null){m.dead-=dt;if(m.dead<=0)G.mobs.splice(i,1);return}
+  const tgt=nearestPlayer(m),dx=tgt?tgt.x-m.x:0,dz=tgt?tgt.z-m.z:0,dy=tgt?tgt.y-m.y:0,dist=tgt?Math.hypot(dx,dz):1e9;
+  if(dist>96&&!m.keep){G.mobs.splice(i,1);return}
+  const chase=tgt&&dist<16&&!tgt.dead&&(G.mode!=='creative'||tgt.remote);
+  const inL=inBlock(mw,m,T.w,T.h,16),inWa=inL||inBlock(mw,m,T.w,T.h,15);
+  m.vy-=(inWa?8:28)*dt;if(inWa){m.vy+=14*dt;if(m.vy<-2)m.vy=-2}
+  if(m.onG){const k=Math.max(0,1-dt*14);m.vx*=k;m.vz*=k;m.jt=(m.jt==null?Math.random()*2:m.jt)-dt;
+    if(m.jt<=0){m.jt=chase?.45+Math.random()*.7:1.5+Math.random()*3;if(chase)m.yaw=Math.atan2(-dx,-dz);else m.yaw+=(Math.random()-.5)*2.5;
+      if(chase||Math.random()<.6){const sp=T.sp*(chase?1:.5)*(T.magma?1.1:1);m.vy=T.jump*(chase||T.magma?1:.75);m.vx=-Math.sin(m.yaw)*sp;m.vz=-Math.cos(m.yaw)*sp;m.onG=false}}}
+  // застрял в блоках (большой слизень на склоне) — выталкиваем вверх, иначе collide утягивает вниз
+  if(nStuck(mw,m,T)){m.y=Math.floor(m.y+.05)+1;m.vy=Math.max(0,m.vy)}
+  m._dt=dt;const was=m.onG,r=collide(mw,m,T.w,T.h);m.onG=r.onG;if(r.onG&&!was)m.sq=.3;m.sq=Math.max(0,(m.sq||0)-dt);m.walk+=Math.hypot(m.vx,m.vz)*dt;
+  if(chase&&T.dmg&&m.atk<=0&&dist<T.w+.75&&dy>-T.h-.2&&dy<T.h+.2){m.atk=1;hitPlayer(tgt,T.dmg,m)}
+  if(inL&&!T.lavaOk){m.lv=(m.lv||0)+dt;if(m.lv>.5){m.lv=0;mobHurt(m,4)}}
+  if(m.y<-10)G.mobs.splice(i,1)}
+const nSize=()=>{const r=Math.random();return r<.3?'':r<.65?'_m':'_s'};
+function nSpawn(dt,force){if(R.net&&!R.net.host)return;R.nsT=(R.nsT||0)-dt;if(R.nsT>0&&!force)return;R.nsT=1.2;
+  const pl=[{x:G.p.x,y:G.p.y,z:G.p.z,dim:G.dim,dead:G.p.dead},...Object.values(G.others).filter(o=>o.x!=null&&!o.dead)],p=pl[Math.floor(Math.random()*pl.length)];if(!p||p.dead)return;
+  const dim=p.dim,w=G.W(dim),near=f=>G.mobs.filter(m=>m.dim===dim&&Math.hypot(m.x-p.x,m.z-p.z)<64&&f(MOBS[m.type]||{})).length;
+  const a=Math.random()*6.28,d=18+Math.random()*26,x=Math.floor(p.x+Math.cos(a)*d),z=Math.floor(p.z+Math.sin(a)*d);if(!w.chunks.get((x>>4)+','+(z>>4)))return;
+  const free=(yy,big)=>!w.get(x,yy,z)&&!w.get(x,yy+1,z)&&(!big||!w.get(x,yy+2,z)&&!nStuck(w,{x:x+.5,y:yy,z:z+.5},MOBS.slime));
+  if(dim===0){if(near(T=>T.slime)>=5)return;const s=nSize();
+    if(nSlimeChunk(w.seed,x>>4,z>>4)){for(let yy=Math.min(40,Math.floor(p.y)+16);yy>Math.max(3,Math.floor(p.y)-24);yy--)if(SOLID[w.get(x,yy-1,z)]&&free(yy,!s)){return spawnMob('slime'+s,x+.5,yy,z+.5,0)}}
+    else if(isNight()&&Math.random()<(force?1:.12)){for(let yy=Math.min(WH-3,Math.floor(p.y)+20);yy>Math.max(2,Math.floor(p.y)-20);yy--)if(SOLID[w.get(x,yy-1,z)]){if(w.get(x,yy-1,z)===1&&free(yy,!s)&&skyExposed(w,x,yy,z))return spawnMob('slime'+s,x+.5,yy,z+.5,0);break}}}
+  else if(dim===1){const f=nearFortress(x,z)&&fortressAt(w,Math.floor(x/192),Math.floor(z/192));
+    if(f&&near(T=>T.wsk)<3&&Math.random()<.6){for(let t=0;t<6;t++){const k=Math.floor(Math.random()*101)-50,q=Math.floor(Math.random()*5)-2,al=Math.random()<.5,X=al?f.x+k:f.x+q,Z=al?f.z+q:f.z+k,Y=f.y+1;
+        if(!w.chunks.get((X>>4)+','+(Z>>4)))continue;const dd=Math.hypot(X-p.x,Z-p.z);if(dd<10||dd>48)continue;if(w.get(X,f.y,Z)===53&&!w.get(X,Y,Z)&&!w.get(X,Y+1,Z)&&!w.get(X,Y+2,Z))return spawnMob('wither_sk',X+.5,Y,Z+.5,1)}}
+    if(near(T=>T.magma)>=4)return;if(nBiome(w,x,z)!==4&&Math.random()>(force?1:.25))return;const s=nSize();
+    for(let k=0;k<10;k++){const yy=Math.floor(p.y)+Math.floor(Math.random()*30-15);if(SOLID[w.get(x,yy-1,z)]&&free(yy,!s))return spawnMob('magma'+s,x+.5,yy,z+.5,1)}}}
+const _um=updMobs;updMobs=function(dt){const sl=[];for(const m of G.mobs){const T=MOBS[m.type];if(T&&T.slime&&!m.remote){m.remote=1;sl.push(m)}}
+  try{_um.apply(this,arguments)}finally{for(const m of sl)delete m.remote}
+  for(let i=G.mobs.length-1;i>=0;i--){const m=G.mobs[i],T=MOBS[m.type];if(!T||!T.slime||m.remote)continue;if(m.dim!==G.dim&&!R.net){G.mobs.splice(i,1);continue}nSlimeAI(m,i,dt)}
+  try{nSpawn(dt)}catch(e){console.warn(e)}};
+/* ---------- модели ---------- */
+const _mm=mobModel;mobModel=function(m){const T=MOBS[m.type];if(!T)return _mm.apply(this,arguments);
+  if(T.slime){let v;if(m.remote){v=m._py==null?0:(m.y-m._py)*60;m._py=m.y}else v=m.vy||0;
+    const st=Math.max(-.2,Math.min(.25,v*.025)),sq=(m.sq||0)*1.3,hy=T.h*(1+st-sq*.6),hw=T.w*(1-st*.4+sq*.4),parts=[],add=(a,b,c,d,e,f,col)=>parts.push({b:[a,b,c,d,e,f],col});
+    if(T.magma){const n=4;for(let k=0;k<n;k++)add(-hw,hy*k/n,-hw,hw,hy*(k+1)/n,hw,k%2?[.6,.16,.04]:[.3,.07,.05]);const e=[1.2,.85,.2];add(-hw*.6,hy*.55,-hw-.03,-hw*.2,hy*.68,-hw+.01,e);add(hw*.2,hy*.55,-hw-.03,hw*.6,hy*.68,-hw+.01,e)}
+    else{add(-hw,0,-hw,hw,hy,hw,T.col);const e=[.12,.28,.1];add(-hw*.62,hy*.52,-hw-.03,-hw*.22,hy*.74,-hw+.01,e);add(hw*.22,hy*.52,-hw-.03,hw*.62,hy*.74,-hw+.01,e);add(-hw*.18,hy*.26,-hw-.03,hw*.06,hy*.36,-hw+.01,e)}
+    return parts}
+  if(m.type==='wither_sk'){const parts=_mm.call(this,Object.assign({},m,{type:'skeleton'})),k=1.23;for(const q of parts){q.b=q.b.map(v=>v*k);if(q.pv)q.pv*=k;const c=q.col;if(c&&c[0]>.5&&c[1]>.5)q.col=[.17,.17,.18]}return parts}
+  return _mm.apply(this,arguments)};
+/* ---------- отладка ---------- */
+LC.__dbgN={nBiome,nSolid,nSlimeChunk,nSpawn:()=>nSpawn(0,true),cropTick:p=>nCropTick(0,p||1),brewTick:dt=>nBrewTick(dt),nDrink,nAddEff,nHud,slimeAI:nSlimeAI,mobHurt:(m,d)=>mobHurt(m,d,null),
+  playerTick:dt=>playerTick(dt),doUse:h=>doUse(h),doBreak:h=>doBreak(h),setBlock:(...a)=>setBlock(...a),attack:m=>attack(m),nearestPlayer:m=>nearestPlayer(m),chestLoot:(...a)=>chestLoot(...a)};
+}
+/* ===== Лео Крафт: звуки и музыка =====
+ Всё синтезируется на лету (WebAudio), без файлов. Блоки звучат по материалу, шаги — по блоку под ногами,
+ мобы издают звуки рядом с игроком, музыка играет время от времени — своя для каждого измерения. */
+if(SETS.music==null)SETS.music=true;
+const SN={ac:null,out:null,mus:null,musT:40+Math.random()*60,musOn:false,stepD:0,mobT:2,lastMat:null,lastMatT:0,fuse:{}};
+function sAC(){if(SN.ac&&SN.ac.state!=='closed')return SN.ac;const ac=R.ac||(R.ac=new (window.AudioContext||window.webkitAudioContext)());SN.ac=ac;
+  SN.out=ac.createGain();SN.out.gain.value=.9;SN.out.connect(ac.destination);SN.mus=ac.createGain();SN.mus.gain.value=SETS.music?.16:0;SN.mus.connect(ac.destination);
+  try{if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+let NBUF=null;function nbuf(ac){if(NBUF&&NBUF.sampleRate===ac.sampleRate)return NBUF;const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NBUF=b}
+/* шум через фильтр: тип, частота, длительность, громкость, задержка, резонанс, частота в конце */
+function sNoise(type,f,dur,vol,at=0,q=1,f2){const ac=sAC(),t=ac.currentTime+at,s=ac.createBufferSource();s.buffer=nbuf(ac);const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(SN.out);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
+function sTone(f,dur,vol,type='sine',at=0,f2,dst){const ac=sAC(),t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.02,dur/4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dst||SN.out);o.start(t);o.stop(t+dur+.05)}
+/* материал блока для звука */
+function matOf(id){const d=BL[id];if(!d||!id)return 'stone';const k=d.key;
+  if(/glass|ice|glowstone|sea_lantern|lantern/.test(k))return 'glass';if(/wool|carpet|sponge|moss|hay|slime/.test(k))return 'cloth';
+  if(/leaves|grass|flower|fern|bush|sapling|wart|fungus|cane|roots|vine|mushroom|wheat|tall/.test(k))return 'grass';
+  if(/sand|soul/.test(k))return 'sand';if(/snow/.test(k))return 'snow';if(/gravel|dirt|farmland|clay|mud|podzol|mycelium|nylium/.test(k))return 'gravel';
+  if(/iron|gold|copper|anvil|piston|diamond_block|emerald_block/.test(k)&&d.tool==='pick')return 'metal';if(d.tool==='axe'||/planks|log|stem|wood|table|chest|bookshelf/.test(k))return 'wood';return 'stone'}
+function matSound(m,kind,vol=1){const v=vol*(kind==='step'?.32:kind==='place'?.7:1),d=kind==='step'?.7:1;
+  switch(m){
+    case 'wood':sNoise('lowpass',900,.09*d,.45*v);sTone(170+Math.random()*40,.08*d,.18*v,'triangle');break;
+    case 'grass':sNoise('bandpass',2600,.13*d,.32*v,0,.8);sNoise('highpass',5000,.06*d,.08*v,.03);break;
+    case 'gravel':for(let i=0;i<(kind==='step'?2:4);i++)sNoise('bandpass',1200+Math.random()*900,.05,.3*v,i*.025,1.2);break;
+    case 'sand':sNoise('highpass',2200,.16*d,.18*v);break;
+    case 'snow':sNoise('lowpass',1600,.14*d,.22*v);break;
+    case 'cloth':sNoise('lowpass',600,.1*d,.25*v);break;
+    case 'glass':if(kind==='break'){sNoise('highpass',4000,.35,.4*v);for(let i=0;i<4;i++)sTone(2400+Math.random()*2200,.18,.06*v,'sine',i*.04)}else sTone(1800,.05*d,.08*v,'triangle');break;
+    case 'metal':sTone(420,.18*d,.12*v,'square',0,380);sNoise('bandpass',3000,.06,.2*v,0,3);break;
+    default:sNoise('bandpass',1700,.08*d,.42*v,0,.9);sNoise('lowpass',500,.05*d,.25*v)}}
+/* обычные звуки игры; ломание/установка — по материалу блока */
+const _snd=snd;
+snd=function(kind){if(!SETS.snd)return;try{
+  if((kind==='break'||kind==='place')&&SN.lastMat&&performance.now()-SN.lastMatT<300){matSound(SN.lastMat,kind);return}
+  switch(kind){
+    case 'hit':sNoise('lowpass',1200,.08,.35);sTone(140,.1,.15,'triangle',0,90);return;
+    case 'hurt':sTone(260,.16,.18,'sawtooth',0,150);sNoise('lowpass',900,.12,.25);return;
+    case 'pop':sTone(700,.07,.12,'sine',0,1400);return;
+    case 'eat':for(let i=0;i<3;i++)sNoise('bandpass',1800+Math.random()*800,.07,.28,i*.11,1.5);return;
+    case 'boom':sNoise('lowpass',420,1.4,.9,0,1,60);sTone(60,1,.5,'sine',0,25);return;
+    case 'portal':sTone(180,.9,.06,'sine',0,520);sTone(270,.9,.04,'sine',.05,180);return;
+    case 'thunder':sNoise('lowpass',300,2.6,.7,0,1,80);sNoise('lowpass',900,.4,.5);return}
+  _snd(kind)}catch(e){}};
+/* запоминаем материал блока, который игрок ломает или ставит */
+const _setBlockS=setBlock;
+setBlock=function(dim,x,y,z,id,meta,remote){try{if(!remote&&G&&dim===G.dim){const old=G.W(dim).get(x,y,z);SN.lastMat=matOf(id||old);SN.lastMatT=performance.now()}}catch(e){}return _setBlockS.apply(this,arguments)};
+/* звуки мобов рядом с игроком */
+const MOBSND={
+  cow:()=>{sTone(150,.7,.22,'sawtooth',0,110);sTone(152,.7,.1,'square',0,108)},
+  pig:()=>{for(let i=0;i<2;i++)sTone(330,.1,.14,'square',i*.14,240)},
+  sheep:()=>{sTone(420,.5,.13,'sawtooth',0,380);for(let i=0;i<6;i++)sTone(430,.06,.05,'square',i*.07,400)},
+  chicken:()=>{for(let i=0;i<3;i++)sTone(1100+Math.random()*300,.06,.08,'square',i*.09,900)},
+  zombie:()=>{sTone(110,.9,.18,'sawtooth',0,80);sNoise('lowpass',400,.8,.1)},
+  skeleton:()=>{for(let i=0;i<5;i++)sNoise('bandpass',2500,.03,.25,i*.06,4)},
+  spider:()=>{sNoise('bandpass',3200,.4,.14,0,2,1800)},
+  enderman:()=>{sTone(300,.6,.08,'sine',0,90);sNoise('bandpass',700,.6,.08,0,3,200)},
+  pigman:()=>{sTone(220,.5,.14,'sawtooth',0,150)},
+  blaze:()=>{sNoise('lowpass',700,1.1,.2);sTone(90,1,.06,'sawtooth')},
+  ghast:()=>{sTone(700,.9,.12,'sine',0,320);sTone(760,.9,.06,'triangle',0,300)},
+  slime:()=>{sNoise('lowpass',700,.18,.3);sTone(180,.12,.12,'sine',0,90)},
+  magma_cube:()=>{sNoise('lowpass',500,.2,.3);sTone(120,.15,.1,'sine',0,70)},
+  wither_skeleton:()=>{for(let i=0;i<5;i++)sNoise('bandpass',1500,.04,.25,i*.07,4)}};
+function mobSounds(dt){const p=G.p;
+  for(const m of G.mobs){if(m.type!=='creeper'||m.dim!==G.dim||m.dead!=null)continue;const d=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z),was=SN.fuse[m.id];
+    if(m.fuse>0&&!was&&d<20)sNoise('highpass',2800,1.3,.25*(1-d/20)+.05);SN.fuse[m.id]=m.fuse>0}
+  SN.mobT-=dt;if(SN.mobT>0)return;SN.mobT=2+Math.random()*4;
+  const near=G.mobs.filter(m=>m.dim===G.dim&&m.dead==null&&MOBSND[m.type]&&Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z)<18);if(!near.length)return;
+  const m=near[Math.floor(Math.random()*near.length)],d=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z),ac=SN.ac;
+  SN.out.gain.setValueAtTime(Math.max(.15,1-d/18)*.9,ac.currentTime);MOBSND[m.type]();SN.out.gain.setValueAtTime(.9,ac.currentTime+1.2)}
+/* шаги — по блоку под ногами */
+function steps(dt){const p=G.p;if(!p.onG||p.fly||p.dead||p.sneak){SN.stepD=Math.min(SN.stepD,.9);return}const sp=Math.hypot(p.vx,p.vz);if(sp<.6)return;SN.stepD+=sp*dt;
+  if(SN.stepD>=(p.sprint?2:1.7)){SN.stepD=0;const w=W_(),id=w.get(Math.floor(p.x),Math.floor(p.y-.2),Math.floor(p.z));if(id&&!p.inW)matSound(matOf(id),'step')}}
+/* музыка: неспешные пьесы из пентатоники; в Аду — мрачнее и ниже, в Краю — прозрачнее */
+const SCALES={0:[0,2,4,7,9],1:[0,1,5,7,8],2:[0,3,5,7,10]};
+function playPiece(){if(!SETS.music||!SETS.snd)return 0;const ac=sAC(),dim=G.dim,sc=SCALES[dim]||SCALES[0],root=dim===1?110:dim===2?196:146.83,bars=10+Math.floor(Math.random()*8),beat=dim===1?.9:.75;
+  const note=(st,oct)=>root*Math.pow(2,oct+(sc[((st%sc.length)+sc.length)%sc.length]+12*Math.floor(st/sc.length))/12);
+  let t=.1,st=Math.floor(Math.random()*5);SN.musOn=true;
+  for(let b=0;b<bars;b++){const chord=[0,3,4,2][b%4];sTone(note(chord,-1),beat*4,.5,'triangle',t,null,SN.mus);sTone(note(chord+2,-1),beat*4,.25,'sine',t+.02,null,SN.mus);
+    for(let k=0;k<4;k++){if(Math.random()<.68){st+=Math.floor(Math.random()*5)-2;st=Math.max(-2,Math.min(9,st));const f=note(st,0);sTone(f,beat*(1.4+Math.random()),.42,'sine',t+k*beat,null,SN.mus);sTone(f*2,beat*.8,.06,'sine',t+k*beat,null,SN.mus)}}
+    t+=beat*4}
+  setTimeout(()=>{SN.musOn=false},t*1000);return t}
+function musicTick(dt){if(!SETS.music||!SETS.snd||SN.musOn)return;SN.musT-=dt;if(SN.musT<=0){SN.musT=120+Math.random()*180;try{playPiece()}catch(e){}}}
+const _playerTickS=playerTick;
+playerTick=function(dt){const r=_playerTickS.apply(this,arguments);try{if(SETS.snd&&G&&SN.ac){steps(dt);mobSounds(dt);musicTick(dt)}}catch(e){}return r};
+/* браузер разрешает звук только после действия игрока */
+addEventListener('pointerdown',()=>{if(G&&SETS.snd)try{sAC()}catch(e){}},{passive:true});addEventListener('keydown',()=>{if(G&&SETS.snd)try{sAC()}catch(e){}});
+/* кнопка «Музыка» в меню паузы */
+const _openMenuS=openMenu;
+openMenu=function(){const r=_openMenuS.apply(this,arguments);try{const b=UI.ovw.querySelector('[data-mb=snd]');if(b&&!UI.ovw.querySelector('[data-mb=music]'))b.insertAdjacentHTML('afterend',`<button type="button" class="lc-mb" data-mb="music">Музыка: ${SETS.music?'вкл':'выкл'}</button>`)}catch(e){}return r};
+const _menuActS=menuAct;
+menuAct=function(k){if(k==='music'){SETS.music=!SETS.music;if(SN.mus)SN.mus.gain.value=SETS.music?.16:0;if(SETS.music)SN.musT=3;LCS.set('set',SETS);openMenu();return}return _menuActS.apply(this,arguments)};
+LC.__snd={matOf,matSound,playPiece,SN,sAC};
+/* ===== Лео Крафт: инвентарь и экраны с геймпада =====
+ Крестовина или левый стик — выбор ячейки, A — взять/положить, X — по одному, LB — быстро переложить,
+ B или Y — закрыть. Взятый предмет висит рядом с выбранной ячейкой. */
+const PADI={key:null,rep:0,dir:null};
+const PADCSS=document.createElement('style');PADCSS.textContent='.lc .lcpadf{outline:3px solid #ffd54a!important;outline-offset:1px;z-index:2;position:relative}';document.head.appendChild(PADCSS);
+function padEls(){return [...UI.ovw.querySelectorAll('[data-sl],[data-sc],[data-tab],[data-brew],[data-pad]')].filter(e=>e.offsetParent!==null)}
+function padKey(e){return e.dataset.sl?'sl:'+e.dataset.sl:e.dataset.sc?'sc:'+e.dataset.sc:e.dataset.tab!=null?'tab:'+e.dataset.tab:e.dataset.brew!=null?'br:'+e.dataset.brew:'pd:'+e.dataset.pad}
+function padFocus(){const els=padEls();if(!els.length)return null;let e=PADI.key&&els.find(x=>padKey(x)===PADI.key);if(!e){e=els.find(x=>x.dataset.sl&&x.dataset.sl.startsWith('inv:'))||els[0];PADI.key=padKey(e)}
+  for(const x of UI.ovw.querySelectorAll('.lcpadf'))if(x!==e)x.classList.remove('lcpadf');e.classList.add('lcpadf');
+  if(UI.curS&&UI.cur){const r=e.getBoundingClientRect(),rr=UI.root.getBoundingClientRect();UI.cur.style.left=(r.left-rr.left+r.width*.75)+'px';UI.cur.style.top=(r.top-rr.top+r.height*.75)+'px'}return e}
+function padMove(dx,dy){const els=padEls(),cur=padFocus();if(!cur)return;const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const e of els){if(e===cur)continue;const b=e.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,ddx=bx-ax,ddy=by-ay,along=ddx*dx+ddy*dy;if(along<4)continue;const perp=Math.abs(ddx*dy-ddy*dx),s=along+perp*2.2;if(s<bs){bs=s;best=e}}
+  if(best){PADI.key=padKey(best);padFocus()}}
+function padActivate(right,shift){const e=padFocus();if(!e)return;if(e.dataset.sl){slotClick(e.dataset.sl,right,shift)}else e.click();setTimeout(padFocus,0)}
+const _padTickI=padTick;
+padTick=function(dt){if(typeof padRead!=='function'||!G||!UI.screen)return _padTickI.apply(this,arguments);
+  const s=padRead('lc');if(!s)return;if(s.dn(1)||s.dn(3)){PADI.key=null;closeScreen();return}
+  let dx=0,dy=0;if(s.b[12])dy=-1;else if(s.b[13])dy=1;else if(s.b[14])dx=-1;else if(s.b[15])dx=1;else if(Math.abs(s.lx)>.55||Math.abs(s.ly)>.55){if(Math.abs(s.lx)>Math.abs(s.ly))dx=Math.sign(s.lx);else dy=Math.sign(s.ly)}
+  const dir=dx||dy?dx+','+dy:null;if(dir){if(dir!==PADI.dir){PADI.rep=.32;padMove(dx,dy)}else if((PADI.rep-=dt)<=0){PADI.rep=.09;padMove(dx,dy)}}PADI.dir=dir;
+  if(s.dn(0))padActivate(false,false);if(s.dn(2))padActivate(true,false);if(s.dn(4))padActivate(false,true);if(!dir)padFocus()};
+const _renderScreenI=renderScreen;
+renderScreen=function(){const r=_renderScreenI.apply(this,arguments);try{if(typeof padActive==='function'&&padActive()&&UI.screen)padFocus()}catch(e){}return r};
+LC.__pad={padMove,padActivate,padFocus,PADI};
 return LC})();
 
 window.__LC=LEOCRAFT;
