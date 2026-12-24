@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-FsD8FhBprL5Y/0KAZFlB6oiN8xyd/FjgQezX4hwNn74=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-/jJQqpPStnM7Jkk10aX4muAUnw5kv27/MNniBJcSagE=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -588,6 +588,7 @@ html.inmouse .gjtouch{display:none!important}
 .out .bub.tail{border-bottom-right-radius:0}.out .bub.tail::after{right:-8px;transform:scaleX(-1);background:var(--out2)}
 .who{display:block;font-size:14px;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx{white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;line-height:1.36;font-size:var(--fs,16px)}
+.ltc{display:flex;align-items:center;gap:10px;min-width:220px;max-width:300px;padding:10px;margin:2px 0 4px;border-radius:14px;background:linear-gradient(135deg,#ff5b3a,#c2321b);color:#fff!important;text-decoration:none!important}.ltci{width:42px;height:42px;border-radius:12px;background:#ffffff2e;display:grid;place-items:center;font-size:22px;flex:none}.ltct{flex:1;min-width:0;display:flex;flex-direction:column}.ltct b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ltct small{opacity:.85;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ltcp{width:34px;height:34px;border-radius:50%;background:#fff;color:#c2321b;display:grid;place-items:center;font-size:14px;flex:none}
 .tx a{color:var(--acc)}.out .tx a{color:var(--outink);text-decoration:underline}
 .spc{display:inline-block;visibility:hidden;margin-left:10px;height:0;font-size:12px;white-space:nowrap;vertical-align:baseline}.spc svg{width:16px;height:12px;margin-left:3px}
 .meta{position:absolute;right:11px;bottom:6px;font-size:12px;color:var(--inm);white-space:nowrap;display:flex;align-items:center;gap:3px;line-height:1;user-select:none}
@@ -1279,7 +1280,7 @@ const may=p=>S.mode!=='cloud'||isAdm(S.me)||S.isOwner||uperm(S.me,p);
 const deny=p=>{toast('Администратор запретил вам '+UPN[p]+'.');return true};
 const limited=id=>UPERMS.some(([k])=>!uperm(id,k));
 const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
-function cleanProf(d){d=d||{};const link=str(d.link,200);return{seen:Number(d.seen)||0,name:str(d.name,40),photo:okPhoto(d.photo),bio:str(d.bio,140),pron:str(d.pron,24),uname:/^[A-Za-z0-9_]{3,24}$/.test(d.uname||'')?d.uname:'',bday:/^(\d{4}-|--)\d{2}-\d{2}$/.test(d.bday||'')?d.bday:'',city:str(d.city,40),link:/^https:\/\/[^\s<>"']+$/.test(link)?link:'',st:typeof d.st==='string'&&STE.includes(d.st)?d.st:'',dnd:d.dnd===true,guest:d.guest===true,nc:typeof d.nc==='string'&&/^[a-z]{2,12}$/.test(d.nc)?d.nc:'',pfx:typeof d.pfx==='string'&&(/^[A-Z]{2,12}$/.test(d.pfx)||isCpfx(d.pfx))?d.pfx:'',priv:{seen:d.priv&&d.priv.seen==='none'?'none':'all',photo:d.priv&&d.priv.photo==='none'?'none':'all'},role:d.role==='device'||d.role==='teacher'?d.role:'',school:d.school&&typeof d.school==='object'&&d.school.id?{id:str(String(d.school.id),40),name:str(d.school.name,120),city:str(d.school.city,60)}:null,n:Number(d.n)||0}}
+function cleanProf(d){d=d||{};const link=str(d.link,200);const LI=d.lis&&typeof d.lis==='object'&&typeof d.lis.t==='string'?{t:str(d.lis.t,120),a:str(d.lis.a||'',80),s:str(d.lis.s||'',12),r:str(String(d.lis.r||''),120),u:/^https:\/\/[^\s<>"']+$/.test(d.lis.u||'')?str(d.lis.u,500):'',d:Number(d.lis.d)||0,at:Number(d.lis.at)||0,room:str(d.lis.room||'',40),code:/^[0-9]{4}$/.test(d.lis.code||'')?d.lis.code:''}:null;return{lis:LI,seen:Number(d.seen)||0,name:str(d.name,40),photo:okPhoto(d.photo),bio:str(d.bio,140),pron:str(d.pron,24),uname:/^[A-Za-z0-9_]{3,24}$/.test(d.uname||'')?d.uname:'',bday:/^(\d{4}-|--)\d{2}-\d{2}$/.test(d.bday||'')?d.bday:'',city:str(d.city,40),link:/^https:\/\/[^\s<>"']+$/.test(link)?link:'',st:typeof d.st==='string'&&STE.includes(d.st)?d.st:'',dnd:d.dnd===true,guest:d.guest===true,nc:typeof d.nc==='string'&&/^[a-z]{2,12}$/.test(d.nc)?d.nc:'',pfx:typeof d.pfx==='string'&&(/^[A-Z]{2,12}$/.test(d.pfx)||isCpfx(d.pfx))?d.pfx:'',priv:{seen:d.priv&&d.priv.seen==='none'?'none':'all',photo:d.priv&&d.priv.photo==='none'?'none':'all'},role:d.role==='device'||d.role==='teacher'?d.role:'',school:d.school&&typeof d.school==='object'&&d.school.id?{id:str(String(d.school.id),40),name:str(d.school.name,120),city:str(d.school.city,60)}:null,n:Number(d.n)||0}}
 function nm(id){if(id==='system')return 'Leopulse';if(id==='leo-ai')return 'Лео ИИ';const pf=S.prof[id];if(pf&&pf.name)return pf.name;if(id===S.me)return S.mode==='cloud'?(S.names[id]||'Вы'):'Вы';return S.names[id]||'Участник'}
 const msrc=m=>{const v=String(m.media||'');if(/^[A-Za-z0-9_-]{8,64}$/.test(v))return '/_blob/'+v;if(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v))return v;return ''};
 const kindLabel=m=>({poll:'📊 '+String(m.q||'Опрос').slice(0,80),photo:'Фото',video:m.round?'Кружочек':'Видео',sticker:'Стикер',gif:'GIF',voice:'Голосовое сообщение',call:m.video?'Видеозвонок':'Звонок'})[m.kind]||'';
@@ -1567,7 +1568,7 @@ function msgHTML(m,first,last){
     body=`${name||q?`<div class="top">${name}${q}</div>`:''}${FRH}<div class="mm" style="width:${dw}px;aspect-ratio:${ar}">${el}${m._pend?'<span class="spin"></span>':''}</div>${txt||rx?`<div class="tx cap">${fmtText(txt)}${rx?`<div class="rx">${rx}${spc}</div>`:spc}</div>`:''}`}
   else if(m.burn&&!mine&&!m.exp)body=`${name}<button type="button" class="brnc" data-openburn>🔥<span><b>Исчезающее сообщение</b><small>Нажмите, чтобы прочитать. Исчезнет через ${esc(burnName(m.burn))}</small></span></button>${spc}`;
   else if(m.burn)body=`${name}${q}${FRH}<div class="tx">${fmtText(txt)}${rx?'':spc}</div><div class="brn">🔥 ${m.exp?`исчезнет через <b data-burn="${Number(m.exp)}">${mmss((m.exp-Date.now())/1000)}</b>`:'исчезнет через '+esc(burnName(m.burn))+' после прочтения'}</div>${tail2}`;
-  else body=`${name}${q}${FRH}<div class="tx">${fmtText(txt)}${rx?'':spc}</div>${tail2}`;
+  else{const lc=ltCardHTML(txt),t2=lc?txt.replace(lc.url,'').trim():txt;body=`${name}${q}${FRH}${lc?lc.html:''}<div class="tx">${fmtText(t2)}${rx?'':spc}</div>${tail2}`}
   if(fw){if(name&&body.startsWith(name))body=name+fw+body.slice(name.length);else body=fw+body}
   {const tg=topicTag(m);if(tg)body=tg+body}
   const op=bare||(media&&!txt&&!rx),tail=last&&!bare&&!media;
@@ -2214,7 +2215,7 @@ function bdayText(b){if(!b)return '';const [y,m,d]=b.startsWith('--')?['',b.slic
   let t=dd+' '+MON[mm-1];if(y&&y!=='-'&&/^\d{4}$/.test(y)){t+=' '+y;const now=new Date();let age=now.getFullYear()-+y;if(now.getMonth()+1<mm||(now.getMonth()+1===mm&&now.getDate()<dd))age--;if(age>0&&age<130)t+=' ('+age+' '+plural(age,['год','года','лет'])+')'}return t}
 function openProfile(uid){if(!uid||uid==='system')return;closeMenus();const p=S.prof[uid]||{},me=uid===S.me;resolve([uid]);
   const on=online(uid),c=S.chats.find(x=>isDM(x)&&peerOf(x)===uid);
-  const info=[p.bio?`<div><b>${esc(p.bio)}</b><small>О себе</small></div>`:'',p.uname?`<div class="cp" data-copy="@${esc(p.uname)}"><b>@${esc(p.uname)}</b><small>Имя пользователя — нажмите, чтобы скопировать</small></div>`:'',
+  const info=[lisHTML(p),p.bio?`<div><b>${esc(p.bio)}</b><small>О себе</small></div>`:'',p.uname?`<div class="cp" data-copy="@${esc(p.uname)}"><b>@${esc(p.uname)}</b><small>Имя пользователя — нажмите, чтобы скопировать</small></div>`:'',
     p.bday?`<div><b>${esc(bdayText(p.bday))}</b><small>День рождения</small></div>`:'',p.city?`<div><b>${esc(p.city)}</b><small>Город</small></div>`:'',
     p.link?`<div><a href="${esc(p.link)}" target="_blank" rel="noopener"><b>${esc(p.link.replace(/^https:\/\//,''))}</b></a><small>Ссылка</small></div>`:''].join('');
   const callOk=!me&&S.mode==='cloud'&&api&&api.calls&&may('calls');
@@ -7216,7 +7217,7 @@ function ltUntil(d){return Number((d||W.d||{}).lt)||0}
 function ltText(t){return t>=GA_FOREVER?'навсегда':'до '+new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
 function ltSub(){const t=ltUntil();return t>Date.now()?'подписка '+ltText(t):W.d&&!W.d.ltt?'неделя бесплатно':'музыка · '+coinFmt(LT_PRICE)+' койнов/мес'}
 function ltSheet(){if(!W.d){toast('Кошелёк ещё загружается');return}const t=ltUntil(),on=t>Date.now(),coins=Math.floor(Number(W.d.coins)||0),trial=!W.d.ltt&&!on;
-  sheet(`<h3 class="gsh2">🎵 LeoTune</h3><p class="mute sm">Музыка с текстами в такт, умный буст громкости до 1000%, узнавание песен по микрофону и прослушивание без интернета. Входит по аккаунту Leopulse.</p>
+  sheet(`<h3 class="gsh2">🎵 LeoTune</h3><p class="mute sm">Музыка с текстами в такт, умный буст громкости до 1000%, узнавание песен по микрофону, совместное прослушивание и музыка без интернета. Входит по аккаунту Leopulse.</p><p class="mute sm">🪙 Слушайте 15 минут в день — от 150 до 300 койнов за серию дней подряд${Number(W.d.lts)>0&&Number(W.d.ltd)>=dayNo()-1?' · ваша серия: '+Number(W.d.lts)+' дн.':''}. Ещё 100 койнов за синхронизированный текст, отправленный в LRCLIB.</p>
     <p class="sm" style="margin:8px 0 10px">${on?'✅ Подписка '+ltText(t):'Подписки пока нет'} · у вас ${COIN}${coinFmt(coins)}</p>
     ${trial?SRW('trial','🎁','Первая неделя — бесплатно','один раз на аккаунт'):''}
     ${t>=GA_FOREVER?'':SRW('month','🎵',on?'Продлить на месяц':'Месяц подписки',coins<LT_PRICE?'не хватает '+coinFmt(LT_PRICE-coins)+' койнов':COIN+coinFmt(LT_PRICE))}
@@ -7235,6 +7236,25 @@ async function ltGrant(uid){if(!canP('ga')||!api.wallet){toast('Нет прав'
     const pl=LT_PLANS.find(x=>x[0]===k);let lt=0;if(pl)lt=pl[2]?Math.round(Math.max(Date.now(),t)+pl[2]):GA_FOREVER;else if(k!=='off')return;
     try{if(wd)await api.wallet.adminSet(uid,{lt});else await api.wallet.adminCreate(uid,{coins:0,day:0,n:0,inv:{},lt});toast(lt?`LeoTune выдан ${ltText(lt)}`:'Подписка забрана')}catch(e){console.warn(e);toast('Не удалось изменить подписку')}})}
 
+/* ---------- LeoTune в мессенджере: «слушает», карточки песен и комнат, отправка из LeoTune ---------- */
+var LT_BASE='https://yanvarrofficial.github.io/leotune/';
+function ltEnc(o){try{return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){return ''}}
+function ltDec(x){try{x=String(x).replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const o=JSON.parse(decodeURIComponent(escape(atob(x))));return o&&typeof o==='object'?o:null}catch(e){return null}}
+function lisHTML(p){const L=p&&p.lis;if(!L||!L.t||Date.now()-Number(L.at||0)>12*60e3)return '';
+  const u=L.room?LT_BASE+'#room='+ltEnc({id:L.room,code:L.code||''}):L.s&&L.s!=='file'?LT_BASE+'#play='+ltEnc({s:L.s,r:L.r,u:L.u,t:L.t,a:L.a,d:L.d}):LT_BASE;
+  return `<div><a href="${esc(u)}" target="_blank" rel="noopener"><b>🎵 ${esc(String(L.t).slice(0,80))}${L.a?' — '+esc(String(L.a).slice(0,60)):''}</b></a><small>Слушает в LeoTune${L.room?' · комната открыта, нажмите, чтобы зайти':''}</small></div>`}
+var LT_LINK=/https:\/\/yanvarrofficial\.github\.io\/leotune\/#(play|room)=([A-Za-z0-9_\-]+)/;
+function ltCardHTML(txt){const m=LT_LINK.exec(String(txt||''));if(!m)return null;const o=ltDec(m[2])||{},room=m[1]==='room';
+  const title=room?'🎧 Слушаем вместе':(o.t?String(o.t):'Песня в LeoTune'),sub=room?'LeoTune · комната'+(o.code?' '+o.code:'')+(o.t?' · '+o.t:''):(o.a?String(o.a)+' · ':'')+'слушать в LeoTune';
+  return {url:m[0],html:`<a class="ltc" href="${esc(m[0])}" target="_blank" rel="noopener"><span class="ltci">${room?'🎧':'🎵'}</span><span class="ltct"><b>${esc(title.slice(0,90))}</b><small>${esc(sub.slice(0,120))}</small></span><span class="ltcp">▶</span></a>`}}
+function ltShare(pl){const o=ltDec(pl);if(!o){toast('Ссылка из LeoTune повреждена');return}
+  const room=o.k==='room',link=room?LT_BASE+'#room='+ltEnc({id:o.id,code:o.code,t:o.t}):LT_BASE+'#play='+ltEnc({s:o.s,r:o.r,u:o.u,t:o.t,a:o.a,d:o.d});
+  const text=room?`🎧 Слушаем вместе в LeoTune — заходи! Код комнаты: ${o.code||'—'}\n${link}`:`🎵 ${o.t||'Песня'}${o.a?' — '+o.a:''}\n${link}`;
+  const list=(S.chats||[]).filter(c=>c.type!=='ai').slice(0,40);if(!list.length){toast('Чатов пока нет');return}
+  sheet(`<h3 class="gsh2">${room?'🎧 Пригласить в комнату':'🎵 Отправить песню'}</h3><p class="mute sm">${esc(room?'Комната '+(o.code||''):(o.t||'')+(o.a?' — '+o.a:''))}</p>${list.map(c=>SRW('c:'+c.id,isDM(c)?'👤':c.type==='saved'?'⭐':'💬',esc(cname(c)),'')).join('')}`,
+  k=>{if(!k.startsWith('c:'))return;const id=k.slice(2);sheetClose();openChat(id);setTimeout(()=>{post({kind:'text',text:text.slice(0,MSGMAX),author:S.me,at:Date.now()},id).then(()=>toast('Отправлено')).catch(e=>toast('Не отправилось: '+String(e&&(e.code||e.message)||e).slice(0,60)))},450)})}
+
+addEventListener('hashchange',()=>{const lm=/^#lt=([A-Za-z0-9_\-]+)$/.exec(location.hash||'');if(lm&&S.loaded){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}ltShare(lm[1])}});
 /* ---------- Сапёр ---------- */
 var MS={on:false,lv:Number(LS.get('msLv',0))||0,flag:false,g:null,timer:0};
 var MS_LV=[{n:'Новичок',w:9,h:9,m:10},{n:'Любитель',w:12,h:14,m:28},{n:'Профи',w:14,h:20,m:50}];
@@ -9610,6 +9630,7 @@ async function go(mode,impl){
     if(!cache&&S.mode==='cloud')saveChatsCache(list);
     if(S.cur&&!cache&&!list.some(c=>c.id===S.cur)){const gone=S.cur;setTimeout(()=>{if(S.cur===gone&&!S.chats.some(c=>c.id===gone)){closeChat();toast('Этот чат удалили.')}},1800)}
     sched('list');if(S.cur){sched('head');applyMarks()}
+    {const lm=/^#lt=([A-Za-z0-9_\-]+)$/.exec(location.hash||'');if(lm&&!cache){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}first=false;setTimeout(()=>ltShare(lm[1]),300)}}
     {const jm=/^#(?:join|chat)=(.+)$/.exec(location.hash||'');if(jm&&!cache){const jid=decodeURIComponent(jm[1]);if(list.some(c=>c.id===jid)){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}first=false;openChat(jid)}}}
     if(first&&!cache&&!S.cur&&!location.hash){const lo=LS.get('lastOpen',null);if(lo&&lo.id&&Date.now()-lo.at<3*3600e3&&list.some(c=>c.id===lo.id)){first=false;openChat(lo.id)}}
     if(first&&list.length&&!S.cur&&matchMedia('(min-width:721px)').matches){const l=LS.get('last',null);const c=list.find(x=>x.id===l)||list[0];first=false;openChat(c.id)}
