@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-4k4juf4gDFmIu9bMNhYA3XjydmeyJ6VXu4O0kKtPH0I=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G9nYjeTH0YrNgJcezEauczk9c8Q+USS7pDcJpJ8oWm4=' 'sha256-QVGl85GywikSVnxXJvai6vTAz48ElCwAsjFi3LV/BM4=' 'sha256-b052j4bziy4OBizpwU96y19r7sP08YhiudPNkpr0UBI=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https: https://*.giphy.com https://*.klipy.com https://*.klipy.co https://media.tenor.com; connect-src 'self' data: blob: https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://*.workers.dev https://cloudflare-dns.com; frame-src 'self' https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -6128,10 +6128,10 @@ const NCOL={red:['Красный','#e5383b'],orange:['Оранжевый','#f77f
 const PFX={VIP:'VIP',PRO:'PRO',BOSS:'BOSS',MVP:'MVP',KING:'KING',LEGEND:'LEGEND',GOD:'GOD',LEO:'⚡LEO'};
 /* id предмета: k:<койны>, c:<цвет>, p:<префикс>. Состав кейсов продублирован в правилах базы (firestore.rules) */
 const CASES=[
-  {id:'color',name:'Цветной кейс',price:1000,pp:100,dup:500,icon:'🎨',grad:'linear-gradient(135deg,#ff5f6d,#ffc371 30%,#47e0a0 55%,#4facfe 78%,#a66cff)',
-   items:[['k:500',24],['k:1500',6],['c:red',12],['c:orange',12],['c:yellow',12],['c:green',11],['c:cyan',9],['c:blue',8],['c:violet',6]]},
-  {id:'prefix',name:'Кейс префиксов',price:1400,pp:140,dup:700,icon:'🏷️',grad:'linear-gradient(135deg,#2b2f36,#6b7280 55%,#c9ced6)',
-   items:[['k:700',24],['k:2500',6],['p:VIP',14],['p:PRO',14],['p:BOSS',12],['p:MVP',10],['p:KING',8],['p:LEGEND',7],['p:GOD',3],['p:LEO',2]]}];
+  {id:'color',name:'Цветной кейс',price:100,pp:10,dup:50,icon:'🎨',grad:'linear-gradient(135deg,#ff5f6d,#ffc371 30%,#47e0a0 55%,#4facfe 78%,#a66cff)',
+   items:[['k:50',24],['k:150',6],['c:red',12],['c:orange',12],['c:yellow',12],['c:green',11],['c:cyan',9],['c:blue',8],['c:violet',6]]},
+  {id:'prefix',name:'Кейс префиксов',price:140,pp:14,dup:70,icon:'🏷️',grad:'linear-gradient(135deg,#2b2f36,#6b7280 55%,#c9ced6)',
+   items:[['k:70',24],['k:250',6],['p:VIP',14],['p:PRO',14],['p:BOSS',12],['p:MVP',10],['p:KING',8],['p:LEGEND',7],['p:GOD',3],['p:LEO',2]]}];
 const DAILY=300,MSK=3*3600e3;
 /* ---------- свои префиксы (делает админ): название, цвет, редкость, картинка, выпадает ли из «Кейса префиксов» ----------
    Хранятся в базе: prefixes/{id}. Вещь в кошельке — «p:id» (как встроенные), надевается так же. */
@@ -11830,7 +11830,7 @@ function shopHTML(){const tab=SHOPT,coins=Math.floor(Number(W.d&&W.d.coins)||0),
   </div>`}
 async function shopAct(k){const [a,...r]=k.split(':'),v=r.join(':');if(a==='tab'){SHOPT=v;LS.set('shopTab',v)}else if(a==='w')LS.set('shopW',v);else if(a==='buy')return shopBuy(v);else if(a==='eq'){if(v!=='sk:0'&&!hasItem(v)){toast('Сначала купите');return}return shEquip(v)}dropHTML='';renderDrop()}
 /* кейс скинов в Лео дропе */
-function skinCaseItems(){const it=[['k:1000',30],['k:4000',6]];for(let i=1;i<SK_PRICE.length;i++)it.push(['sk:'+i,SK_PRICE[i]>=1500?.8:2]);
+function skinCaseItems(){const it=[['k:100',30],['k:400',6]];for(let i=1;i<SK_PRICE.length;i++)it.push(['sk:'+i,SK_PRICE[i]>=1500?.8:2]);
   const wt={com:5,rare:2,epic:.8,leg:.25};for(const w of SKW)for(const s of WSK)it.push(['ws:'+w+'_'+s[0],wt[s[5]]]);for(const kn in KNIVES){it.push(['kn:'+kn,.12]);for(const s of WSK)it.push(['kn:'+kn+'_'+s[0],.02])}return it}
 /* рынок скинов */
 var MK={list:[],unsub:null,sel:'',price:''};
@@ -11857,7 +11857,7 @@ async function mkAct(k){const [a,id]=k.split(':');const d=W.d;if(!d||!api.market
 function mkBotNote(d){const b=d&&d.mbot;if(!b||!b.id||LS.get('mbotSeen','')===b.id)return;LS.set('mbotSeen',b.id);toast(`🤖 Бот купил «${shItemName(b.item)}» за ${b.price} койнов`)}
 
 document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-csk]');if(!c)return;const o=LS.get('shCustom',{});o[c.dataset.csk]=c.value;LS.set('shCustom',o);dropHTML='';renderDrop()});
-CASES.push({id:'skins',name:'Кейс скинов',price:2000,pp:200,dup:1000,icon:'🔫',grad:'linear-gradient(135deg,#1f2937,#b45309 55%,#ef4444)',items:skinCaseItems()});
+CASES.push({id:'skins',name:'Кейс скинов',price:200,pp:20,dup:100,icon:'🔫',grad:'linear-gradient(135deg,#1f2937,#b45309 55%,#ef4444)',items:skinCaseItems()});
 
 /* ---------- мини-игры на холсте: Змейка, Лео бьёт кубики, Лео любит фрукты, Лео прыгает ---------- */
 var MG={on:false,g:null,raf:0,last:0,cv:null,ctx:null,w:0,h:0,dpr:1};
@@ -14332,6 +14332,9 @@ $('#sTour').onclick=()=>openTour();$('#sLog').onclick=()=>upShow();
    Новую версию дописывать В НАЧАЛО списка: v — номер, d — дата, t — [заголовок, title], l — [значок, по-русски, in English].
    Окно само откроется один раз у всех, кто обновился; номер первой записи — это версия мессенджера. */
 const UPLOG=[
+ {v:'10.25',d:'2026-12-27',t:['Кейсы в 10 раз дешевле','Cases are 10 times cheaper'],l:[
+  ['🎁','Новые цены за обычные / купленные койны: цветной кейс — 100 / 10, кейс префиксов — 140 / 14, кейс скинов — 200 / 20.','New prices in regular / purchased coins: color case 100 / 10, prefix case 140 / 14, skin case 200 / 20.'],
+  ['🪙','Койны, которые выпадают из этих кейсов, и возврат за повторки тоже уменьшены в 10 раз. Шансы на вещи прежние.','The coins you get from these cases and the refund for duplicates are also 10 times smaller. Item chances are the same.']]},
  {v:'10.24',d:'2026-12-27',t:['Названия предметов в Лео Крафте','Item names in Leo Craft'],l:[
   ['🏷','При выборе предмета его название появляется над панелью.','When you select an item, its name appears above the hotbar.'],
   ['🎒','В инвентаре, сундуке, печи и верстаке название видно при наведении мыши, а на телефоне — когда взяли предмет.','In the inventory, chest, furnace and crafting table the name shows when you hover the mouse, and on a phone when you pick an item up.'],
